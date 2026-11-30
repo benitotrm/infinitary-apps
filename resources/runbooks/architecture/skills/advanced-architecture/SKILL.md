@@ -194,7 +194,7 @@ A pointer to a name the extractor did not write has no type, so `sh:class` fails
 The same example, `semantics/extract.py`. It reads with the language's own parser and writes the same node names the model points at:
 
 ```python
-import ast, sys
+import ast, subprocess, sys
 from pathlib import Path
 
 BASE = "https://shop.example/src/"
@@ -202,8 +202,10 @@ VOCAB = "https://shop.example/vocab#"
 
 def facts(root):
     out = [f"@prefix d: <{VOCAB}> ."]
-    for path in sorted(Path(root).rglob("*.py")):
-        rel = path.relative_to(root).as_posix()
+    tracked = subprocess.run(["git", "ls-files", "*.py"], cwd=root, check=True,
+                             capture_output=True, text=True).stdout.splitlines()
+    for rel in sorted(tracked):
+        path = Path(root) / rel
         if rel.startswith("semantics/"):
             continue
         out.append(f"<{BASE}{rel}> a d:SourceFile .")
@@ -211,7 +213,7 @@ def facts(root):
         for node in ast.parse(text).body:
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 classes = ["d:Function"]
-                if "sent_at" in (ast.get_source_segment(text, node) or ""):
+                if any(getattr(n, "attr", getattr(n, "id", None)) == "sent_at" for n in ast.walk(node)):
                     classes.append("d:ChecksSent")
                 out.append(f"<{BASE}{rel}#{node.name}> a {', '.join(classes)} .")
     return "\n".join(out) + "\n"
@@ -245,7 +247,7 @@ print("domain model matches the code")
 ```
 
 Another language follows the same shape: parse the code with its own parser, write one fact per file, function or guard under the model's node names, and keep the check read-only.
-The project's checks run `python semantics/check.py` (pySHACL is the one dependency); where the project has no checks, run it by hand and say so in the pull request.
+It reads only the files git tracks, so the same commit gives the same facts. The project's checks run `python semantics/check.py` (pySHACL is the one dependency); where the project has no checks, run it by hand and say so in the pull request.
 
 ### How to model
 
