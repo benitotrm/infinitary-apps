@@ -69,6 +69,7 @@ Cinq restent désactivées jusqu’à ce que vous les activiez : **Demandes de 
 - **Avis** : tapez `/feedback` et quelques mots dans n’importe quelle zone de message, et un équipier rédige un ticket pour le créateur d’Infinitary, que vous lisez et publiez vous-même.
   Il contient des faits sur l’app et votre système, jamais vos noms, chemins ou projets.
 - **Architecture avancée** : cartographie les parties d’un projet et leurs liens, et montre ce qu’une modification déplace sur cette carte.
+  Elle peut aussi tenir un modèle de domaine : ce que signifient les termes et les règles de votre projet, vérifié par rapport au code vers lequel chacun pointe.
   C’est une expérimentation.
 - **Vérification formelle** : quand une modification crée ou change une règle qui doit tenir dans tous les cas, comme qui peut faire quoi ou dans quel ordre les choses peuvent arriver, un membre d’équipage vérifie cette règle sur le vrai code de votre projet, par défaut à travers de nombreux cas générés, ou avec un petit modèle ou une preuve quand ils conviennent, et sa carte de fusion nomme la règle, la manière dont elle a été vérifiée et ce qui reste non vérifié.
   Une modification sans règle de ce genre ne coûte qu’une ligne dans son rapport.

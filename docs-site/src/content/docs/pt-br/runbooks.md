@@ -69,6 +69,7 @@ Cinco começam desativados até você ativá-los: **Batched pull requests**, **P
 - **Feedback**: digite `/feedback` e algumas palavras em qualquer caixa de mensagem, e um tripulante redige uma issue para o criador do Infinitary que você lê e publica.
   Ela leva fatos sobre o app e o seu sistema, nunca seus nomes, caminhos ou projetos.
 - **Advanced architecture**: mapeia as partes de um projeto e como elas se conectam, e mostra o que uma mudança mexe nesse mapa.
+  Também pode manter um modelo de domínio: o que significam os termos e as regras do seu projeto, verificado contra o código para o qual cada um aponta.
   É um experimento.
 - **Formal verification**: quando uma mudança cria ou altera uma regra que precisa valer em todos os casos, como quem pode fazer o quê ou em que ordem as coisas podem acontecer, um tripulante verifica essa regra no código real do seu projeto, por padrão em muitos casos gerados, ou com um modelo pequeno ou uma prova quando eles servem, e o cartão de merge dele nomeia a regra, como ela foi verificada e o que ficou sem verificar.
   Uma mudança sem uma regra assim custa só uma linha no relatório.
