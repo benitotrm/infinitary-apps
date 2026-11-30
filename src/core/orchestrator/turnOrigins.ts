@@ -24,6 +24,7 @@ export function turnOriginOf(
               kind: "automation",
               ruleId: facts.rule.id,
               ...(facts.rule.name ? { name: facts.rule.name } : {}),
+              ...(facts.run !== undefined ? { run: facts.run } : {}),
             },
             refs: [facts.rule.id],
           }

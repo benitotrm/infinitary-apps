@@ -227,11 +227,17 @@ export class TaskCapture {
    * that was saved: what an automation run's history reads to keep only the
    * tasks its own rule started (docs/automation.md, "Deliveries").
    */
-  automationStart(id: string): { ruleId: string; at: number } | undefined {
+  automationStart(id: string): { ruleId: string; at: number; run?: number } | undefined {
     for (const event of this.writer.events.listFor(id)) {
       const saved = savedOriginOf(event);
       if (saved)
-        return saved.kind === "automation" ? { ruleId: saved.ruleId, at: event.at } : undefined;
+        return saved.kind === "automation"
+          ? {
+              ruleId: saved.ruleId,
+              at: event.at,
+              ...(typeof saved.run === "number" ? { run: saved.run } : {}),
+            }
+          : undefined;
     }
     return undefined;
   }

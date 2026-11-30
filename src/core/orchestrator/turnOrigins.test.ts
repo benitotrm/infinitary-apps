@@ -12,6 +12,22 @@ const row = (facts: WakeFacts) => ({ id: 1, facts }) as unknown as InboxRow;
 const keyOf = () => undefined;
 
 describe("the origin a served wake offers", () => {
+  // INF-7712's approved plan, part 3: a run's standing filings share one cap
+  // by the run whose wake filed them.
+  it("keeps the automation's run its wake records", () => {
+    const wake = {
+      kind: "scheduled",
+      prompt: "Read meterlab's waiting issues",
+      catchUp: false,
+      run: 41,
+      rule: { id: "rule-intake", name: "Outside intake" },
+    } as WakeFacts;
+    expect(turnOriginOf(row(wake), keyOf)).toEqual({
+      origin: { kind: "automation", ruleId: "rule-intake", name: "Outside intake", run: 41 },
+      refs: ["rule-intake"],
+    });
+  });
+
   it("keeps the captain's click with the words they wrote, and never a script's", () => {
     const click = {
       kind: "card-choice",

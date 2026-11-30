@@ -15,7 +15,13 @@ import type { TaskRecord } from "../storage/taskRecords";
  * (INF-3202).
  */
 export type SavedOrigin =
-  | { kind: "automation"; ruleId: string; name?: string }
+  | {
+      kind: "automation";
+      ruleId: string;
+      name?: string;
+      /** The run whose wake the turn answered, when the wake named one: its round (docs/automation.md). */
+      run?: number;
+    }
   | { kind: "chose"; cardId: string; card: string; choice: string; written?: string }
   | { kind: "report"; taskId: string; words?: RelayedWords };
 
