@@ -1,5 +1,5 @@
 ---
-source: 58914135720b7fbc
+source: 3b5388af28a0ee86
 title: Manuales
 description: La guía escrita que siguen tu primer oficial y tu tripulación para tipos de trabajo, y cómo activarla o desactivarla, leerla y crear o agregar la tuya.
 ---

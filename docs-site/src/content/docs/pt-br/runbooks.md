@@ -1,5 +1,5 @@
 ---
-source: 58914135720b7fbc
+source: 3b5388af28a0ee86
 title: Manuais
 description: As orientações escritas que seu imediato e sua tripulação seguem em cada tipo de trabalho, e como ativá-las ou desativá-las, lê-las e criar ou adicionar as suas.
 ---
