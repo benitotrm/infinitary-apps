@@ -24,7 +24,7 @@ function appState(runbooks?: Runbooks) {
 // mate answered a question about the architecture runbook from its own
 // section alone, so it can read a runbook's crew part on request.
 describe("the first mate's read of a runbook's crew part", () => {
-  it("answers the architecture runbook's crew section whole, with its selector and skill, while it is off", async () => {
+  it("answers the architecture runbook's crew sections whole, with their selectors and skill, while it is off", async () => {
     const books = new Runbooks(root, new SettingsStore(openInMemoryDatabase()));
     const answer = JSON.parse(await appState(books)({ runbook: "Advanced architecture" }));
     expect(answer).toEqual({
@@ -37,6 +37,10 @@ describe("the first mate's read of a runbook's crew part", () => {
           {
             when: { kind: ["implement", "fix", "chore"], place: ["project"] },
             text: readFileSync(join(root, "architecture/crew.md"), "utf8").trim(),
+          },
+          {
+            when: { kind: ["review"], place: ["project"] },
+            text: readFileSync(join(root, "architecture/review.md"), "utf8").trim(),
           },
         ],
         skills: ["advanced-architecture"],
