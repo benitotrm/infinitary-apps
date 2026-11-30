@@ -664,3 +664,10 @@ The `decisions` settings row saves a provider's decision model as `{ kind: "prov
 A row saved as `{ kind: "openrouter", model }` reads as the provider `openrouter` with that model, and the next save writes the new shape; nothing asks the person for a step.
 An older build reads a provider pick as a row it cannot parse and answers with its default, the adapted model, leaving the row as it is until it saves the Decisions row itself.
 A view from before the change reads a Go pick as Auto and an OpenRouter pick in its old shape; a newer view on an older home writes the old shape.
+
+## A rule's standing answers to offers to start work
+
+A migration adds the nullable `schedules.standing_starts` column, empty on every row, which keeps every offer asking on its card as before (`docs/automation.md`, "Standing answers to offers to start work").
+It holds the rule's answers as JSON, and a value this build cannot read is treated as none.
+An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
+A view from before the change reads a rule without the answers and saves without them, which keeps them.

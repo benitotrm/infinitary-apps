@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import {
   type AutomationEventItem,
+  type AutomationStandingStarts,
   eventsWords,
   fillScheduleDetails,
   RULE_NOTES_MAX_CHARS,
@@ -241,6 +242,11 @@ export type RuleChanges = {
   spec?: ScheduleSpec;
   prompt?: string;
   projectId?: string | null;
+  /**
+   * Its standing answers to offers to start work, replacing the ones it had;
+   * undefined keeps them. They change no revision: a run waiting keeps going.
+   */
+  standingStarts?: AutomationStandingStarts;
 };
 
 const WEEKDAY_NAMES = [
@@ -252,6 +258,13 @@ const WEEKDAY_NAMES = [
   "Friday",
   "Saturday",
 ] as const;
+
+/** A rule's standing answers to keep, or none when every kind asks. */
+function standingStartsKept(answers: AutomationStandingStarts | undefined): {
+  standingStarts?: AutomationStandingStarts;
+} {
+  return answers && Object.keys(answers).length > 0 ? { standingStarts: { ...answers } } : {};
+}
 
 /** Most occurrences a catch-up counts one by one before it stops counting. */
 const MISSED_COUNT_CAP = 10_000;
@@ -1174,7 +1187,12 @@ export class Scheduler {
     captainRequested = false,
     name?: string,
     projectId?: string,
-    options: { draft?: boolean; card?: string; task?: string } & SaysChange = {},
+    options: {
+      draft?: boolean;
+      card?: string;
+      task?: string;
+      standingStarts?: AutomationStandingStarts;
+    } & SaysChange = {},
   ): ScheduleRecord {
     const { spec, connection } = this.checkEvent(normalized(given));
     const trimmed = prompt.trim();
@@ -1196,6 +1214,7 @@ export class Scheduler {
       captainRequested,
       ...(name?.trim() ? { name: name.trim() } : {}),
       ...(projectId ? { projectId } : {}),
+      ...standingStartsKept(options.standingStarts),
       state: draft ? "draft" : "enabled",
       revision: 1,
       ...(connection ? { connection } : {}),
@@ -1276,6 +1295,7 @@ export class Scheduler {
       captainRequested: true,
       ...(name ? { name } : {}),
       ...(projectId ? { projectId } : {}),
+      ...standingStartsKept(changes.standingStarts ?? record.standingStarts),
       state,
       revision: edited ? record.revision + 1 : record.revision,
       // An event rule keeps its place while it runs on as it was; turned

@@ -1591,6 +1591,12 @@ export const MIGRATIONS: readonly Migration[] = [
       "CREATE INDEX IF NOT EXISTS captain_asks_correction_of ON captain_asks (correction_of) WHERE correction_of IS NOT NULL",
     );
   },
+  // A rule's standing answers to offers to start work (docs/automation.md,
+  // "Standing answers to offers to start work"), as JSON such as
+  // {"reproduce":"start"}: null on every existing rule, which keeps asking
+  // on a Build row as before. `ScheduleStore` is the only writer; no
+  // published view reads it. Dropping the column reverses it.
+  (db) => addColumn(db, "schedules", "standing_starts", "TEXT"),
 ];
 
 /**

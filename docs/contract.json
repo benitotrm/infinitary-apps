@@ -19091,6 +19091,10 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 256
+                          },
+                          "standing": {
+                            "type": "string",
+                            "minLength": 1
                           }
                         },
                         "required": [
@@ -20588,6 +20592,10 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 256
+                            },
+                            "standing": {
+                              "type": "string",
+                              "minLength": 1
                             }
                           },
                           "required": [
@@ -81968,6 +81976,25 @@
                     "projectId": {
                       "type": "string"
                     },
+                    "standingStarts": {
+                      "type": "object",
+                      "properties": {
+                        "reproduce": {
+                          "type": "string",
+                          "enum": [
+                            "start",
+                            "later"
+                          ]
+                        },
+                        "plan": {
+                          "type": "string",
+                          "enum": [
+                            "start",
+                            "later"
+                          ]
+                        }
+                      }
+                    },
                     "revision": {
                       "type": "integer",
                       "minimum": -9007199254740991,
@@ -82222,6 +82249,25 @@
                     },
                     "projectId": {
                       "type": "string"
+                    },
+                    "standingStarts": {
+                      "type": "object",
+                      "properties": {
+                        "reproduce": {
+                          "type": "string",
+                          "enum": [
+                            "start",
+                            "later"
+                          ]
+                        },
+                        "plan": {
+                          "type": "string",
+                          "enum": [
+                            "start",
+                            "later"
+                          ]
+                        }
+                      }
                     },
                     "revision": {
                       "type": "integer",
@@ -82803,6 +82849,26 @@
                 "type": "string",
                 "minLength": 1
               },
+              "standingStarts": {
+                "type": "object",
+                "properties": {
+                  "reproduce": {
+                    "type": "string",
+                    "enum": [
+                      "start",
+                      "later"
+                    ]
+                  },
+                  "plan": {
+                    "type": "string",
+                    "enum": [
+                      "start",
+                      "later"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              },
               "enable": {
                 "type": "boolean"
               },
@@ -82992,6 +83058,25 @@
           },
           "projectId": {
             "type": "string"
+          },
+          "standingStarts": {
+            "type": "object",
+            "properties": {
+              "reproduce": {
+                "type": "string",
+                "enum": [
+                  "start",
+                  "later"
+                ]
+              },
+              "plan": {
+                "type": "string",
+                "enum": [
+                  "start",
+                  "later"
+                ]
+              }
+            }
           },
           "revision": {
             "type": "integer",
@@ -83251,6 +83336,25 @@
           },
           "projectId": {
             "type": "string"
+          },
+          "standingStarts": {
+            "type": "object",
+            "properties": {
+              "reproduce": {
+                "type": "string",
+                "enum": [
+                  "start",
+                  "later"
+                ]
+              },
+              "plan": {
+                "type": "string",
+                "enum": [
+                  "start",
+                  "later"
+                ]
+              }
+            }
           },
           "revision": {
             "type": "integer",
@@ -90589,6 +90693,10 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 256
+                                },
+                                "standing": {
+                                  "type": "string",
+                                  "minLength": 1
                                 }
                               },
                               "required": [
@@ -91536,6 +91644,17 @@
                     },
                     "required": [
                       "action",
+                      "covers"
+                    ]
+                  },
+                  "standing": {
+                    "type": "object",
+                    "properties": {
+                      "covers": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
                       "covers"
                     ]
                   }
@@ -106372,6 +106491,10 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 256
+                          },
+                          "standing": {
+                            "type": "string",
+                            "minLength": 1
                           }
                         },
                         "required": [
