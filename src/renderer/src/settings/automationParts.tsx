@@ -107,6 +107,7 @@ export function useListenable(): Listenable[] {
 const APP_EVENT_LABELS: Record<string, (() => string) | undefined> = {
   "tasks/task_closed": m.settingsAutomationEventTaskClosed,
   "tasks/task_released": m.settingsAutomationEventTaskReleased,
+  "tasks/task_tagged": m.settingsAutomationEventTaskTagged,
 };
 
 /**
@@ -115,6 +116,8 @@ const APP_EVENT_LABELS: Record<string, (() => string) | undefined> = {
  */
 const FILTER_LABELS: Record<string, (() => string) | undefined> = {
   "google/message_received/search": m.settingsAutomationFilterGmailSearch,
+  "tasks/task_tagged/tasks": m.settingsAutomationFilterTaggedTasks,
+  "tasks/task_tagged/tag": m.settingsAutomationFilterTaggedTag,
 };
 
 /** The prompt exactly as Firstmate gets it. */
