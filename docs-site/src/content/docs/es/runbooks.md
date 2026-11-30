@@ -96,6 +96,7 @@ Seis empiezan desactivados hasta que los activas: **Batched pull requests**, **P
 - **Feedback**: escribe `/feedback` y unas palabras en cualquier cuadro de mensaje, y un tripulante redacta una incidencia para el creador de Infinitary que tú lees y publicas.
   Lleva datos sobre la app y tu sistema, nunca tus nombres, rutas ni proyectos.
 - **Advanced architecture**: traza un mapa de las partes de un proyecto y de cómo se conectan, y muestra lo que un cambio mueve en ese mapa.
+  También puede mantener un modelo de dominio: lo que significan los términos y las reglas de tu proyecto, comprobado contra el código al que apunta cada uno.
   Es un experimento.
 - **Formal verification**: cuando un cambio crea o modifica una regla que debe cumplirse en todos los casos, como quién puede hacer qué o en qué orden pueden ocurrir las cosas, un tripulante comprueba esa regla contra el código real de tu proyecto, con el método más fuerte que encaje: una demostración, una comprobación de cada orden de eventos o de cada caso hasta un límite, o si no en muchos casos generados, y su tarjeta de fusión nombra la regla, cómo se comprobó y qué quedó sin comprobar.
   La tarjeta los muestra en un bloque titulado Formal verification que lista cada regla como una fila encabezada, en inglés, por cómo se comprobó, por ejemplo Property test · 2,000 cases tried, y solo escribe Proof para una demostración real; al pulsar una fila ves lo que encontró la comprobación, cada punto sin comprobar tiene su propia fila Not checked, y el pie de la tarjeta cuenta las reglas comprobadas.

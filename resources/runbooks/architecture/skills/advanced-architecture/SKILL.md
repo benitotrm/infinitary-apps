@@ -1,6 +1,6 @@
 ---
 name: advanced-architecture
-description: Map a project as flat diagrams and show what a change moves on them - the .architecture.json map files, how to find parts, links and state machines, the comparison between two versions, the map part that draws both on a card, and the change view in a change's story. Read before writing or updating map files, or before showing a map or what changed.
+description: Map a project as flat diagrams and show what a change moves on them - the .architecture.json map files, how to find parts, links and state machines, the comparison between two versions, the map part that draws both on a card, and the change view in a change's story; also a project's domain model, the semantics/ folder with its model, shapes, extractor and check. Read before writing or updating map files, before showing a map or what changed, or before writing or keeping a domain model.
 ---
 
 # Advanced architecture
@@ -174,6 +174,12 @@ f:ConceptShape a sh:NodeShape ;
     sh:property [ sh:path d:implementedBy ; sh:minCount 1 ; sh:class d:SourceFile ;
                   sh:message "Point each concept at a file that exists." ] .
 
+f:RuleShape a sh:NodeShape ;
+    sh:targetClass d:Rule ;
+    sh:property [ sh:path d:enforcedBy ; sh:minCount 1 ;
+                  sh:or ( [ sh:class d:SourceFile ] [ sh:class d:Function ] ) ;
+                  sh:message "Point each rule at a file or function that exists." ] .
+
 f:IdempotentShape a sh:NodeShape ;
     sh:targetClass d:IdempotentRule ;
     sh:property [ sh:path d:enforcedBy ; sh:minCount 1 ; sh:class d:ChecksSent ;
@@ -182,6 +188,64 @@ f:IdempotentShape a sh:NodeShape ;
 
 The extractor writes `<billing/invoice.py> a d:SourceFile .` for each file and `<billing/invoice.py#already_sent> a d:Function, d:ChecksSent .` for each function whose body does what the class says.
 A pointer to a name the extractor did not write has no type, so `sh:class` fails: that is how a moved file or a renamed function shows up.
+
+### An extractor and a check, in Python
+
+The same example, `semantics/extract.py`. It reads with the language's own parser and writes the same node names the model points at:
+
+```python
+import ast, sys
+from pathlib import Path
+
+BASE = "https://shop.example/src/"
+VOCAB = "https://shop.example/vocab#"
+
+def facts(root):
+    out = [f"@prefix d: <{VOCAB}> ."]
+    for path in sorted(Path(root).rglob("*.py")):
+        rel = path.relative_to(root).as_posix()
+        if rel.startswith("semantics/"):
+            continue
+        out.append(f"<{BASE}{rel}> a d:SourceFile .")
+        text = path.read_text(encoding="utf-8")
+        for node in ast.parse(text).body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                classes = ["d:Function"]
+                if "sent_at" in (ast.get_source_segment(text, node) or ""):
+                    classes.append("d:ChecksSent")
+                out.append(f"<{BASE}{rel}#{node.name}> a {', '.join(classes)} .")
+    return "\n".join(out) + "\n"
+
+if __name__ == "__main__":
+    sys.stdout.write(facts(sys.argv[1]))
+```
+
+And `semantics/check.py`, which joins the model and the facts, validates them against the shapes with pySHACL and exits 1 on a violation:
+
+```python
+import sys
+from pathlib import Path
+
+import rdflib
+from pyshacl import validate
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import extract
+
+root = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
+data = rdflib.Graph()
+data.parse(data=extract.facts(root), format="turtle")
+data.parse(root / "semantics" / "model.ttl", format="turtle")
+shapes = rdflib.Graph().parse(root / "semantics" / "shapes.ttl", format="turtle")
+conforms, _, report = validate(data, shacl_graph=shapes, inference="none")
+if not conforms:
+    print(report)
+    sys.exit(1)
+print("domain model matches the code")
+```
+
+Another language follows the same shape: parse the code with its own parser, write one fact per file, function or guard under the model's node names, and keep the check read-only.
+The project's checks run `python semantics/check.py` (pySHACL is the one dependency); where the project has no checks, run it by hand and say so in the pull request.
 
 ### How to model
 
@@ -196,4 +260,5 @@ A pointer to a name the extractor did not write has no type, so `sh:class` fails
 
 A change that renames, adds or retires a term or rule, or moves or renames a pointed-at file or function, updates `semantics/` in the same pull request and runs the check.
 Never loosen a shape, drop a pointer or delete a rule to make the check pass; repoint it, or drop the rule only when the project stopped promising it, and say so in the pull request.
+The check catches only a pointer that moves or loses its type; code that adds a promise the model never mentions still passes, so a reviewer reads for that.
 A domain model can name the same parts a map does; the two files stay separate and neither is generated from the other.
