@@ -124,3 +124,76 @@ When your change moves something on the map, its story carries the change view: 
 
 The view goes beside the story's other views, or beside `noPicture` when nothing on screen changed.
 A story holds one map view, and the whole story, the packed map included, stays under 60,000 characters: when it does not fit, leave out the map files of folders your change does not touch, keeping the top's.
+
+## A domain model
+
+A map says how a project is built. A domain model says what its words mean and which code keeps each promise, so a change that moves the code without the words is caught by a check, not by a reader.
+It lives in the project, in a `semantics/` folder at its top, and runs in the project's own checks; this runbook only tells crews when to write and keep it.
+
+### The files
+
+- `model.ttl` (any name): the model in Turtle. Concepts are the terms people use; rules are promises about behavior. Each points at the code that holds it: `implementedBy` a file, `enforcedBy` a file or a function.
+- `shapes.ttl`: SHACL shapes the model must satisfy. They type what a pointer may reach (a file, a function, a guard).
+- an extractor: a small program that reads the code and writes what exists as Turtle, with the same node names the model points at. Use the project's own language; read with its parser, never by pattern when a parser exists.
+- a check: loads the model and the extracted facts together, validates them against the shapes and exits non-zero on a violation. Put it in the project's checks.
+- a test that makes three changes on a copy: rename a term, add a rule the code meets, move something the model points at without updating the model. Only the third fails.
+
+### A worked example
+
+A small project that sends invoices. The model, `semantics/model.ttl`:
+
+```turtle
+@prefix d:    <https://shop.example/vocab#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix m:    <https://shop.example/model/> .
+@base <https://shop.example/src/> .
+
+m:Invoice a d:Concept ;
+    skos:prefLabel "Invoice" ;
+    rdfs:comment "A bill sent to a customer after an order ships." ;
+    d:implementedBy <billing/invoice.py> .
+
+m:RuleNoDoubleSend a d:Rule, d:IdempotentRule ;
+    rdfs:comment "An invoice is never sent twice for one order." ;
+    d:enforcedBy <billing/invoice.py#already_sent> .
+```
+
+The shapes, `semantics/shapes.ttl`:
+
+```turtle
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix d:    <https://shop.example/vocab#> .
+@prefix f:    <https://shop.example/shapes/> .
+
+f:ConceptShape a sh:NodeShape ;
+    sh:targetClass d:Concept ;
+    sh:property [ sh:path skos:prefLabel ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path d:implementedBy ; sh:minCount 1 ; sh:class d:SourceFile ;
+                  sh:message "Point each concept at a file that exists." ] .
+
+f:IdempotentShape a sh:NodeShape ;
+    sh:targetClass d:IdempotentRule ;
+    sh:property [ sh:path d:enforcedBy ; sh:minCount 1 ; sh:class d:ChecksSent ;
+                  sh:message "This rule must rest on a function that reads whether an invoice went out." ] .
+```
+
+The extractor writes `<billing/invoice.py> a d:SourceFile .` for each file and `<billing/invoice.py#already_sent> a d:Function, d:ChecksSent .` for each function whose body does what the class says.
+A pointer to a name the extractor did not write has no type, so `sh:class` fails: that is how a moved file or a renamed function shows up.
+
+### How to model
+
+1. Read the README, the docs and the code, and take the terms its people use, in their language. Label each concept once.
+2. Write a concept only for a term the project talks about, with a sentence and at least one pointer. Write a rule only for a promise that code can be shown to keep, and say it in one sentence.
+3. Type what the extractor can see (files, functions, a call, a string a script must hold) and let the shapes require those types. A rule whose pointer cannot be typed is a note, not a rule: leave it out.
+4. Name nodes after the code's own paths and names, so renaming code breaks a pointer. Never point at a line number.
+5. Keep the extractor read-only and fast; the check must not write or reach the network.
+6. Leave out what a check cannot decide: judgment, taste and anything with no pointer.
+
+### Keeping it true
+
+A change that renames, adds or retires a term or rule, or moves or renames a pointed-at file or function, updates `semantics/` in the same pull request and runs the check.
+Never loosen a shape, drop a pointer or delete a rule to make the check pass; repoint it, or drop the rule only when the project stopped promising it, and say so in the pull request.
+A domain model can name the same parts a map does; the two files stay separate and neither is generated from the other.
