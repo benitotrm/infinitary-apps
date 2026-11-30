@@ -85,7 +85,7 @@ An item is listed when one of these holds:
 
 - it has no crew reply yet;
 - after the clock, its author or another account that cannot write commented, answered on the change or pushed a new version;
-- it is an issue whose linked task finished with a result the crew's last reply does not yet answer ("What a round knows of its builds"), unless a linked fix already has a first release, which its waiting task answers ("After the reproduce step");
+- it is an issue whose linked task finished with a result the crew's last reply does not yet answer ("What a round knows of its builds"), unless a published release already holds a linked fix, which its waiting task answers ("After the reproduce step");
 - it is an open issue the crew promised work on, labeled `accepted` or answered with a bug's first reply, that has neither a waiting task nor a linked task ("When the work ends");
 - it is an outside pull request labeled `accepted` whose newest version has runs waiting for approval, or on which every check passed and the crew's review has not yet published its story comment there ("The review");
 - it is an outside pull request labeled `accepted` and not `edits checks` whose newest version waits on `main`, once `main` passes ("Once main passes");
@@ -140,7 +140,7 @@ An issue a pull request says it closes gets no reply of its own; the pull reques
 The round's brief carries two lists, and nothing else from the task record:
 
 - **Issues that already have a waiting task**, from the first mate ("The rules"): the address of each issue of this project that an open side-effect task's goal names, the task that tells the issue how its work ended (`docs/task-graph.md`, "A side-effect task").
-- **Issues linked to a task**, from the app: each issue of this project that a task is linked to, with each linked task's kind, state, closing reason (such as `merged`, `superseded` or `answered`), first release once its change shipped, and typed result (`docs/agents-reach.md`, "A reader's Build rows").
+- **Issues linked to a task**, from the app: each issue of this project that a task is linked to, with each linked task's kind, state, closing reason (such as `merged`, `superseded` or `answered`), merge commit once its change merged, and typed result (`docs/agents-reach.md`, "A reader's Build rows").
 
 A round reads no other part of the record; these lists are how it knows what an issue is owed.
 An issue on either list gets no Build row unless its report asks for something its tasks do not cover.
@@ -162,7 +162,7 @@ The mark does the labeling and closing, so a round sends no label or close reque
 | `declined` | an idea or a pull request that goes against `STRATEGY.md`, a bug that is not one, a bug its reproduce step did not reproduce and the maintainer chose to close, an issue whose Build row the maintainer marked Don't file, or an issue whose promised work stopped | the reason, naming the line of `STRATEGY.md` it rests on, the version and steps the reproduce step tried, or that the maintainer stopped the work without shipping it |
 | `answered` | a question answered, a bug already fixed in a release, or an idea a release already meets | the answer, or the release that fixed it |
 | `changes-requested` | a pull request that needs changes first | each change, plainly |
-| `released` | an `accepted` issue whose work shipped in a release | thanks to its reporter by name, and the first release that holds all of the work, saying when it is an alpha and, then, that an alpha is usually promoted to stable within a day; it closes the issue if it is still open |
+| `released` | an `accepted` issue whose work shipped in a release | thanks to its reporter by name, and the first tag that holds all of the work, saying when it is an alpha and, then, that an alpha is usually promoted to stable within a day; it closes the issue if it is still open |
 
 An idea is read as a symptom of a problem: the reply names the problem it found, what a release already does about it, and whether the project already plans for it.
 A pull request's `accepted` row on the approval card also says whether the change restores behavior the project promised, adds something a person turns on, or changes what happens by default, so the maintainer sees it at the tick.
@@ -201,19 +201,19 @@ A step that did not reproduce reports its result's `next`: `ask` under the maint
 
 | The reproduce step | The reply | Mark |
 | --- | --- | --- |
-| reproduced it, and no linked fix has a first release | names the version it reproduced on, and says a fix is under way | `accepted` |
-| reproduced it, and a linked fix has a first release | nothing: the waiting task's thank-you says both | none |
+| reproduced it, and no published release holds a linked fix | names the version it reproduced on, and says a fix is under way | `accepted` |
+| reproduced it, and a published release holds a linked fix | nothing: the waiting task's thank-you says both | none |
 | did not, and the maintainer chose to ask | the step's question for the reporter | `needs-info` |
 | did not, and the maintainer chose to close | the version and the steps it tried | `declined` |
 
 While the step has no result, or the maintainer kept it for later, the round sends nothing more.
 
 A reply says only what the step's typed result says: the version from its version, and where or how the step ran only in the result's own words, never a platform, computer or install the result does not name.
-Before drafting a reproduced bug's reply, the round reads where its fix stands on the same list: the fix built on the step carries the issue's link, with its state, closing reason and first release.
-Once a linked fix has a first release, the round drafts no reply for the step, and the issue's waiting task thanks the reporter for a bug the crew both reproduced and fixed ("When the work ends").
-A fix that merged with no first release may already be in a published release, since the record learns a release late (`docs/task-record.md`, "First release of merged work"); the round's brief carries no merge commit, so it still drafts the reply, and the send task checks it against the project's published releases ("The send task").
+Before drafting a reproduced bug's reply, the round reads where its fix stands on the same list: the fix built on the step carries the issue's link, with its state, closing reason and merge commit.
+Once a published release holds a linked fix's merge commit, the round drafts no reply for the step, and the issue's waiting task thanks the reporter for a bug the crew both reproduced and fixed ("When the work ends").
+The record keeps no release (`docs/task-record.md`, "First tag of merged work"), so the round reads the project's tags for one holding the merge commit, and the send task checks the reply against the project's published releases ("The send task").
 The reply's entry names the step and each linked fix by key.
-On reproduced, the first mate starts the fix built on the reproduction and adds it to the issue's waiting task's waits, and that task thanks the reporter and closes the issue at the fix's first release ("When the work ends").
+On reproduced, the first mate starts the fix built on the reproduction and adds it to the issue's waiting task's waits, and that task thanks the reporter and closes the issue at the first tag holding the fix ("When the work ends").
 
 ## Which pull requests reach the tick
 
@@ -332,7 +332,6 @@ It checks each draft:
   A task's summary, the draft's own line on why it follows this method, and an earlier reply are no evidence; a claim the send task cannot match to a report is cannot tell, and so is one resting on no named task.
   A reply saying a fix is under way passes only while no published release holds the fix's merge commit, the record's `merge_commit`: for each published release, not a draft, created after the fix merged, `/repos/{owner}/{repo}/compare/{tag}...{merge_commit}` answers `behind` or `identical` when that release holds it; a fix not yet merged passes, and a merged fix with no recorded merge commit is cannot tell.
   A thank-you's release passes only when it holds every merged fix's merge commit and the release published before it does not.
-  The record's `first_release` is null until a release is verified, so a null never shows the fix unreleased; the published releases decide.
 - **A reply**: it opens with the crewmate line and ends with a mark this method names, or is a bug's first reply; it links only to this project's own pages on GitHub and its docs site, mentions no account but the item's author, and holds no image, no HTML but the mark's comment, no secret and no promise of a date, merge or release.
 - **A run approval**: the run is waiting for approval on the newest version of a pull request from another copy of the project, labeled `accepted` and neither `edits checks` nor `waiting on author`; its file list, read whole, changes no check file (`docs/public-ci.md`, "Outside contributors"); GitHub ran its author's approval-gated checks here before, so `/repos/{owner}/{repo}/actions/runs?actor={login}&event=pull_request&status=completed` lists a run of theirs whose `conclusion` is `success`, `failure` or `skipped`.
   Only a run on `pull_request` waits for approval, so only such a run shows that a maintainer let the author's checks run here once; the author's runs on `pull_request_target`, `issue_comment`, `issues` and `workflow_run`, such as the contributor agreement check and the triage mark, need no approval and complete for every author.
@@ -366,8 +365,8 @@ The round leaves these on its card, and the send task, if a draft reaches it any
 ## When the work ends
 
 An issue the crew promised work on always ends with one more reply, and its own waiting task sends it, never a round.
-When the captain files an issue's Build row, the app's notice gives the first mate the issue's address, and the first mate files the issue's waiting task as the Outside work items runbook says ("The rules"): a read-only side-effect task, started as an unsafe data reader since strangers write issues, with `moment` release, whose goal names the issue's address and this section as how it replies and closes.
-It stays unstarted until all the merged work it waits on has a recorded first release: each merged wait, and each merged part under a wait the host closed when its last part merged (`docs/task-graph.md`, "A side-effect task"), which the host's release check finds and records while it waits (`docs/task-record.md`, "A release check").
+When the captain files an issue's Build row, the app's notice gives the first mate the issue's address, and the first mate files the issue's waiting task as the Outside work items runbook says ("The rules"): a read-only side-effect task, started as an unsafe data reader since strangers write issues, with `moment` tag and `moment_tag` matching the desktop app's tags, whose goal names the issue's address and this section as how it replies and closes.
+It stays unstarted until one of the project's tags matching that expression holds all the merged work it waits on: each merged wait, and each merged part under a wait the host closed when its last part merged (`docs/task-graph.md`, "A side-effect task"), which the host reads with git while it waits (`docs/task-record.md`, "A tag wait").
 It waits on the filed reproduce or plan step.
 Its wait on that step moves to the fix, or the plan's build pieces, once their basis names the step, and the first mate adds work filed on any other basis to its waits itself (`docs/task-graph.md`, "A side-effect task").
 When the step ends with nothing built on it, the waiting task stays unstarted and the first mate hears once that nothing merged; it drops the waiting task only when the step did not reproduce, since the maintainer's ask, close or keep then has its own reply or silence ("After the reproduce step"); a reproduced bug whose fix never starts, and a plan never built, are stopped work (below).
@@ -376,8 +375,8 @@ At its moment, the waiting task's crewmate reads the issue and drafts one reply,
 A plain thank-you with the `released` mark goes to a send task the way a round's drafts do ("The send task"); a `declined` reply, and a thank-you with anything odd about it, waits for the maintainer's tick:
 
 - **The work shipped.**
-  Once at least one wait shipped a change, and every wait that ships a change merged and is in a release, it drafts the thank-you with the `released` mark.
-  It names the newest of those first releases, the first one that holds all of the work, and says when that release is an alpha, adding that an alpha release is usually promoted to stable within a day.
+  Once at least one wait shipped a change, and every wait that ships a change merged and a published release holds it, it drafts the thank-you with the `released` mark.
+  It names the release of the first tag that holds all of the work, the tag that started it, and says when that release is an alpha, adding that an alpha release is usually promoted to stable within a day.
   When the issue does not carry `accepted`, because the fix shipped before a round replied after the reproduce step ("After the reproduce step"), it also says the crew reproduced the bug and on which version, in the step's result's own words.
   Its entry for the send task names the reproduce step and each fix by key ("The send task").
   The mark closes the issue as completed if it is still open, so the reporter is thanked and the issue closed once, whether or not a change closed it before.
