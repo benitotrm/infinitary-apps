@@ -1,16 +1,25 @@
 {
   "id": "architecture",
   "name": "Advanced architecture",
-  "description": "Map a project's parts, links and state machines, and see what a change moves on that map. Experimental.",
+  "description": "Map a project's parts, links and state machines, see what a change moves on that map, and keep a checked domain model true to the code. Experimental.",
   "firstmate": "guide.md",
-  "firstmateWhen": "an ask to map a project, show its map, or say what changed in a mapped project.",
-  "crew": {
-    "file": "crew.md",
-    "when": {
-      "kind": ["implement", "fix", "chore"],
-      "place": ["project"]
+  "firstmateWhen": "an ask to map a project, show its map, say what changed in a mapped project, or model its domain.",
+  "crew": [
+    {
+      "file": "crew.md",
+      "when": {
+        "kind": ["implement", "fix", "chore"],
+        "place": ["project"]
+      }
+    },
+    {
+      "file": "review.md",
+      "when": {
+        "kind": ["review"],
+        "place": ["project"]
+      }
     }
-  },
+  ],
   "skills": "skills",
   "startsOff": true
 }
