@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "architecture-domain-model",
+      "kind": "improvement",
+      "area": "settings",
+      "title": "Advanced architecture can now keep a checked model of your project's words and rules",
+      "body": "With Advanced architecture on, ask your first mate to model your project's domain. A crewmate opens a pull request with a model of what your project's terms mean and which code keeps each rule, plus a check that fails when the code and the model disagree. Later changes keep the model up to date, and a review flags a change that moves a term or rule without it.",
+      "noPicture": "This changes what the first mate and crew do when the runbook is on, not how any view looks.",
+      "noDocsSite": "The runbooks page's one-line description of Advanced architecture still holds, and the domain model is an experiment's added guidance.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
