@@ -127,6 +127,10 @@
                   "type": "boolean",
                   "const": true
                 },
+                "systemPackage": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "build": {
                   "type": "object",
                   "properties": {
@@ -8122,6 +8126,10 @@
               "type": "boolean",
               "const": true
             },
+            "systemPackage": {
+              "type": "boolean",
+              "const": true
+            },
             "addressChanged": {
               "type": "boolean"
             },
@@ -8627,6 +8635,10 @@
                 ]
               },
               "updating": {
+                "type": "boolean",
+                "const": true
+              },
+              "systemPackage": {
                 "type": "boolean",
                 "const": true
               },
@@ -9605,6 +9617,10 @@
                 ]
               },
               "updating": {
+                "type": "boolean",
+                "const": true
+              },
+              "systemPackage": {
                 "type": "boolean",
                 "const": true
               },
@@ -10835,6 +10851,10 @@
             "type": "boolean",
             "const": true
           },
+          "systemPackage": {
+            "type": "boolean",
+            "const": true
+          },
           "addressChanged": {
             "type": "boolean"
           },
@@ -11307,6 +11327,10 @@
             "type": "boolean",
             "const": true
           },
+          "systemPackage": {
+            "type": "boolean",
+            "const": true
+          },
           "addressChanged": {
             "type": "boolean"
           },
@@ -11735,6 +11759,10 @@
             ]
           },
           "updating": {
+            "type": "boolean",
+            "const": true
+          },
+          "systemPackage": {
             "type": "boolean",
             "const": true
           },
@@ -12433,6 +12461,10 @@
                 ]
               },
               "updating": {
+                "type": "boolean",
+                "const": true
+              },
+              "systemPackage": {
                 "type": "boolean",
                 "const": true
               },
@@ -117539,6 +117571,10 @@
               ]
             },
             "updating": {
+              "type": "boolean",
+              "const": true
+            },
+            "systemPackage": {
               "type": "boolean",
               "const": true
             },

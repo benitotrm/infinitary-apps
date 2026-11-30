@@ -12,6 +12,7 @@ import {
   DEVICE_ADDS_BY_ADDRESS,
   OWN_COLOR_THEMES,
   SETTINGS_CURRENT,
+  SYSTEM_PACKAGE_HELLO,
   WORK_UPDATE_SAVING,
 } from "./cardCompatibility";
 import { listsChange } from "./contractChanges";
@@ -100,5 +101,7 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, WORK_UPDATE_SAVING) ? [] : ["updateWork"]),
     // A device's update, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, COMPUTER_UPDATING) ? [] : ["updating"]),
+    // A computer on its system package, which an older view's strict device list cannot read.
+    ...(listsChange(hello.changes, SYSTEM_PACKAGE_HELLO) ? [] : ["systemPackage"]),
   ];
 }
