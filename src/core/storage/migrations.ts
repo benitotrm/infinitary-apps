@@ -1591,6 +1591,17 @@ export const MIGRATIONS: readonly Migration[] = [
       "CREATE INDEX IF NOT EXISTS captain_asks_correction_of ON captain_asks (correction_of) WHERE correction_of IS NOT NULL",
     );
   },
+  // What each Pi request was (docs/usage.md, "What a request was"): its
+  // kind, the pause before a turn, whether that turn read its conversation
+  // again, and the inbox message that woke the run. Null on every existing
+  // row and on Claude's. `UsageStore.record` is the only writer; no
+  // published view reads them. Dropping the four columns reverses it.
+  (db) => {
+    addColumn(db, "usage_events", "request_kind", "TEXT");
+    addColumn(db, "usage_events", "pause_ms", "INTEGER");
+    addColumn(db, "usage_events", "reread", "INTEGER");
+    addColumn(db, "usage_events", "woken_by", "TEXT");
+  },
 ];
 
 /**
