@@ -1292,7 +1292,7 @@
   "settingsReasoningSaveFailed": "추론을 저장할 수 없었어요. 이전 선택이 그대로 보여요. 다시 시도하세요.",
   "settingsReasoningSavedUnavailable": "{reasoning} · 저장됨, 사용 불가",
   "settingsReasoningUnavailable": "추론 선택지를 쓸 수 없음",
-  "settingsRunbookArchitectureDescription": "프로젝트의 부품, 연결, 상태 기계를 지도로 그리고, 변경이 그 지도에서 무엇을 움직이는지 봐요. 실험적 기능이에요.",
+  "settingsRunbookArchitectureDescription": "프로젝트의 부품, 연결, 상태 기계를 지도로 그리고, 변경이 그 지도에서 무엇을 움직이는지 보고, 검사되는 도메인 모델이 코드와 어긋나지 않게 유지해요. 실험적 기능이에요.",
   "settingsRunbookArchitectureName": "고급 아키텍처",
   "settingsRunbookBatchesDescription": "승인한 변경을 하나의 일괄 끌어오기 요청으로 함께 병합해서 검사를 한 번만 실행해요. 켜면 프로젝트에서 이 방식을 고를 수 있어요.",
   "settingsRunbookBatchesName": "일괄 끌어오기 요청",

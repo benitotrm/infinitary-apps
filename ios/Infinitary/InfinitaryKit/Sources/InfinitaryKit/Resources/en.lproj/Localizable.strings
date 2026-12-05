@@ -4652,7 +4652,7 @@
 "settingsReasoningSaveFailed" = "Could not save reasoning. Your previous choice is still shown. Try again.";
 "settingsReasoningSavedUnavailable" = "%1$@ · saved, unavailable";
 "settingsReasoningUnavailable" = "Reasoning choices unavailable";
-"settingsRunbookArchitectureDescription" = "Map a project's parts, links and state machines, and see what a change moves on that map. Experimental.";
+"settingsRunbookArchitectureDescription" = "Map a project's parts, links and state machines, see what a change moves on that map, and keep a checked domain model true to the code. Experimental.";
 "settingsRunbookArchitectureName" = "Advanced architecture";
 "settingsRunbookBatchesDescription" = "Merge your approved changes together as one batch pull request, so their checks run once. Turn it on to choose it for a project.";
 "settingsRunbookBatchesName" = "Batched pull requests";

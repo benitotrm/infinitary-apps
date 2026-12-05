@@ -1463,7 +1463,7 @@
   "settingsReasoningSaveFailed": "تعذّر حفظ الاستدلال. لا يزال اختيارك السابق معروضًا. أعِد المحاولة.",
   "settingsReasoningSavedUnavailable": "{reasoning} · محفوظ، غير متاح",
   "settingsReasoningUnavailable": "خيارات الاستدلال غير متاحة",
-  "settingsRunbookArchitectureDescription": "ارسم خريطة لأجزاء المشروع وروابطه وآلات حالاته، وانظر ما يحرّكه التغيير على تلك الخريطة. تجريبي.",
+  "settingsRunbookArchitectureDescription": "ارسم خريطة لأجزاء المشروع وروابطه وآلات حالاته، وانظر ما يحرّكه التغيير على تلك الخريطة، وأبقِ نموذج مجال مفحوصًا متوافقًا مع الشيفرة. تجريبي.",
   "settingsRunbookArchitectureName": "البنية المتقدمة",
   "settingsRunbookBatchesDescription": "ادمج تغييراتك الموافق عليها معًا في طلب سحب مجمّع واحد، فتعمل فحوصها مرة واحدة. فعّله لتختاره لمشروع.",
   "settingsRunbookBatchesName": "طلبات السحب المجمّعة",
