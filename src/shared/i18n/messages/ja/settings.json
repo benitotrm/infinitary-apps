@@ -1516,7 +1516,7 @@
   "settingsReasoningSaveFailed": "推論を保存できませんでした。以前の選択が表示されたままです。もう一度お試しください。",
   "settingsReasoningSavedUnavailable": "{reasoning} · 保存済み、利用不可",
   "settingsReasoningUnavailable": "推論の選択肢を利用できません",
-  "settingsRunbookArchitectureDescription": "プロジェクトの部品、つながり、状態機械を図にし、変更がその図の上で何を動かすかを見ます。試験的な機能です。",
+  "settingsRunbookArchitectureDescription": "プロジェクトの部品、つながり、状態機械を図にし、変更がその図の上で何を動かすかを見ます。コードと食い違わないよう、検証されるドメインモデルも保てます。試験的な機能です。",
   "settingsRunbookArchitectureName": "高度なアーキテクチャ",
   "settingsRunbookBatchesDescription": "承認した変更を1つの一括プルリクエストにまとめてマージし、チェックを1回で済ませます。オンにすると、プロジェクトでこれを選べます。",
   "settingsRunbookBatchesName": "一括プルリクエスト",

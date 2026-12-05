@@ -1516,7 +1516,7 @@
   "settingsReasoningSaveFailed": "无法保存推理设置。仍显示你之前的选择。请重试。",
   "settingsReasoningSavedUnavailable": "{reasoning} · 已保存，不可用",
   "settingsReasoningUnavailable": "推理选项不可用",
-  "settingsRunbookArchitectureDescription": "绘制项目的部件、连接和状态机，并查看一次改动在这张图上移动了什么。实验性。",
+  "settingsRunbookArchitectureDescription": "绘制项目的部件、连接和状态机，查看一次改动在这张图上移动了什么，并让经过检查的领域模型与代码保持一致。实验性。",
   "settingsRunbookArchitectureName": "高级架构",
   "settingsRunbookBatchesDescription": "把你批准的改动合在一个批量拉取请求里一起合并，这样它们的检查只运行一次。开启后可以为项目选择它。",
   "settingsRunbookBatchesName": "批量拉取请求",

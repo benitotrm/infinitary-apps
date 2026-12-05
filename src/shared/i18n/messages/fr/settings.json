@@ -1584,7 +1584,7 @@
   "settingsReasoningSaveFailed": "Impossible d’enregistrer le raisonnement. Votre choix précédent reste affiché. Réessayez.",
   "settingsReasoningSavedUnavailable": "{reasoning} · enregistré, indisponible",
   "settingsReasoningUnavailable": "Choix de raisonnement indisponibles",
-  "settingsRunbookArchitectureDescription": "Cartographiez les parties, les liens et les machines à états d’un projet, et voyez ce qu’un changement déplace sur cette carte. Expérimental.",
+  "settingsRunbookArchitectureDescription": "Cartographiez les parties, les liens et les machines à états d’un projet, voyez ce qu’un changement déplace sur cette carte et gardez un modèle de domaine vérifié fidèle au code. Expérimental.",
   "settingsRunbookArchitectureName": "Architecture avancée",
   "settingsRunbookBatchesDescription": "Fusionnez vos changements approuvés ensemble dans une seule demande de tirage groupée, pour que leurs vérifications ne s’exécutent qu’une fois. Activez-le pour le choisir pour un projet.",
   "settingsRunbookBatchesName": "Demandes de tirage groupées",

@@ -5236,7 +5236,7 @@
 "settingsReasoningSaveFailed" = "No se pudo guardar el razonamiento. Se sigue mostrando tu elección anterior. Inténtalo de nuevo.";
 "settingsReasoningSavedUnavailable" = "%1$@ · guardado, no disponible";
 "settingsReasoningUnavailable" = "Opciones de razonamiento no disponibles";
-"settingsRunbookArchitectureDescription" = "Traza un mapa de las partes, los vínculos y las máquinas de estados de un proyecto, y ve qué mueve un cambio en ese mapa. Experimental.";
+"settingsRunbookArchitectureDescription" = "Traza un mapa de las partes, los vínculos y las máquinas de estados de un proyecto, ve qué mueve un cambio en ese mapa y mantén un modelo de dominio comprobado fiel al código. Experimental.";
 "settingsRunbookArchitectureName" = "Arquitectura avanzada";
 "settingsRunbookBatchesDescription" = "Fusiona tus cambios aprobados juntos en una sola solicitud de incorporación de cambios por lotes, para que sus comprobaciones se ejecuten una vez. Actívalo para elegirlo en un proyecto.";
 "settingsRunbookBatchesName" = "Solicitudes de incorporación de cambios por lotes";

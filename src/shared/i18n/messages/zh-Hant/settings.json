@@ -1516,7 +1516,7 @@
   "settingsReasoningSaveFailed": "無法儲存推理設定。仍顯示你先前的選擇。請再試一次。",
   "settingsReasoningSavedUnavailable": "{reasoning} · 已儲存，無法使用",
   "settingsReasoningUnavailable": "無法使用推理選項",
-  "settingsRunbookArchitectureDescription": "繪製專案的元件、連結和狀態機，並查看一次變更在這張圖上移動了什麼。實驗性。",
+  "settingsRunbookArchitectureDescription": "繪製專案的元件、連結和狀態機，查看一次變更在這張圖上移動了什麼，並讓經過檢查的領域模型與程式碼保持一致。實驗性。",
   "settingsRunbookArchitectureName": "進階架構",
   "settingsRunbookBatchesDescription": "把你核准的變更合在一個批次 pull request 裡一起合併，這樣它們的檢查只執行一次。開啟後可以為專案選擇它。",
   "settingsRunbookBatchesName": "批次 pull request",

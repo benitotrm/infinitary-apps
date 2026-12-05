@@ -5236,7 +5236,7 @@
 "settingsReasoningSaveFailed" = "Der Denkaufwand konnte nicht gespeichert werden. Deine vorherige Wahl wird weiter angezeigt. Versuch es noch einmal.";
 "settingsReasoningSavedUnavailable" = "%1$@ · gespeichert, nicht verfügbar";
 "settingsReasoningUnavailable" = "Denkaufwand-Optionen nicht verfügbar";
-"settingsRunbookArchitectureDescription" = "Bilde Teile, Verbindungen und Zustandsautomaten eines Projekts als Karte ab und sieh, was eine Änderung auf dieser Karte bewegt. Experimentell.";
+"settingsRunbookArchitectureDescription" = "Bilde Teile, Verbindungen und Zustandsautomaten eines Projekts als Karte ab, sieh, was eine Änderung auf dieser Karte bewegt, und halte ein geprüftes Domänenmodell mit dem Code in Einklang. Experimentell.";
 "settingsRunbookArchitectureName" = "Erweiterte Architektur";
 "settingsRunbookBatchesDescription" = "Merge deine freigegebenen Änderungen zusammen als einen gebündelten Pull Request, damit ihre Prüfungen einmal laufen. Schalte es ein, um es für ein Projekt zu wählen.";
 "settingsRunbookBatchesName" = "Gebündelte Pull Requests";
