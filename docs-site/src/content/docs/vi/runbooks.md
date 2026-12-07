@@ -7,7 +7,7 @@ source:
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "3e6642ea58927cab"
+    "a7ca9e7952be8e48"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -96,6 +96,7 @@ Sáu quy trình bắt đầu ở trạng thái tắt cho đến khi bạn bật 
 - **Phản hồi**: gõ `/feedback` và vài từ vào bất kỳ ô tin nhắn nào, và một thủy thủ sẽ soạn một vấn đề (issue) gửi người làm ra Infinitary để bạn đọc và tự đăng.
   Nó mang thông tin về ứng dụng và hệ thống của bạn, không bao giờ có tên, đường dẫn hay dự án của bạn.
 - **Kiến trúc nâng cao**: vẽ sơ đồ các phần của một dự án và cách chúng kết nối, và cho thấy một thay đổi dịch chuyển những gì trên sơ đồ đó.
+  Nó cũng có thể giữ một mô hình miền: ý nghĩa của các thuật ngữ và quy tắc trong dự án của bạn, được kiểm tra với đoạn mã mà từng mục trỏ tới.
   Đây là một tính năng thử nghiệm.
 - **Kiểm chứng hình thức**: khi một thay đổi tạo ra hoặc thay đổi một quy tắc phải đúng trong mọi trường hợp, chẳng hạn ai được làm gì hay mọi việc được xảy ra theo thứ tự nào, một thủy thủ kiểm tra quy tắc đó với mã thực của dự án bạn, bằng phương pháp mạnh nhất phù hợp: một chứng minh, một lần kiểm tra mọi thứ tự sự kiện hoặc mọi trường hợp đến một giới hạn, hoặc nếu không thì nhiều trường hợp được tạo tự động, và thẻ gộp của nó nêu quy tắc, cách quy tắc được kiểm tra và những gì chưa được kiểm tra.
   Thẻ hiện những điều này trong một khối có nhãn Kiểm chứng hình thức, liệt kê mỗi quy tắc thành một hàng mở đầu bằng cách nó được kiểm tra, chẳng hạn Kiểm thử thuộc tính, đã thử 2.000 trường hợp, và chỉ ghi Chứng minh khi có một chứng minh thật; nhấn vào một hàng để xem lần kiểm tra đã tìm thấy gì, mỗi điểm chưa được kiểm tra có hàng Chưa kiểm tra riêng, và chân thẻ đếm số quy tắc đã kiểm tra.
