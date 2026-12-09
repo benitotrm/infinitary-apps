@@ -3,7 +3,7 @@
   "name": "Advanced architecture",
   "description": "Map a project's parts, links and state machines, see what a change moves on that map, and keep a checked domain model true to the code. Experimental.",
   "firstmate": "guide.md",
-  "firstmateWhen": "an ask to map a project, show its map, say what changed in a mapped project, or model its domain.",
+  "firstmateWhen": "an ask to map a project, show its map, say what changed in a mapped project, model a project's domain, or say what a project's terms or rules mean.",
   "crew": [
     {
       "file": "crew.md",
