@@ -147747,33 +147747,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsRunbookArchitectureDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `ارسم خريطة لأجزاء المشروع وروابطه وآلات حالاته، وانظر ما يحرّكه التغيير على تلك الخريطة. تجريبي.`;
+        return `ارسم خريطة لأجزاء المشروع وروابطه وآلات حالاته، وانظر ما يحرّكه التغيير على تلك الخريطة، وأبقِ نموذج مجال مفحوصًا متوافقًا مع الشيفرة. تجريبي.`;
       case "de":
-        return `Bilde Teile, Verbindungen und Zustandsautomaten eines Projekts als Karte ab und sieh, was eine Änderung auf dieser Karte bewegt. Experimentell.`;
+        return `Bilde Teile, Verbindungen und Zustandsautomaten eines Projekts als Karte ab, sieh, was eine Änderung auf dieser Karte bewegt, und halte ein geprüftes Domänenmodell mit dem Code in Einklang. Experimentell.`;
       case "es":
-        return `Traza un mapa de las partes, los vínculos y las máquinas de estados de un proyecto, y ve qué mueve un cambio en ese mapa. Experimental.`;
+        return `Traza un mapa de las partes, los vínculos y las máquinas de estados de un proyecto, ve qué mueve un cambio en ese mapa y mantén un modelo de dominio comprobado fiel al código. Experimental.`;
       case "fr":
-        return `Cartographiez les parties, les liens et les machines à états d’un projet, et voyez ce qu’un changement déplace sur cette carte. Expérimental.`;
+        return `Cartographiez les parties, les liens et les machines à états d’un projet, voyez ce qu’un changement déplace sur cette carte et gardez un modèle de domaine vérifié fidèle au code. Expérimental.`;
       case "ja":
-        return `プロジェクトの部品、つながり、状態機械を図にし、変更がその図の上で何を動かすかを見ます。試験的な機能です。`;
+        return `プロジェクトの部品、つながり、状態機械を図にし、変更がその図の上で何を動かすかを見ます。コードと食い違わないよう、検証されるドメインモデルも保てます。試験的な機能です。`;
       case "ko":
-        return `프로젝트의 부품, 연결, 상태 기계를 지도로 그리고, 변경이 그 지도에서 무엇을 움직이는지 봐요. 실험적 기능이에요.`;
+        return `프로젝트의 부품, 연결, 상태 기계를 지도로 그리고, 변경이 그 지도에서 무엇을 움직이는지 보고, 검사되는 도메인 모델이 코드와 어긋나지 않게 유지해요. 실험적 기능이에요.`;
       case "pt-BR":
-        return `Mapeie as partes, os vínculos e as máquinas de estado de um projeto, e veja o que uma mudança move nesse mapa. Experimental.`;
+        return `Mapeie as partes, os vínculos e as máquinas de estado de um projeto, veja o que uma mudança move nesse mapa e mantenha um modelo de domínio verificado fiel ao código. Experimental.`;
       case "ru":
-        return `Составьте карту частей, связей и конечных автоматов проекта и посмотрите, что изменение сдвигает на этой карте. Экспериментальное.`;
+        return `Составьте карту частей, связей и конечных автоматов проекта, посмотрите, что изменение сдвигает на этой карте, и держите проверенную модель предметной области в соответствии с кодом. Экспериментальное.`;
       case "vi":
-        return `Lập bản đồ các thành phần, liên kết và máy trạng thái của dự án, rồi xem một thay đổi tác động tới đâu trên bản đồ đó. Thử nghiệm.`;
+        return `Lập bản đồ các thành phần, liên kết và máy trạng thái của dự án, xem một thay đổi tác động tới đâu trên bản đồ đó, và giữ cho một mô hình miền đã được kiểm tra luôn khớp với mã. Thử nghiệm.`;
       case "zh-Hans":
-        return `绘制项目的部件、连接和状态机，并查看一次改动在这张图上移动了什么。实验性。`;
+        return `绘制项目的部件、连接和状态机，查看一次改动在这张图上移动了什么，并让经过检查的领域模型与代码保持一致。实验性。`;
       case "zh-Hant":
-        return `繪製專案的元件、連結和狀態機，並查看一次變更在這張圖上移動了什麼。實驗性。`;
+        return `繪製專案的元件、連結和狀態機，查看一次變更在這張圖上移動了什麼，並讓經過檢查的領域模型與程式碼保持一致。實驗性。`;
       case "en-XA":
-        return `[Ṁáþ á þŕöĵéçţ'š þáŕţš, ļîñķš áñð šţáţé ɱáçĥîñéš, áñð šéé ŵĥáţ á çĥáñĝé ɱöṽéš öñ ţĥáţ ɱáþ. Éẋþéŕîɱéñţáļ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ṁáþ á þŕöĵéçţ'š þáŕţš, ļîñķš áñð šţáţé ɱáçĥîñéš, šéé ŵĥáţ á çĥáñĝé ɱöṽéš öñ ţĥáţ ɱáþ, áñð ķééþ á çĥéçķéð ðöɱáîñ ɱöðéļ ţŕûé ţö ţĥé çöðé. Éẋþéŕîɱéñţáļ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Map a project's parts, links and state machines, and see what a change moves on that map. Experimental.‬`;
+        return `‮Map a project's parts, links and state machines, see what a change moves on that map, and keep a checked domain model true to the code. Experimental.‬`;
     }
-    return `Map a project's parts, links and state machines, and see what a change moves on that map. Experimental.`;
+    return `Map a project's parts, links and state machines, see what a change moves on that map, and keep a checked domain model true to the code. Experimental.`;
   }
   function settingsRunbookArchitectureName() {
     switch (currentLanguage()) {

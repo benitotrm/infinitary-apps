@@ -6444,7 +6444,7 @@
     <string name="settingsReasoningSaveFailed">Не удалось сохранить настройку рассуждений. Показан ваш прежний выбор. Попробуйте снова.</string>
     <string name="settingsReasoningSavedUnavailable">%1$s · сохранено, недоступно</string>
     <string name="settingsReasoningUnavailable">Варианты рассуждений недоступны</string>
-    <string name="settingsRunbookArchitectureDescription">Составьте карту частей, связей и конечных автоматов проекта и посмотрите, что изменение сдвигает на этой карте. Экспериментальное.</string>
+    <string name="settingsRunbookArchitectureDescription">Составьте карту частей, связей и конечных автоматов проекта, посмотрите, что изменение сдвигает на этой карте, и держите проверенную модель предметной области в соответствии с кодом. Экспериментальное.</string>
     <string name="settingsRunbookArchitectureName">Расширенная архитектура</string>
     <string name="settingsRunbookBatchesDescription">Сливайте одобренные изменения вместе одним пакетным пул-реквестом, чтобы их проверки выполнялись один раз. Включите руководство, чтобы выбрать это для проекта.</string>
     <string name="settingsRunbookBatchesName">Пакетные пул-реквесты</string>

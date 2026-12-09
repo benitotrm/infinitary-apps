@@ -5841,7 +5841,7 @@
     <string name="settingsReasoningSaveFailed">Không thể lưu mức suy luận. Lựa chọn trước đó của bạn vẫn được giữ. Hãy thử lại.</string>
     <string name="settingsReasoningSavedUnavailable">%1$s · đã lưu, không khả dụng</string>
     <string name="settingsReasoningUnavailable">Các lựa chọn suy luận không khả dụng</string>
-    <string name="settingsRunbookArchitectureDescription">Lập bản đồ các thành phần, liên kết và máy trạng thái của dự án, rồi xem một thay đổi tác động tới đâu trên bản đồ đó. Thử nghiệm.</string>
+    <string name="settingsRunbookArchitectureDescription">Lập bản đồ các thành phần, liên kết và máy trạng thái của dự án, xem một thay đổi tác động tới đâu trên bản đồ đó, và giữ cho một mô hình miền đã được kiểm tra luôn khớp với mã. Thử nghiệm.</string>
     <string name="settingsRunbookArchitectureName">Kiến trúc nâng cao</string>
     <string name="settingsRunbookBatchesDescription">Gộp chung các thay đổi đã duyệt của bạn thành một pull request theo lô để các kiểm tra chỉ chạy một lần. Bật mục này để chọn dùng cho một dự án.</string>
     <string name="settingsRunbookBatchesName">Pull request theo lô</string>

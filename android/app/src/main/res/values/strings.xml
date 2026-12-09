@@ -6042,7 +6042,7 @@
     <string name="settingsReasoningSaveFailed">Could not save reasoning. Your previous choice is still shown. Try again.</string>
     <string name="settingsReasoningSavedUnavailable">%1$s · saved, unavailable</string>
     <string name="settingsReasoningUnavailable">Reasoning choices unavailable</string>
-    <string name="settingsRunbookArchitectureDescription">Map a project\'s parts, links and state machines, and see what a change moves on that map. Experimental.</string>
+    <string name="settingsRunbookArchitectureDescription">Map a project\'s parts, links and state machines, see what a change moves on that map, and keep a checked domain model true to the code. Experimental.</string>
     <string name="settingsRunbookArchitectureName">Advanced architecture</string>
     <string name="settingsRunbookBatchesDescription">Merge your approved changes together as one batch pull request, so their checks run once. Turn it on to choose it for a project.</string>
     <string name="settingsRunbookBatchesName">Batched pull requests</string>

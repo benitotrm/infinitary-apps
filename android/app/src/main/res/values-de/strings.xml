@@ -6042,7 +6042,7 @@
     <string name="settingsReasoningSaveFailed">Der Denkaufwand konnte nicht gespeichert werden. Deine vorherige Wahl wird weiter angezeigt. Versuch es noch einmal.</string>
     <string name="settingsReasoningSavedUnavailable">%1$s · gespeichert, nicht verfügbar</string>
     <string name="settingsReasoningUnavailable">Denkaufwand-Optionen nicht verfügbar</string>
-    <string name="settingsRunbookArchitectureDescription">Bilde Teile, Verbindungen und Zustandsautomaten eines Projekts als Karte ab und sieh, was eine Änderung auf dieser Karte bewegt. Experimentell.</string>
+    <string name="settingsRunbookArchitectureDescription">Bilde Teile, Verbindungen und Zustandsautomaten eines Projekts als Karte ab, sieh, was eine Änderung auf dieser Karte bewegt, und halte ein geprüftes Domänenmodell mit dem Code in Einklang. Experimentell.</string>
     <string name="settingsRunbookArchitectureName">Erweiterte Architektur</string>
     <string name="settingsRunbookBatchesDescription">Merge deine freigegebenen Änderungen zusammen als einen gebündelten Pull Request, damit ihre Prüfungen einmal laufen. Schalte es ein, um es für ein Projekt zu wählen.</string>
     <string name="settingsRunbookBatchesName">Gebündelte Pull Requests</string>

@@ -6846,7 +6846,7 @@
     <string name="settingsReasoningSaveFailed">تعذّر حفظ الاستدلال. لا يزال اختيارك السابق معروضًا. أعِد المحاولة.</string>
     <string name="settingsReasoningSavedUnavailable">%1$s · محفوظ، غير متاح</string>
     <string name="settingsReasoningUnavailable">خيارات الاستدلال غير متاحة</string>
-    <string name="settingsRunbookArchitectureDescription">ارسم خريطة لأجزاء المشروع وروابطه وآلات حالاته، وانظر ما يحرّكه التغيير على تلك الخريطة. تجريبي.</string>
+    <string name="settingsRunbookArchitectureDescription">ارسم خريطة لأجزاء المشروع وروابطه وآلات حالاته، وانظر ما يحرّكه التغيير على تلك الخريطة، وأبقِ نموذج مجال مفحوصًا متوافقًا مع الشيفرة. تجريبي.</string>
     <string name="settingsRunbookArchitectureName">البنية المتقدمة</string>
     <string name="settingsRunbookBatchesDescription">ادمج تغييراتك الموافق عليها معًا في طلب سحب مجمّع واحد، فتعمل فحوصها مرة واحدة. فعّله لتختاره لمشروع.</string>
     <string name="settingsRunbookBatchesName">طلبات السحب المجمّعة</string>

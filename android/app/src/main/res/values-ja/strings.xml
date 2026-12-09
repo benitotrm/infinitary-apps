@@ -5841,7 +5841,7 @@
     <string name="settingsReasoningSaveFailed">推論を保存できませんでした。以前の選択が表示されたままです。もう一度お試しください。</string>
     <string name="settingsReasoningSavedUnavailable">%1$s · 保存済み、利用不可</string>
     <string name="settingsReasoningUnavailable">推論の選択肢を利用できません</string>
-    <string name="settingsRunbookArchitectureDescription">プロジェクトの部品、つながり、状態機械を図にし、変更がその図の上で何を動かすかを見ます。試験的な機能です。</string>
+    <string name="settingsRunbookArchitectureDescription">プロジェクトの部品、つながり、状態機械を図にし、変更がその図の上で何を動かすかを見ます。コードと食い違わないよう、検証されるドメインモデルも保てます。試験的な機能です。</string>
     <string name="settingsRunbookArchitectureName">高度なアーキテクチャ</string>
     <string name="settingsRunbookBatchesDescription">承認した変更を1つの一括プルリクエストにまとめてマージし、チェックを1回で済ませます。オンにすると、プロジェクトでこれを選べます。</string>
     <string name="settingsRunbookBatchesName">一括プルリクエスト</string>
