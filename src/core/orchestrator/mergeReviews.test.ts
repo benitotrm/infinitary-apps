@@ -984,6 +984,22 @@ describe("a merge past the rules beside a rule set the sign-in may not skip", ()
     });
   });
 
+  it("names only the rule sets it skips beside one the sign-in is exempt from", async () => {
+    const { service, task, host, reviews, skipInput } = await held(checksSet());
+    host.rules = [
+      REPO,
+      REVIEWS,
+      checksSet(),
+      { id: 13, name: "org reviews", bypass: "exempt", rules: ["pull_request"] },
+    ];
+    await service.checkTool.checkForCrew(task.id, skipInput());
+    expect(reviews().find((review) => review.skips)?.skips).toEqual({
+      rules: [{ ruleset: "reviews", rule: "a review before merging" }],
+      failedChecks: [],
+      exempt: ["org reviews"],
+    });
+  });
+
   it("takes a skipped or neutral required check as passed, as GitHub does", async () => {
     for (const state of ["skipped", "neutral"] as const) {
       const { service, task, skipInput } = await held(checksSet(), {
@@ -1009,6 +1025,8 @@ describe("a merge past the rules beside a rule set the sign-in may not skip", ()
     expect(await service.reviews.mergeReview(task.id, review.id)).toEqual({
       ok: true,
       text: "Merged #23 on GitHub, skipping the branch rules.",
+      line: "Merged #23 on GitHub, skipping the branch rules",
+      lineSaid: { m: "mergedChangeSkippingRules", a: { change: "#23", place: "GitHub" } },
       receipt: { head: HEAD, sha: MERGED },
     });
     expect(putInSkippingRules).toHaveBeenCalledTimes(1);
