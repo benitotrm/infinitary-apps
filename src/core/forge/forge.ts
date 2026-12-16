@@ -251,6 +251,12 @@ export type ForgeRuleset = {
   rules: string[];
   /** The merge methods its pull request rule allows, when it names any. */
   mergeMethods?: string[];
+  /**
+   * What its required checks rule asks for, when it has one and the host
+   * named its parameters: each check by its name (GitHub's `context`), and
+   * whether the branch must be up to date with its base first (`strict`).
+   */
+  requiredChecks?: { contexts: string[]; strict: boolean };
 };
 
 /**

@@ -24,6 +24,8 @@ import {
   type Forge,
   ForgeBaseMoved,
   type ForgeChange,
+  type ForgeCheck,
+  type ForgeCheckState,
   ForgeError,
   ForgeMergeUnconfirmed,
   type ForgePull,
@@ -191,6 +193,34 @@ export const BATCH_MERGE_WORDS = {
 function storyHeld(caught: unknown): never {
   const message = caught instanceof Error ? caught.message : String(caught);
   throw new Error(`${message} ${seatWords(softHoldWords("story", "firstmate"))}`);
+}
+
+/** The finished check states a GitHub required check passes on. */
+const REQUIRED_CHECK_PASSES = new Set<ForgeCheckState>(["success", "skipped", "neutral"]);
+
+/**
+ * Whether every rule of `set` that can hold a merge is already met at the
+ * version its checks were read at, so a merge past the branch rules skips
+ * none of it. Only a required checks rule can be shown met from what the app
+ * reads: each check it names ran there and passed, and, where the rule asks
+ * for an up-to-date branch, the pull request is not behind its base. Any
+ * other rule, or a required checks rule whose check names were not read,
+ * reads as not met. The match is by name: GitHub still holds the merge
+ * itself to a check's source app where the rule names one.
+ */
+function ruleSetMet(
+  set: ForgeRuleset,
+  checks: readonly ForgeCheck[],
+  readiness: ForgePull["readiness"],
+): boolean {
+  if (set.rules.some((rule) => mergeRuleWords(rule) && rule !== "required_status_checks"))
+    return false;
+  const required = set.requiredChecks;
+  if (!required || (required.strict && readiness === "behind")) return false;
+  return required.contexts.every((context) => {
+    const ran = checks.filter((check) => check.name === context && !check.summary);
+    return ran.length > 0 && ran.every((check) => REQUIRED_CHECK_PASSES.has(check.state));
+  });
 }
 
 /**
@@ -1315,9 +1345,10 @@ export class ChangeMerge {
    * What a merge past the rules would skip, read fresh: the pull request
    * must be able to merge but for its rules and checks, every check must
    * have finished, and GitHub must say this sign-in may skip every rule set
-   * holding the default branch, with squash allowed. `rules` names only the
-   * rules of rule sets GitHub applies to this sign-in; `exempt` names the
-   * rule sets it is exempt from. Otherwise why not, in the host's words.
+   * holding the default branch whose rules are not all met yet
+   * (`ruleSetMet`), with squash allowed. `rules` names only the rules of
+   * rule sets GitHub applies to this sign-in and it skips; `exempt` names
+   * the rule sets it is exempt from. Otherwise why not, in the host's words.
    */
   async skipState(
     taskId: string,
@@ -1395,7 +1426,8 @@ export class ChangeMerge {
       .filter((item) => isRedCheckState(item.state))
       .map((item) => item.name);
     const holding = sets.filter((set) => set.rules.some((rule) => mergeRuleWords(rule)));
-    const locked = holding.filter((set) => set.bypass === null || set.bypass === "never");
+    const unskippable = holding.filter((set) => set.bypass === null || set.bypass === "never");
+    const locked = unskippable.filter((set) => !ruleSetMet(set, items, pull.readiness));
     if (locked.length) {
       return {
         ok: false,
@@ -1417,10 +1449,12 @@ export class ChangeMerge {
     // pull request reads `unstable`, not `blocked`, with a required check
     // failed, and the merge logs as passing the rules, never as a bypass
     // (docs/forge.md, "A merge past the branch rules"). Such a merge skips
-    // none of its rules, and a hold it cannot explain lies outside it.
-    const applying = holding.filter((set) => set.bypass !== "exempt");
+    // none of its rules, and a hold it cannot explain lies outside it. A rule
+    // set the sign-in may not skip gets this far only with every rule met, so
+    // the merge skips none of it either.
+    const skipped = holding.filter((set) => set.bypass !== "exempt" && !unskippable.includes(set));
     const exempt = holding.filter((set) => set.bypass === "exempt").map((set) => set.name);
-    if ((pull.readiness === "blocked" || pull.readiness === "behind") && applying.length === 0) {
+    if ((pull.readiness === "blocked" || pull.readiness === "behind") && skipped.length === 0) {
       // i18n-exempt: a tool answer, not shown in the window
       const outside = `${place} holds it by a rule outside its rule sets, such as classic branch protection, which the app cannot skip.`;
       return {
@@ -1432,7 +1466,7 @@ export class ChangeMerge {
         stop: "protected",
       };
     }
-    const rules = applying.flatMap((set) =>
+    const rules = skipped.flatMap((set) =>
       set.rules.flatMap((rule) => {
         const words = mergeRuleWords(rule);
         return words ? [{ ruleset: set.name, rule: words }] : [];

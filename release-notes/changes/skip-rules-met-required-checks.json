@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "skip-rules-met-required-checks",
+      "kind": "fix",
+      "area": "cards",
+      "title": "A merge past the rules you may skip goes ahead when the rules you may not skip already pass",
+      "body": "When a branch has a rule your GitHub sign-in may skip, such as a required approval, and another rule no one may skip, such as a required check, the card that merges past the rules now comes up once that check has passed. Before, the app refused the merge, saying your sign-in may not skip the rule set, even though nothing in it was left to skip.",
+      "noPicture": "The card that comes up is the existing merge card that skips the branch rules; only when the app offers it changes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
