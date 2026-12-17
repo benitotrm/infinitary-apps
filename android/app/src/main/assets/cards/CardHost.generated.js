@@ -222338,7 +222338,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ko":
         return `프로젝트의 부품, 연결, 상태 기계를 지도로 그리고, 변경이 그 지도에서 무엇을 움직이는지 봐요. 실험적 기능이에요.`;
       case "pl":
-        return `Narysuj mapę części projektu, ich powiązań i maszyn stanów i zobacz, co zmiana przesuwa na tej mapie. Funkcja eksperymentalna.`;
+        return `Narysuj mapę części projektu, ich powiązań i maszyn stanów, zobacz, co zmiana przesuwa na tej mapie, i utrzymuj sprawdzany model domeny zgodny z kodem. Funkcja eksperymentalna.`;
       case "pt-BR":
         return `Mapeie as partes, os vínculos e as máquinas de estado de um projeto, e veja o que uma mudança move nesse mapa. Experimental.`;
       case "ru":

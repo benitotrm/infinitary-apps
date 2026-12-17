@@ -8276,7 +8276,7 @@
     <string name="settingsReasoningSaveFailed">Nie udało się zapisać rozumowania. Nadal widać twój poprzedni wybór. Spróbuj ponownie.</string>
     <string name="settingsReasoningSavedUnavailable">%1$s · zapisane, niedostępne</string>
     <string name="settingsReasoningUnavailable">Opcje rozumowania niedostępne</string>
-    <string name="settingsRunbookArchitectureDescription">Narysuj mapę części projektu, ich powiązań i maszyn stanów i zobacz, co zmiana przesuwa na tej mapie. Funkcja eksperymentalna.</string>
+    <string name="settingsRunbookArchitectureDescription">Narysuj mapę części projektu, ich powiązań i maszyn stanów, zobacz, co zmiana przesuwa na tej mapie, i utrzymuj sprawdzany model domeny zgodny z kodem. Funkcja eksperymentalna.</string>
     <string name="settingsRunbookArchitectureName">Zaawansowana architektura</string>
     <string name="settingsRunbookBatchesDescription">Scalaj zatwierdzone zmiany razem jako jeden zbiorczy pull request, żeby ich kontrole uruchamiały się raz. Włącz, żeby móc wybrać to dla projektu.</string>
     <string name="settingsRunbookBatchesName">Zbiorcze pull requesty</string>
