@@ -6046,7 +6046,7 @@
 "settingsReasoningSaveFailed" = "Nie udało się zapisać rozumowania. Nadal widać twój poprzedni wybór. Spróbuj ponownie.";
 "settingsReasoningSavedUnavailable" = "%1$@ · zapisane, niedostępne";
 "settingsReasoningUnavailable" = "Opcje rozumowania niedostępne";
-"settingsRunbookArchitectureDescription" = "Narysuj mapę części projektu, ich powiązań i maszyn stanów i zobacz, co zmiana przesuwa na tej mapie. Funkcja eksperymentalna.";
+"settingsRunbookArchitectureDescription" = "Narysuj mapę części projektu, ich powiązań i maszyn stanów, zobacz, co zmiana przesuwa na tej mapie, i utrzymuj sprawdzany model domeny zgodny z kodem. Funkcja eksperymentalna.";
 "settingsRunbookArchitectureName" = "Zaawansowana architektura";
 "settingsRunbookBatchesDescription" = "Scalaj zatwierdzone zmiany razem jako jeden zbiorczy pull request, żeby ich kontrole uruchamiały się raz. Włącz, żeby móc wybrać to dla projektu.";
 "settingsRunbookBatchesName" = "Zbiorcze pull requesty";
