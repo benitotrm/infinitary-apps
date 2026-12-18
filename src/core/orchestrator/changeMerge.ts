@@ -208,19 +208,36 @@ const REQUIRED_CHECK_PASSES = new Set<ForgeCheckState>(["success", "skipped", "n
  * reads as not met. The match is by name: GitHub still holds the merge
  * itself to a check's source app where the rule names one.
  */
-function ruleSetMet(
-  set: ForgeRuleset,
-  checks: readonly ForgeCheck[],
-  readiness: ForgePull["readiness"],
-): boolean {
+function ruleSetMet(set: ForgeRuleset, checks: readonly ForgeCheck[], behind: boolean): boolean {
   if (set.rules.some((rule) => mergeRuleWords(rule) && rule !== "required_status_checks"))
     return false;
   const required = set.requiredChecks;
-  if (!required || (required.strict && readiness === "behind")) return false;
+  if (!required || (required.strict && behind)) return false;
   return required.contexts.every((context) => {
     const ran = checks.filter((check) => check.name === context && !check.summary);
     return ran.length > 0 && ran.every((check) => REQUIRED_CHECK_PASSES.has(check.state));
   });
+}
+
+/** A rule set GitHub says this sign-in may not skip, or does not say it may. */
+const mayNotSkip = (set: ForgeRuleset) => set.bypass === null || set.bypass === "never";
+
+/**
+ * Whether the pull request's head lacks commits of its base, where that
+ * decides a rule set no one may skip: its required checks rule asks for an
+ * up-to-date branch. GitHub gives a pull request one mergeable state, and
+ * `blocked` by a pending approval hides `behind`, so the base is compared
+ * directly. A host that cannot compare reads as behind, so that rule set
+ * stays unmet.
+ */
+async function branchBehind(
+  forge: Forge,
+  pull: ForgePull,
+  sets: readonly ForgeRuleset[],
+): Promise<boolean> {
+  if (pull.readiness === "behind") return true;
+  if (!sets.some((set) => mayNotSkip(set) && set.requiredChecks?.strict)) return false;
+  return forge.behindBase ? (await forge.behindBase(pull.base, pull.headSha)) > 0 : true;
 }
 
 /**
@@ -1394,9 +1411,11 @@ export class ChangeMerge {
     };
     let checks: Awaited<ReturnType<Forge["checks"]>>;
     let sets: ForgeRuleset[];
+    let behind: boolean;
     try {
       checks = await forge.checks(change);
       sets = forge.branchRules ? await forge.branchRules(pull.base) : [];
+      behind = await branchBehind(forge, pull, sets);
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : String(caught);
       return {
@@ -1426,8 +1445,8 @@ export class ChangeMerge {
       .filter((item) => isRedCheckState(item.state))
       .map((item) => item.name);
     const holding = sets.filter((set) => set.rules.some((rule) => mergeRuleWords(rule)));
-    const unskippable = holding.filter((set) => set.bypass === null || set.bypass === "never");
-    const locked = unskippable.filter((set) => !ruleSetMet(set, items, pull.readiness));
+    const unskippable = holding.filter(mayNotSkip);
+    const locked = unskippable.filter((set) => !ruleSetMet(set, items, behind));
     if (locked.length) {
       return {
         ok: false,

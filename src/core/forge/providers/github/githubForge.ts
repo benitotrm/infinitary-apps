@@ -1117,6 +1117,21 @@ export class GitHubForge implements Forge {
   }
 
   /**
+   * How many commits `base` holds that `headSha` lacks: `behind_by` of
+   * `GET /compare/{base}...{head}`. GitHub gives a pull request one mergeable
+   * state, so `blocked` by a pending approval hides that it is also behind.
+   */
+  async behindBase(base: string, headSha: string): Promise<number> {
+    const path = `${this.repoPath()}/compare/${base.split("/").map(encodeURIComponent).join("/")}...${headSha}`;
+    // Only the counts are read; one commit a page keeps the answer small.
+    const compared = (await this.request("GET", `${path}?per_page=1`)) as { behind_by?: unknown };
+    if (typeof compared.behind_by !== "number") {
+      throw new ForgeError("refused", `${this.place} did not say how far the branch is behind ${base}.`);
+    }
+    return compared.behind_by;
+  }
+
+  /**
    * Whether a rule set's pull request rule on `branch` asks for an approval
    * or a code owner's review (`GET /rules/branches/{branch}`). A branch
    * protection rule is readable only by an administrator, so a project held

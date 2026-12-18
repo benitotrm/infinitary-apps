@@ -671,6 +671,12 @@ export interface Forge {
    */
   branchRules?(branch: string): Promise<ForgeRuleset[]>;
   /**
+   * How many commits `base` holds that `headSha` lacks, so a required checks
+   * rule asking for an up-to-date branch is read even while the host reports
+   * the pull request held for another reason. GitHub only; absent elsewhere.
+   */
+  behindBase?(base: string, headSha: string): Promise<number>;
+  /**
    * Whether the host's own rules ask for a person's approval before a change
    * merges into `branch` (docs/forge.md, "A project whose merges need a
    * review"): GitHub's rule sets with a required approval or code owner

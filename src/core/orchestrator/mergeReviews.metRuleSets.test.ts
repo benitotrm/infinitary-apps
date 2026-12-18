@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { HEAD, MERGED, onGitHub, openPull } from "../../../tests/helpers/mergeReviewsHarness";
 import type { ForgeCheckState, ForgeReadiness, ForgeRuleset } from "../forge";
 
@@ -32,15 +32,24 @@ describe("a merge past the rules beside a rule set the sign-in may not skip", ()
 
   async function held(
     main: ForgeRuleset,
-    checks: { names?: string[]; states?: ForgeCheckState[]; readiness?: ForgeReadiness } = {},
+    checks: {
+      names?: string[];
+      states?: ForgeCheckState[];
+      readiness?: ForgeReadiness;
+      /** The commits of the base the head lacks, as GitHub's comparison counts them. */
+      behind?: number;
+    } = {},
   ) {
     const at = await onGitHub();
     at.host.pull = openPull({ readiness: checks.readiness ?? "blocked" });
     at.host.rules = [REPO, REVIEWS, main];
     at.forge.names = checks.names ?? [GATE, "lint"];
     at.forge.states = checks.states ?? ["success", "success"];
-    return at;
+    const behindBase = vi.fn(async (_base: string, _headSha: string) => checks.behind ?? 0);
+    Object.assign(at.forge, { behindBase });
+    return { ...at, behindBase };
   }
+  const upToDate = checksSet({ requiredChecks: { contexts: [GATE], strict: true } });
 
   it("prepares it once every check that rule set requires has passed, naming only what it skips", async () => {
     const { service, task, reviews, skipInput } = await held(checksSet());
@@ -88,6 +97,16 @@ describe("a merge past the rules beside a rule set the sign-in may not skip", ()
     );
   });
 
+  // #1621: GitHub reads a pull request awaiting an approval as `blocked` even
+  // when it is also behind, so the base is compared directly.
+  it("prepares it under a rule asking for an up-to-date branch once the head holds its base", async () => {
+    const { service, task, behindBase, skipInput } = await held(upToDate);
+    expect(await service.checkTool.checkForCrew(task.id, skipInput())).not.toContain(
+      "Merge review refused",
+    );
+    expect(behindBase).toHaveBeenCalledWith("main", HEAD);
+  });
+
   it("sends it on the captain's click, reading that rule set again", async () => {
     const { service, task, host, prepareSkip, putInSkippingRules } = await held(checksSet());
     const review = await prepareSkip();
@@ -132,8 +151,13 @@ describe("a merge past the rules beside a rule set the sign-in may not skip", ()
     ],
     [
       "it asks for an up-to-date branch and the branch is behind",
-      checksSet({ requiredChecks: { contexts: [GATE], strict: true } }),
+      upToDate,
       { readiness: "behind" as const },
+    ],
+    [
+      "it asks for an up-to-date branch and GitHub reads the branch blocked while it is behind",
+      upToDate,
+      { behind: 3 },
     ],
     [
       "GitHub did not name the checks it requires",
