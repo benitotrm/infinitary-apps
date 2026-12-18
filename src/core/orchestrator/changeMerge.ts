@@ -223,6 +223,7 @@ function readRuleSet(
     return words ? [words] : [];
   });
   if (others.length) {
+    // i18n-exempt: a tool answer, not shown in the window
     return {
       met: false,
       words: `The rule set ${set.name} also asks for ${others.join(" and ")}, which the app cannot show met.`,
@@ -232,6 +233,7 @@ function readRuleSet(
     const ran = checks.filter((check) => check.name === context && !check.summary);
     return ran.length === 0 || ran.some((check) => !REQUIRED_CHECK_PASSES.has(check.state));
   });
+  // i18n-exempt: a tool answer, not shown in the window
   const needs = [
     ...(waiting.length === 1 ? [`its required check ${waiting[0]} passes at this version`] : []),
     ...(waiting.length > 1
@@ -240,6 +242,7 @@ function readRuleSet(
     ...(required.strict && behind ? [`the branch is brought up to date with ${base}`] : []),
   ];
   if (!needs.length) return { met: true };
+  // i18n-exempt: a tool answer, not shown in the window
   return { met: false, words: `The rule set ${set.name} passes once ${needs.join(" and ")}.` };
 }
 
