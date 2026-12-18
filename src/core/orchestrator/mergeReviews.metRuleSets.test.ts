@@ -29,6 +29,9 @@ describe("a merge past the rules beside a rule set the sign-in may not skip", ()
     ...over,
   });
   const REFUSED = "Merge review refused: GitHub says your sign-in may not skip the rule set main.";
+  // What the refusal adds, by docs/principles.md, "A refusal carries what passes".
+  const CHECK_WAITS = `The rule set main passes once its required check ${GATE} passes at this version.`;
+  const BEHIND = "The rule set main passes once the branch is brought up to date with main.";
 
   async function held(
     main: ForgeRuleset,
@@ -127,7 +130,7 @@ describe("a merge past the rules beside a rule set the sign-in may not skip", ()
     forge.states = ["failure", "success"];
     expect(await service.reviews.mergeReview(task.id, review.id)).toEqual({
       ok: false,
-      text: "Cannot merge: GitHub says your sign-in may not skip the rule set main.",
+      text: `Cannot merge: GitHub says your sign-in may not skip the rule set main. ${CHECK_WAITS}`,
       stop: "protected",
     });
     expect(putInSkippingRules).not.toHaveBeenCalled();
@@ -138,42 +141,54 @@ describe("a merge past the rules beside a rule set the sign-in may not skip", ()
       "its required check failed",
       checksSet(),
       { states: ["failure", "success"] as ForgeCheckState[] },
+      ` ${CHECK_WAITS}`,
     ],
     [
       "its required check never ran",
       checksSet(),
       { names: ["lint"], states: ["success"] as ForgeCheckState[] },
+      ` ${CHECK_WAITS}`,
     ],
     [
       "one run of its required check failed",
       checksSet(),
       { names: [GATE, GATE], states: ["success", "failure"] as ForgeCheckState[] },
+      ` ${CHECK_WAITS}`,
     ],
     [
       "it asks for an up-to-date branch and the branch is behind",
       upToDate,
       { readiness: "behind" as const },
+      ` ${BEHIND}`,
     ],
     [
       "it asks for an up-to-date branch and GitHub reads the branch blocked while it is behind",
       upToDate,
       { behind: 3 },
+      ` ${BEHIND}`,
     ],
     [
       "GitHub did not name the checks it requires",
       { id: 12, name: "main", bypass: "never", rules: ["required_status_checks"] } as ForgeRuleset,
       {},
+      "",
     ],
     [
       "it also asks for an approval",
       checksSet({ rules: ["required_status_checks", "pull_request"] }),
       {},
+      " The rule set main also asks for a review before merging, which the app cannot show met.",
     ],
-  ])("refuses, storing nothing, while %s", async (_, main, checks) => {
-    const { service, task, reviews, skipInput } = await held(main, checks);
-    expect(await service.checkTool.checkForCrew(task.id, skipInput())).toBe(REFUSED);
-    expect(reviews().some((review) => review.skips)).toBe(false);
-  });
+  ])(
+    "refuses, saying what would pass it and storing nothing, while %s",
+    async (_, main, checks, passes) => {
+      const { service, task, reviews, skipInput } = await held(main, checks);
+      expect(await service.checkTool.checkForCrew(task.id, skipInput())).toBe(
+        `${REFUSED}${passes}`,
+      );
+      expect(reviews().some((review) => review.skips)).toBe(false);
+    },
+  );
 
   it("refuses as a hold outside the rule sets when only met rule sets remain and GitHub still holds it", async () => {
     const { service, task, host, skipInput } = await held(checksSet());

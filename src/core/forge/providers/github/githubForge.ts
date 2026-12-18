@@ -1126,7 +1126,10 @@ export class GitHubForge implements Forge {
     // Only the counts are read; one commit a page keeps the answer small.
     const compared = (await this.request("GET", `${path}?per_page=1`)) as { behind_by?: unknown };
     if (typeof compared.behind_by !== "number") {
-      throw new ForgeError("refused", `${this.place} did not say how far the branch is behind ${base}.`);
+      throw new ForgeError(
+        "refused",
+        `${this.place} did not say how far the branch is behind ${base}.`,
+      );
     }
     return compared.behind_by;
   }

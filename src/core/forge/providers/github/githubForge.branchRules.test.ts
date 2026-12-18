@@ -78,7 +78,7 @@ describe("the rule sets holding a branch", () => {
 describe("how far a pull request's head is behind its base", () => {
   it("reads GitHub's count of the base's commits the head lacks", async () => {
     const head = "472e689d5d17234777c07fee7673484c052056ff";
-    // GitHub's comparison of an open pull request's head with main on 2026-12-18.
+    // GitHub's answer comparing main with an open pull request's head that diverged from it.
     const { forge } = await stub({
       [`GET /repos/octo/meter/compare/main...${head}`]: () => ({
         json: { status: "diverged", ahead_by: 12, behind_by: 193, total_commits: 12 },

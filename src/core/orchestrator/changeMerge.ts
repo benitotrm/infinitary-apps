@@ -201,22 +201,46 @@ const REQUIRED_CHECK_PASSES = new Set<ForgeCheckState>(["success", "skipped", "n
 /**
  * Whether every rule of `set` that can hold a merge is already met at the
  * version its checks were read at, so a merge past the branch rules skips
- * none of it. Only a required checks rule can be shown met from what the app
- * reads: each check it names ran there and passed, and, where the rule asks
- * for an up-to-date branch, the pull request is not behind its base. Any
- * other rule, or a required checks rule whose check names were not read,
- * reads as not met. The match is by name: GitHub still holds the merge
- * itself to a check's source app where the rule names one.
+ * none of it, and otherwise, where the app can say, what would meet it, in a
+ * tool answer's words. Only a required checks rule can be shown met from what
+ * the app reads: each check it names ran there and passed, and, where the
+ * rule asks for an up-to-date branch, the pull request is not behind `base`.
+ * Any other rule, or a required checks rule whose check names were not read,
+ * reads as not met; without those names nothing says what would meet it. The
+ * match is by name: GitHub still holds the merge itself to a check's source
+ * app where the rule names one.
  */
-function ruleSetMet(set: ForgeRuleset, checks: readonly ForgeCheck[], behind: boolean): boolean {
-  if (set.rules.some((rule) => mergeRuleWords(rule) && rule !== "required_status_checks"))
-    return false;
+function readRuleSet(
+  set: ForgeRuleset,
+  checks: readonly ForgeCheck[],
+  behind: boolean,
+  base: string,
+): { met: true } | { met: false; words?: string } {
   const required = set.requiredChecks;
-  if (!required || (required.strict && behind)) return false;
-  return required.contexts.every((context) => {
-    const ran = checks.filter((check) => check.name === context && !check.summary);
-    return ran.length > 0 && ran.every((check) => REQUIRED_CHECK_PASSES.has(check.state));
+  if (!required) return { met: false };
+  const others = set.rules.flatMap((rule) => {
+    const words = rule === "required_status_checks" ? undefined : mergeRuleWords(rule);
+    return words ? [words] : [];
   });
+  if (others.length) {
+    return {
+      met: false,
+      words: `The rule set ${set.name} also asks for ${others.join(" and ")}, which the app cannot show met.`,
+    };
+  }
+  const waiting = required.contexts.filter((context) => {
+    const ran = checks.filter((check) => check.name === context && !check.summary);
+    return ran.length === 0 || ran.some((check) => !REQUIRED_CHECK_PASSES.has(check.state));
+  });
+  const needs = [
+    ...(waiting.length === 1 ? [`its required check ${waiting[0]} passes at this version`] : []),
+    ...(waiting.length > 1
+      ? [`its required checks ${waiting.join(", ")} pass at this version`]
+      : []),
+    ...(required.strict && behind ? [`the branch is brought up to date with ${base}`] : []),
+  ];
+  if (!needs.length) return { met: true };
+  return { met: false, words: `The rule set ${set.name} passes once ${needs.join(" and ")}.` };
 }
 
 /** A rule set GitHub says this sign-in may not skip, or does not say it may. */
@@ -1363,7 +1387,7 @@ export class ChangeMerge {
    * must be able to merge but for its rules and checks, every check must
    * have finished, and GitHub must say this sign-in may skip every rule set
    * holding the default branch whose rules are not all met yet
-   * (`ruleSetMet`), with squash allowed. `rules` names only the rules of
+   * (`readRuleSet`), with squash allowed. `rules` names only the rules of
    * rule sets GitHub applies to this sign-in and it skips; `exempt` names
    * the rule sets it is exempt from. Otherwise why not, in the host's words.
    */
@@ -1446,11 +1470,17 @@ export class ChangeMerge {
       .map((item) => item.name);
     const holding = sets.filter((set) => set.rules.some((rule) => mergeRuleWords(rule)));
     const unskippable = holding.filter(mayNotSkip);
-    const locked = unskippable.filter((set) => !ruleSetMet(set, items, behind));
+    const locked = unskippable.flatMap((set) => {
+      const reading = readRuleSet(set, items, behind, pull.base);
+      return reading.met ? [] : [{ set, words: reading.words }];
+    });
     if (locked.length) {
+      // Such a rule set can still pass, so the refusal says what would meet
+      // it where the app can (docs/principles.md, "A refusal carries what passes").
+      const passes = locked.flatMap(({ words }) => (words ? [` ${words}`] : []));
       return {
         ok: false,
-        text: `${place} says your sign-in may not skip ${locked.map((set) => `the rule set ${set.name}`).join(", ")}.`,
+        text: `${place} says your sign-in may not skip ${locked.map(({ set }) => `the rule set ${set.name}`).join(", ")}.${passes.join("")}`,
         stop: "protected",
       };
     }
