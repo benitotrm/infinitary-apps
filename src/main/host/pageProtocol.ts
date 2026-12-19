@@ -1,11 +1,13 @@
 import { randomUUID } from "node:crypto";
 import type { BrowserKey } from "@core/browser/keys";
 import {
+  applyClickable,
   applyDrawn,
   applyMarks,
   applyScreen,
   applyTextLayout,
   applyTyped,
+  clickableFromSnapshot,
   drawnText,
   fullPageClip,
   marksFromSnapshot,
@@ -1223,11 +1225,10 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
             { computedStyles: [...SNAPSHOT_STYLES], includeDOMRects: false },
             sessionId,
           );
-          const drawn = applyDrawn(applyTyped(nodes, snapshot), {
-            drawnTyped: unreadTyped(snapshot, placed ? nodes : []),
-            drawnText: drawnText(snapshot, placed ? nodes : []),
-          });
-          const marked = applyMarks(applyTextLayout(drawn, snapshot), marksFromSnapshot(snapshot));
+          const marked = applyClickable(
+            applyMarks(applyTextLayout(drawn, snapshot), marksFromSnapshot(snapshot)),
+            clickableFromSnapshot(snapshot),
+          );
           return sessionId ? marked : applyScreen(marked, screenFromSnapshot(snapshot, state.size));
         } catch {
           return applyDrawn(applyTyped(nodes, undefined), { drawnTyped: ["unknown"] });

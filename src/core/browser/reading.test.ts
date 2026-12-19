@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { BrowserNode } from "./outline";
 import {
+  applyClickable,
   applyMarks,
   applyScreen,
   applyTextLayout,
+  clickableFromSnapshot,
   fullPageClip,
   isPageNoise,
   marksFromSnapshot,
@@ -230,5 +232,46 @@ describe("where a page lays its text out", () => {
       { x: 8, y: 26, width: 40.890625, height: 18 },
       undefined,
     ]);
+  });
+});
+
+describe("an element the page makes clickable without a role", () => {
+  // Chromium's snapshot of the page in issue 2065: a row listening on its own
+  // (isClickable), and a row whose pointer cursor shows through to its text.
+  const strings = ["div", "span", "pointer", "auto"];
+  const snapshot = {
+    strings,
+    documents: [
+      {
+        nodes: {
+          backendNodeId: [10, 11, 12, 13, 14],
+          parentIndex: [-1, 0, 1, 0, 3],
+          isClickable: { index: [3] },
+        },
+        layout: {
+          nodeIndex: [0, 1, 2, 3, 4],
+          styles: [[3], [2], [2], [3], [3]],
+        },
+      },
+    ],
+  };
+
+  it("names the row with its own cursor or listener, not each child that inherits the cursor", () => {
+    expect([...clickableFromSnapshot(snapshot)].sort()).toEqual([11, 13]);
+  });
+
+  it("marks the accessibility node the row belongs to", () => {
+    const row: BrowserNode = {
+      id: "1",
+      role: "generic",
+      name: "",
+      ignored: false,
+      childIds: [],
+      target: 11,
+      properties: {},
+    };
+    const [marked] = applyClickable([row], clickableFromSnapshot(snapshot));
+    expect(marked?.properties.clickable).toBe(true);
+    expect(row.properties.clickable).toBeUndefined();
   });
 });
