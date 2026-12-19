@@ -708,8 +708,15 @@ export function outlinePage(
     for (const child of node.childIds) {
       const next = byId.get(child);
       if (!next) continue;
-      if (typedInto(next) || next.properties.clickable === true) return "own";
-      if (CONTROLS.has(next.role)) found = "control";
+      // Chrome marks links, enabled inputs and any control with a listener: a
+      // control keeps its own line whether marked or not, and is not read inside.
+      if (CONTROLS.has(next.role)) {
+        found = "control";
+        continue;
+      }
+      if (typedInto(next) || (next.properties.clickable === true && next.role !== "LabelText")) {
+        return "own";
+      }
       const deeper = beneath(child, held);
       if (deeper === "own") return "own";
       found = deeper ?? found;
@@ -767,6 +774,7 @@ export function outlinePage(
       node.properties.clickable === true &&
       node.target !== undefined &&
       node.role !== "LabelText" &&
+      node.role !== "RootWebArea" &&
       !LEAVES.has(node.role)
     ) {
       const inside = beneath(node.id);

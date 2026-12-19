@@ -211,7 +211,7 @@ A ref is used only on the page whose book gave it, so an old ref never lands on 
 One from a page that moved or closed, from the other page, from before the captain handed the browser back, or from a browser the task had before is refused in words saying which, and so is a bare `e5` (`refusedRefWords`); nothing reaches the page.
 A label read just before its control folds into the control's line, a field's value is shown, and a password field's value never is; once the captain has handed the page back, neither is text the crewmate did not type, nor a key in a format a service issues, nor words shaped like a key ("A signed-in page").
 A row the page makes clickable without a role (a `div` with a click listener or `cursor: pointer`) reads as `clickable "<its text>" [ref]` and takes a ref, so a click lands on it; the host asks `DOMSnapshot.captureSnapshot` for the `cursor` style and Chrome's `isClickable`, and marks an element with a listener at any depth and, for the cursor, only the outermost element showing it (`clickableFromSnapshot`, `src/core/browser/reading.ts`).
-A row that holds a control reads as `clickable [ref]` with its children beneath, so the control keeps its own line and ref.
+A row that holds a control, marked by Chrome or not, reads as `clickable [ref]` with its children beneath, so the control keeps its own line and ref; the page's own document, which Chrome marks when it listens for clicks, gets no line.
 An element that holds another marked element or editable text gets no line of its own: its children are read as usual, so each marked row keeps its ref and what someone typed is held back as anywhere else.
 A `label` is not read as a clickable row: it folds into its field's line.
 A line shows up to 2,000 characters.

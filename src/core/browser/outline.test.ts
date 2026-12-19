@@ -617,6 +617,44 @@ describe("a row the page makes clickable without a role", () => {
     expect(outline.text).toBe('clickable [g1:e1]\n  text "Order 7"\n  button "Cancel" [g1:e2]');
   });
 
+  it("keeps a marked link or checkbox in a row as its own line with its own ref", () => {
+    const marked = { clickable: true };
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          {
+            role: "generic",
+            target: 5,
+            properties: marked,
+            children: [
+              { role: "checkbox", name: "Select", target: 6, properties: marked },
+              text("Order 7"),
+              { role: "link", name: "Track", target: 7, properties: { ...marked, url: "/t" } },
+            ],
+          },
+        ],
+      }),
+      book(),
+    );
+    expect(outline.text).toBe(
+      'clickable [g1:e1]\n  checkbox "Select" [g1:e2]\n  text "Order 7"\n  link "Track" [g1:e3] → /t',
+    );
+  });
+
+  it("leaves the page's own document, which Chrome marks when it listens, without a line", () => {
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        target: 4,
+        properties: { clickable: true },
+        children: [text("Whole page"), { role: "button", name: "Go", target: 6 }],
+      }),
+      book(),
+    );
+    expect(outline.text).toBe('text "Whole page"\nbutton "Go" [g1:e1]');
+  });
+
   it("gives each marked row its ref when a marked container holds them", () => {
     const outline = outlinePage(
       tree({
