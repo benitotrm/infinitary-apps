@@ -210,6 +210,8 @@ The numbers start again when the app starts, by which time every browser has clo
 A ref is used only on the page whose book gave it, so an old ref never lands on the element that took its place.
 One from a page that moved or closed, from the other page, from before the captain handed the browser back, or from a browser the task had before is refused in words saying which, and so is a bare `e5` (`refusedRefWords`); nothing reaches the page.
 A label read just before its control folds into the control's line, a field's value is shown, and a password field's value never is; once the captain has handed the page back, neither is text the crewmate did not type, nor a key in a format a service issues, nor words shaped like a key ("A signed-in page").
+A row the page makes clickable without a role (a `div` with a click listener or `cursor: pointer`) reads as `clickable "<its text>" [ref]` and takes a ref, so a click lands on it; the host asks `DOMSnapshot.captureSnapshot` for the `cursor` style and Chrome's `isClickable`, and marks the outermost element showing either (`clickableFromSnapshot`, `src/core/browser/reading.ts`).
+A row that holds a control keeps that control's own line and ref, and a row with no text of its own reads as before.
 A line shows up to 2,000 characters.
 A longer passage is marked cut short and names a ref, and `infinitary-browser-axi snapshot` with that ref reads it in full, up to 80,000 characters, still hiding a password and, once the captain has held the page, text the crewmate did not type and a key, in a known format or shaped like one.
 A wait for words, and a search, read the whole passage, not only the cut line.

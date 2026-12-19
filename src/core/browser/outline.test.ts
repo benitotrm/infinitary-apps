@@ -582,3 +582,49 @@ describe("the page outline", () => {
     expect(hidden).toEqual({ hidden: true });
   });
 });
+
+describe("a row the page makes clickable without a role", () => {
+  const row = (name: string, target: number): Spec => ({
+    role: "generic",
+    target,
+    properties: { clickable: true },
+    children: [text(name)],
+  });
+
+  it("reads as a clickable line with a ref and its own text", () => {
+    const outline = outlinePage(
+      tree({ role: "RootWebArea", children: [row("Inbox 3 new", 5), row("Sent", 6)] }),
+      book(),
+    );
+    expect(outline.text).toBe('clickable "Inbox 3 new" [g1:e1]\nclickable "Sent" [g1:e2]');
+  });
+
+  it("leaves a row that holds a button to the button's own ref", () => {
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          {
+            role: "generic",
+            target: 5,
+            properties: { clickable: true },
+            children: [text("Order 7"), { role: "button", name: "Cancel", target: 6 }],
+          },
+        ],
+      }),
+      book(),
+    );
+    expect(outline.text).toBe('text "Order 7"\nbutton "Cancel" [g1:e1]');
+  });
+
+  it("gives no ref to a generic element the page does not mark", () => {
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [{ role: "generic", target: 5, children: [text("Plain")] }],
+      }),
+      book(),
+    );
+    expect(outline.text).toBe('text "Plain"');
+  });
+});
