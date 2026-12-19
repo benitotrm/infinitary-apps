@@ -190,8 +190,8 @@ describe("which elements the window shows", () => {
 });
 
 describe("an element the page makes clickable without a role", () => {
-  // Chromium's snapshot of the page in issue 2065: a row listening on its own
-  // (isClickable), and a row whose pointer cursor shows through to its text.
+  // A hand-made snapshot in the shape Chromium's gives: a row Chrome reports as
+  // listening (isClickable), and a row whose pointer cursor its child inherits.
   const strings = ["div", "span", "pointer", "auto"];
   const snapshot = {
     strings,
