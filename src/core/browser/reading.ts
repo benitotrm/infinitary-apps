@@ -32,7 +32,7 @@ export function applyMarks(
 }
 
 /** The computed styles the host asks a snapshot for, in the order it gives them. */
-export const SNAPSHOT_STYLES = ["visibility", "opacity", "overlay", "-webkit-user-modify"] as const;
+export const SNAPSHOT_STYLES = ["visibility", "opacity", "overlay", "-webkit-user-modify", "cursor"] as const;
 
 /**
  * The snapshot the host reads (`DOMSnapshot.captureSnapshot`): string
@@ -52,6 +52,8 @@ export type PageSnapshot = {
       textValue?: { index: number[]; value: number[] };
       /** Index of each node's parent in this list, or -1 for a root. */
       parentIndex?: number[];
+      /** Nodes Chrome reports as having a click listener of their own. */
+      isClickable?: { index?: number[] };
     };
     /** The laid-out nodes: each one's index in `nodes`, its box on the page and its `SNAPSHOT_STYLES`. */
     layout?: { nodeIndex?: number[]; bounds?: number[][]; styles?: number[][] };
@@ -119,6 +121,50 @@ export function applyScreen(nodes: readonly BrowserNode[], screen: PageScreen): 
     const box = screen.boxes?.get(node.target);
     return { ...node, onScreen: screen.onScreen.has(node.target), ...(box ? { box } : {}) };
   });
+}
+
+/**
+ * The elements a page makes clickable without giving them a role: ones
+ * Chrome reports with a click listener, and ones whose pointer cursor is
+ * their own, not inherited from a parent that already shows it. A page
+ * that listens on `document` (as Bootstrap does) shows only the cursor.
+ */
+export function clickableFromSnapshot(snapshot: PageSnapshot): Set<number> {
+  const clickable = new Set<number>();
+  const strings = snapshot.strings ?? [];
+  for (const document of snapshot.documents ?? []) {
+    const nodes = document.nodes;
+    if (!nodes) continue;
+    const ids = nodes.backendNodeId ?? [];
+    const parents = nodes.parentIndex ?? [];
+    const pointer = new Set<number>();
+    const style = stylesIn(document, strings);
+    for (const node of document.layout?.nodeIndex ?? []) {
+      if (style(node, "cursor") === "pointer") pointer.add(node);
+    }
+    const listening = new Set(nodes.isClickable?.index ?? []);
+    for (let index = 0; index < ids.length; index += 1) {
+      const id = ids[index];
+      if (id === undefined) continue;
+      const parent = parents[index];
+      const inherited = parent !== undefined && pointer.has(parent);
+      if (listening.has(index) || (pointer.has(index) && !inherited)) clickable.add(id);
+    }
+  }
+  return clickable;
+}
+
+/** Mark each node whose element the page makes clickable, so the outline can give it a ref. */
+export function applyClickable(
+  nodes: readonly BrowserNode[],
+  clickable: ReadonlySet<number>,
+): BrowserNode[] {
+  if (clickable.size === 0) return [...nodes];
+  return nodes.map((node) =>
+    node.target !== undefined && clickable.has(node.target)
+      ? { ...node, properties: { ...node.properties, clickable: true } }
+      : node,
+  );
 }
 
 function textAt(strings: string[], index: number | undefined): string {

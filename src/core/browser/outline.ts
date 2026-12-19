@@ -873,6 +873,24 @@ export function outlinePage(
     return text;
   };
 
+  const subtreeText = (id: string, held = new Set<string>()): string => {
+    const node = byId.get(id);
+    if (!node || held.has(id)) return "";
+    held.add(id);
+    if (node.role === "StaticText") return node.name;
+    return node.childIds.map((child) => subtreeText(child, held)).join(" ");
+  };
+
+  /** Whether a control with a ref of its own sits beneath, which a clickable row must not swallow. */
+  const holdsControl = (id: string, held = new Set<string>()): boolean => {
+    const node = byId.get(id);
+    if (!node || held.has(id)) return false;
+    held.add(id);
+    return node.childIds.some(
+      (child) => CONTROLS.has(byId.get(child)?.role ?? "") || holdsControl(child, held),
+    );
+  };
+
   // `check` is the human check a node sits in, whose controls only the captain uses.
   const walk = (id: string, depth: number, shown?: boolean, check?: string): void => {
     const node = byId.get(id);
@@ -916,6 +934,22 @@ export function outlinePage(
         }
       }
       return;
+    }
+    // A row the page makes clickable with no role: a line of its own text and a ref.
+    if (node.properties.clickable === true && node.target !== undefined && !LEAVES.has(node.role)) {
+      const text = squash(subtreeText(node.id));
+      if (text && !holdsControl(node.id)) {
+        words.push(text);
+        emit(
+          depth,
+          `clickable ${quoted(text)} [${refs.refFor(node.target, "clickable", text, check)}]${annotation(node, marks)}`,
+          "clickable",
+          onScreen,
+          text,
+        );
+        fold(node.id);
+        return;
+      }
     }
     if (node.ignored) {
       for (const child of node.childIds) walk(child, depth, onScreen, check);
