@@ -881,14 +881,27 @@ export function outlinePage(
     return node.childIds.map((child) => subtreeText(child, held)).join(" ");
   };
 
-  /** Whether a control with a ref of its own sits beneath, which a clickable row must not swallow. */
-  const holdsControl = (id: string, held = new Set<string>()): boolean => {
+  /**
+   * What sits beneath a clickable element: `own` for editable text or another
+   * marked element, which the normal walk must read itself (the first keeps what
+   * someone typed out of the line, the second keeps its own ref), else `control`
+   * for a control with a ref of its own.
+   */
+  const beneath = (id: string, held = new Set<string>()): "own" | "control" | undefined => {
     const node = byId.get(id);
-    if (!node || held.has(id)) return false;
+    if (!node || held.has(id)) return undefined;
     held.add(id);
-    return node.childIds.some(
-      (child) => CONTROLS.has(byId.get(child)?.role ?? "") || holdsControl(child, held),
-    );
+    let found: "control" | undefined;
+    for (const child of node.childIds) {
+      const next = byId.get(child);
+      if (!next) continue;
+      if (typedInto(next) || next.properties.clickable === true) return "own";
+      if (CONTROLS.has(next.role)) found = "control";
+      const deeper = beneath(child, held);
+      if (deeper === "own") return "own";
+      found = deeper ?? found;
+    }
+    return found;
   };
 
   // `check` is the human check a node sits in, whose controls only the captain uses.
@@ -935,19 +948,31 @@ export function outlinePage(
       }
       return;
     }
-    // A row the page makes clickable with no role: a line of its own text and a ref.
-    if (node.properties.clickable === true && node.target !== undefined && !LEAVES.has(node.role)) {
-      const text = squash(subtreeText(node.id));
-      if (text && !holdsControl(node.id)) {
-        words.push(text);
+    // A row the page makes clickable with no role: a line with a ref. A label's
+    // click only reaches its field, which has a ref of its own.
+    if (
+      node.properties.clickable === true &&
+      node.target !== undefined &&
+      node.role !== "LabelText" &&
+      !LEAVES.has(node.role)
+    ) {
+      const inside = beneath(node.id);
+      const text = inside ? "" : squash(subtreeText(node.id));
+      if (inside !== "own" && (inside || text)) {
+        const name = text ? `${quoted(text)} ` : "";
+        if (text) words.push(text);
         emit(
           depth,
-          `clickable ${quoted(text)} [${refs.refFor(node.target, "clickable", text, check)}]${annotation(node, marks)}`,
+          `clickable ${name}[${refs.refFor(node.target, "clickable", text, check)}]${annotation(node, marks)}`,
           "clickable",
           onScreen,
-          text,
+          text || undefined,
         );
-        fold(node.id);
+        if (inside) {
+          for (const child of node.childIds) walk(child, depth + 1, onScreen, check);
+        } else {
+          fold(node.id);
+        }
         return;
       }
     }

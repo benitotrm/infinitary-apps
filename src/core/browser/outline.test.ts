@@ -599,7 +599,7 @@ describe("a row the page makes clickable without a role", () => {
     expect(outline.text).toBe('clickable "Inbox 3 new" [g1:e1]\nclickable "Sent" [g1:e2]');
   });
 
-  it("leaves a row that holds a button to the button's own ref", () => {
+  it("gives a row that holds a button a line of its own and leaves the button its ref", () => {
     const outline = outlinePage(
       tree({
         role: "RootWebArea",
@@ -614,7 +614,66 @@ describe("a row the page makes clickable without a role", () => {
       }),
       book(),
     );
-    expect(outline.text).toBe('text "Order 7"\nbutton "Cancel" [g1:e1]');
+    expect(outline.text).toBe('clickable [g1:e1]\n  text "Order 7"\n  button "Cancel" [g1:e2]');
+  });
+
+  it("gives each marked row its ref when a marked container holds them", () => {
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          {
+            role: "generic",
+            target: 4,
+            properties: { clickable: true },
+            children: [row("Inbox", 5), row("Sent", 6)],
+          },
+        ],
+      }),
+      book(),
+    );
+    expect(outline.text).toBe('clickable "Inbox" [g1:e1]\nclickable "Sent" [g1:e2]');
+  });
+
+  it("holds back text someone typed beneath a marked element once the page was handed back", () => {
+    const editor: Spec = {
+      role: "generic",
+      target: 6,
+      properties: { editable: true },
+      children: [text("my private draft")],
+    };
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          { role: "generic", target: 5, properties: { clickable: true }, children: [editor] },
+        ],
+      }),
+      book(),
+      { typedOnly: true },
+    );
+    expect(outline.text).not.toContain("private draft");
+    expect(outline.words).not.toContain("private draft");
+    expect(outline.withheld).toEqual(["editable text"]);
+  });
+
+  it("leaves a label to fold into its field, which has a ref of its own", () => {
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          {
+            role: "LabelText",
+            target: 5,
+            properties: { clickable: true },
+            children: [text("Email")],
+          },
+          { role: "textbox", name: "Email", target: 6 },
+        ],
+      }),
+      book(),
+    );
+    expect(outline.text).toBe('textbox "Email" [g1:e1]');
   });
 
   it("gives no ref to a generic element the page does not mark", () => {
