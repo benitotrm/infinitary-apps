@@ -6737,7 +6737,7 @@
 "settingsReasoningSaveFailed" = "Uvažování se nepodařilo uložit. Stále se zobrazuje vaše předchozí volba. Zkuste to znovu.";
 "settingsReasoningSavedUnavailable" = "%1$@ · uloženo, nedostupné";
 "settingsReasoningUnavailable" = "Volby uvažování nejsou dostupné";
-"settingsRunbookArchitectureDescription" = "Zmapuje části projektu, jejich vazby a stavové automaty a ukáže, co na té mapě změna posune. Experimentální.";
+"settingsRunbookArchitectureDescription" = "Zmapuje části projektu, jejich vazby a stavové automaty, ukáže, co na té mapě změna posune, a udrží kontrolovaný doménový model v souladu s kódem. Experimentální.";
 "settingsRunbookArchitectureName" = "Pokročilá architektura";
 "settingsRunbookBatchesDescription" = "Slučuje vaše schválené změny společně jako jeden hromadný pull request, takže jejich kontroly proběhnou jen jednou. Po zapnutí ho můžete zvolit pro projekt.";
 "settingsRunbookBatchesName" = "Hromadné pull requesty";

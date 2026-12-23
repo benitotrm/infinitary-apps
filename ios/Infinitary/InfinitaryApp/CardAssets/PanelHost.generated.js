@@ -222581,7 +222581,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `ارسم خريطة لأجزاء المشروع وروابطه وآلات حالاته، وانظر ما يحرّكه التغيير على تلك الخريطة، وأبقِ نموذج مجال مفحوصًا متوافقًا مع الشيفرة. تجريبي.`;
       case "cs":
-        return `Zmapuje části projektu, jejich vazby a stavové automaty a ukáže, co na té mapě změna posune. Experimentální.`;
+        return `Zmapuje části projektu, jejich vazby a stavové automaty, ukáže, co na té mapě změna posune, a udrží kontrolovaný doménový model v souladu s kódem. Experimentální.`;
       case "de":
         return `Bilde Teile, Verbindungen und Zustandsautomaten eines Projekts als Karte ab, sieh, was eine Änderung auf dieser Karte bewegt, und halte ein geprüftes Domänenmodell mit dem Code in Einklang. Experimentell.`;
       case "es":
