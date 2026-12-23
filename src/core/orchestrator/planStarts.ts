@@ -117,9 +117,9 @@ export function refuseStepsWithoutMoment(
  * (`answerPartRefusal`), a merged need that does not say why
  * (`mergedNeedRefusal`), a part waiting for an outside event Automation
  * cannot watch, or careful review asked in the card's own words where the
- * app asks it on each part's row (`carefulAskRefusal`). A step's part
- * prerequisites wait in the chain; the rest name existing tasks, checked as
- * any required action's are.
+ * app asks it on each part's row (`carefulAskRefusal`). A plan step's
+ * prerequisites on the card's parts and other steps wait in the chain; the
+ * rest name existing tasks, checked as any required action's are.
  */
 
 export function checkPlanDeclaration(
@@ -179,8 +179,10 @@ export function checkPlanDeclaration(
     if (untagged) throw new CardRefusedError(`Card refused: ${untagged}`, "shape", untagged);
   }
   if (input.planParts === undefined) {
-    if (input.requiredActions !== undefined)
-      tasks.delivery.validateRequiredActions(taskId, input.requiredActions);
+    if (input.requiredActions === undefined) return unsaidSteps;
+    // A plan of steps alone keeps the same chain, so a step may wait on another of its steps.
+    if (!isAnswer) tasks.delivery.validateRequiredActions(taskId, input.requiredActions);
+    else checkPlanChain({ tasks, repos }, taskId, [], input.requiredActions, events);
     return unsaidSteps;
   }
   if (!isAnswer)
@@ -196,8 +198,22 @@ export function checkPlanDeclaration(
     answerPartRefusal(input.planParts, input.planParts) ??
     mergedNeedRefusal(input.planParts);
   if (unsaid) throw new CardRefusedError(`Card refused: ${unsaid}`, "shape", unsaid);
-  const steps = input.requiredActions ?? [];
-  const split = splitPlanDeclaration(input.planParts, steps);
+  checkPlanChain({ tasks, repos }, taskId, input.planParts, input.requiredActions ?? [], events);
+  return unsaidSteps;
+}
+
+/**
+ * Refuses a plan's chain start_plan could not file, then checks each step's
+ * prerequisites outside the card as any required action's are.
+ */
+function checkPlanChain(
+  { tasks, repos }: Pick<PlanStartHost["options"], "tasks" | "repos">,
+  taskId: string,
+  parts: PlanPart[],
+  steps: RequiredAction[],
+  events?: PlanEventCheck,
+): void {
+  const split = splitPlanDeclaration(parts, steps);
   const refusal = planChainRefusal(
     {
       tasks,
@@ -205,13 +221,12 @@ export function checkPlanDeclaration(
       ...(events?.eventRefusal ? { events: (event) => events.eventRefusal?.(event) } : {}),
     },
     taskId,
-    input.planParts,
+    parts,
     steps.map((step) => step.id),
     split.chain.stepNeeds,
   );
   if (refusal) throw new CardRefusedError(`Card refused: ${refusal}`, "shape", refusal);
   tasks.delivery.validateRequiredActions(taskId, split.actions);
-  return unsaidSteps;
 }
 
 /**

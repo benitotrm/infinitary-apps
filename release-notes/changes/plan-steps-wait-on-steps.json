@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "plan-steps-wait-on-steps",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "A plan's steps for you come in the order they need",
+      "body": "When a plan needs two steps from you in order, such as sending a request and then answering its follow-up, the second step's card now comes only once you finish the first. Before, a plan card that ordered its steps this way was refused, so the order was left out and both cards came at once.",
+      "noPicture": "The plan card draws a step that waits on another step with the same row and line it draws for a step that waits on a part.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

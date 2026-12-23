@@ -209,9 +209,9 @@ export function tagWaitRefusal(
 /**
  * Why a declaration cannot stand, or undefined: every id once, every need
  * on a part, a step or another existing task (never the plan or its
- * ancestors), every step's part prerequisite a part, every project known,
- * every outside event one Automation can watch, and no cycle through parts
- * and steps.
+ * ancestors), every step's prerequisite on the card another part or step,
+ * every project known, every outside event one Automation can watch, and no
+ * cycle through parts and steps.
  */
 export function planChainRefusal(
   deps: Deps,
@@ -261,10 +261,13 @@ export function planChainRefusal(
     }
   }
   for (const [step, needs] of Object.entries(stepNeeds))
-    for (const on of needs)
-      if (!partIds.has(on))
+    for (const on of needs) {
+      // i18n-exempt: served only to the model that declared or files the chain
+      if (on === step) return `step ${step} needs itself.`;
+      if (!partIds.has(on) && !stepIds.has(on))
         // i18n-exempt: served only to the model that declared or files the chain
-        return `step ${step} needs ${on}, which is no part on this card; a step's prerequisites name parts or existing tasks.`;
+        return `step ${step} needs ${on}, which is no part or step on this card; a step's prerequisites name parts, other steps or existing tasks.`;
+    }
   // A cycle through parts and steps: depth-first, each node's needs in turn.
   const needsOf = (id: string): string[] =>
     partIds.has(id)
@@ -295,18 +298,19 @@ export function planChainRefusal(
 /**
  * A plan card's declaration split for keeping: each step keeps only the
  * prerequisites that name existing tasks, which the step's own validation
- * reads, and its part prerequisites wait in the chain for start_plan.
+ * reads, and its prerequisites on the card's parts and other steps wait in
+ * the chain for start_plan, which files them first.
  */
 export function splitPlanDeclaration(
   parts: readonly PlanPart[],
   actions: readonly RequiredAction[],
 ): { actions: RequiredAction[]; chain: PlanChain } {
-  const partIds = new Set(parts.map((part) => part.id));
+  const onCard = new Set([...parts.map((part) => part.id), ...actions.map((action) => action.id)]);
   const stepNeeds: Record<string, string[]> = {};
   const kept = actions.map((action) => {
-    const onParts = action.prerequisites.filter((ref) => partIds.has(ref));
-    if (onParts.length) stepNeeds[action.id] = onParts;
-    return { ...action, prerequisites: action.prerequisites.filter((ref) => !partIds.has(ref)) };
+    const onPlan = action.prerequisites.filter((ref) => onCard.has(ref));
+    if (onPlan.length) stepNeeds[action.id] = onPlan;
+    return { ...action, prerequisites: action.prerequisites.filter((ref) => !onCard.has(ref)) };
   });
   const chain: PlanChain = { parts: [...parts], stepNeeds };
   if (drawsCarefulTicks(parts)) chain.rowTicks = true;
@@ -325,8 +329,8 @@ export function drawsCarefulTicks(parts: readonly PlanPart[]): boolean {
   return parts.some((part) => !isAnswerPart(part));
 }
 
-/** The plan's parts a step waits on; the tasks it names stay on the action's prerequisites. */
-function stepPartIds(chain: PlanChain, step: string): string[] {
+/** The plan's parts and other steps a step waits on; the tasks it names stay on the action's prerequisites. */
+function stepPlanNeeds(chain: PlanChain, step: string): string[] {
   return chain.stepNeeds[step] ?? [];
 }
 
@@ -424,7 +428,7 @@ export function resolvePlan(
   }
   const needsOf = (id: string): PlanNeed[] =>
     parts.get(id)?.needs ??
-    stepPartIds(chain, id).map((on) => ({ on, moment: "approved" as const }));
+    stepPlanNeeds(chain, id).map((on) => ({ on, moment: "approved" as const }));
   /** Needs with each dropped node replaced by its own needs, the later moment kept. */
   const carried = (needs: readonly PlanNeed[], seen = new Set<string>()): PlanNeed[] => {
     const out = new Map<string, PlanNeed>();
@@ -456,10 +460,10 @@ export function resolvePlan(
   const keptSteps = [...steps.values()].filter((step) => !dropped.has(step.id));
   const stepNeeds: Record<string, string[]> = {};
   for (const step of keptSteps) {
-    const onParts = carried(stepPartIds(chain, step.id).map((on) => ({ on, moment: "approved" })))
+    const onPlan = carried(stepPlanNeeds(chain, step.id).map((on) => ({ on, moment: "approved" })))
       .map((need) => need.on)
-      .filter((on) => parts.has(on));
-    if (onParts.length) stepNeeds[step.id] = onParts;
+      .filter((on) => parts.has(on) || steps.has(on));
+    if (onPlan.length) stepNeeds[step.id] = onPlan;
   }
   return {
     parts: keptParts,
@@ -547,9 +551,10 @@ export type StartedPlan = {
   }[];
   left: { id: string; why: string }[];
   /**
-   * Each filed step no filed part needs, on a plan that declared parts, so
-   * the first mate reads whether the approval still wants it, as when the
-   * part it was for was left out (INF-10718, finding 1).
+   * Each filed step no filed part needs, itself or through a step that
+   * waits on it, on a plan that declared parts, so the first mate reads
+   * whether the approval still wants it, as when the part it was for was
+   * left out (INF-10718, finding 1).
    */
   unneeded: string[];
   careful: string[];
@@ -572,8 +577,10 @@ export type StartPlanDeps = {
  * one write. Each part waits on exactly what it needs: its part and task
  * needs as blocked_by (merged ones, and an approved one in another
  * project, in needs_merge), and each step it needs as a link
- * from the step's task. A refusal rolls the whole write back. The plan
- * keeps what it filed, so a second call answers the same tasks.
+ * from the step's task. A step waits on the parts it needs as
+ * prerequisites, and on each other step it needs by the same link a part
+ * takes. A refusal rolls the whole write back. The plan keeps what it
+ * filed, so a second call answers the same tasks.
  */
 export function startPlan(
   deps: StartPlanDeps,
@@ -722,7 +729,9 @@ export function startPlan(
           ...step,
           prerequisites: [
             ...step.prerequisites,
-            ...(resolved.stepNeeds[step.id] ?? []).map((on) => filed.get(on)?.id as string),
+            ...(resolved.stepNeeds[step.id] ?? [])
+              .filter((on) => partIds.has(on))
+              .map((on) => filed.get(on)?.id as string),
           ],
         }));
         const record: PlanChain["filed"] = {
@@ -746,6 +755,12 @@ export function startPlan(
           for (const need of part.needs) {
             const step = stepTasks.get(need.on);
             const waiting = filed.get(part.id);
+            if (step && waiting) tasks.graph.link(step.id, waiting.id, "blocks", "host");
+          }
+        for (const [id, needs] of Object.entries(resolved.stepNeeds))
+          for (const on of needs) {
+            const step = stepTasks.get(on);
+            const waiting = stepTasks.get(id);
             if (step && waiting) tasks.graph.link(step.id, waiting.id, "blocks", "host");
           }
         // An answer has no merge policy to set, so its tick files it without Careful, never refusing the filing.
@@ -855,6 +870,22 @@ function summary(
       },
     ];
   });
+  // A step a needed step waits on is needed too, through the links start_plan made between steps.
+  const stepOfTask = new Map(
+    filed.flatMap((entry) => (entry.kind === "step" ? [[entry.task.id, entry.id] as const] : [])),
+  );
+  const reach = [...needed];
+  for (const id of reach) {
+    const taskId = record.tasks[id];
+    if (!taskId || !stepOfTask.has(taskId)) continue;
+    for (const blocker of tasks.graph.blockers(taskId)) {
+      const on = stepOfTask.get(blocker.id);
+      if (on && !needed.has(on)) {
+        needed.add(on);
+        reach.push(on);
+      }
+    }
+  }
   const unneeded = chain.parts.length
     ? filed.flatMap((entry) => (entry.kind === "step" && !needed.has(entry.id) ? [entry.id] : []))
     : [];

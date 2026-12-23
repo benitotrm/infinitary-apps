@@ -307,6 +307,12 @@ export function planPartsStrip(
   function stepRow(step: RequiredAction): ChartRow {
     const waits: Wait[] = [];
     const needs = step.prerequisites.map((ref): SaidPart => {
+      const other = steps.get(ref);
+      if (other) {
+        const wait = after(stepKey(other.id));
+        if (wait) waits.push(wait);
+        return saidPart("planNeedStepDone", { title: other.title });
+      }
       const part = byId.get(ref);
       if (part) {
         const wait = after(partKey(part.id));

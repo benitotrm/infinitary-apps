@@ -162,7 +162,7 @@ export const planChangesSchema = z.array(planChangeSchema).max(40);
 /** The chain a plan card declared, kept on the plan's offer beside its steps. */
 export type PlanChain = {
   parts: PlanPart[];
-  /** Each step's prerequisites that name parts, by step id. */
+  /** Each step's prerequisites that name the card's parts or other steps, by step id. */
   stepNeeds: Record<string, string[]>;
   /**
    * The app drew a careful review tick on each part's row of the card that

@@ -22,6 +22,22 @@ export const GOOGLE_REQUEST = {
   completion: { kind: "manual", label: "I submitted it" },
 } satisfies RequiredAction;
 
+/** The captain's answer to Google's review, which can come only after their request. */
+export const GOOGLE_REPLY = {
+  id: "google-reply",
+  target: "Google Cloud",
+  title: "Answer Google's review questions",
+  consequence: "Google holds the verification until it hears back.",
+  whyOnlyYou: "Google asks the account owner, who sent the request.",
+  instructions: [
+    "Open the email Google sent about the verification request.",
+    "Answer its questions in the Google Cloud console.",
+  ],
+  criterion: "Google shows the request as under review.",
+  prerequisites: [GOOGLE_REQUEST.id],
+  completion: { kind: "manual", label: "I answered" },
+} satisfies RequiredAction;
+
 /** The Gemini sign-in plan's parts, paraphrased from a real one, and the request to Google that waits on its privacy page. */
 export const PRIVACY = {
   id: "privacy-page",
