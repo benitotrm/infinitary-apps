@@ -1,7 +1,8 @@
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { expect, test } from "@playwright/test";
+import { type ElectronApplication, expect, test } from "@playwright/test";
 import type { TaskDetail } from "@shared/tasks";
+import * as m from "../../src/shared/i18n/messages.generated";
 import {
   ALLOW_ONCE_LABEL,
   askWords,
@@ -33,6 +34,13 @@ import {
  * allowed with the captain told ("Tell the site no passkey is available, so
  * it offers a password or a code, and tell me").
  *
+ * A site that needs the location before it signs anyone in reads its
+ * location permission first and asks only when the browser would ask
+ * (docs/task-browser.md, "A site's asks"): the page reads "prompt", the
+ * captain's Allow once shares the browser's position, a stand-in set
+ * through the engine's own location override and never the computer's,
+ * and Return control takes the permission back.
+ *
  * The promised result: Allow once lets the page's notifications through,
  * Not now ends its clipboard read as not allowed, its passkey request ends
  * at once with a line saying so while the page is told no quiet passkey
@@ -50,6 +58,7 @@ const PAGE = `<!doctype html><html><head><title>Video call</title>
 <p><button id="notify">Turn on notifications</button> <span id="notified">Notifications not asked</span></p>
 <p><button id="paste">Paste from clipboard</button> <span id="pasted">Clipboard not asked</span></p>
 <p><button id="passkey">Sign in with a passkey</button> <span id="passkeyAnswer">No passkey asked</span></p>
+<p><button id="locate">Share my location</button> <span id="located">Location not asked</span></p>
 <script>
 const say = (id, words) => { document.getElementById(id).textContent = words; };
 document.getElementById('notify').addEventListener('click', async () => {
@@ -57,6 +66,14 @@ document.getElementById('notify').addEventListener('click', async () => {
 });
 document.getElementById('paste').addEventListener('click', () => {
   navigator.clipboard.readText().then(() => 'read', (e) => e.name).then((a) => say('pasted', 'Clipboard: ' + a));
+});
+document.getElementById('locate').addEventListener('click', async () => {
+  const status = await navigator.permissions.query({ name: 'geolocation' });
+  if (status.state === 'denied') { say('located', 'Location: blocked'); return; }
+  navigator.geolocation.getCurrentPosition(
+    (p) => say('located', 'Location: ' + p.coords.latitude + ',' + p.coords.longitude),
+    (e) => say('located', 'Location error ' + e.code),
+  );
 });
 document.getElementById('passkey').addEventListener('click', () => {
   navigator.credentials.get({ publicKey: { challenge: new Uint8Array(32) } })
@@ -124,6 +141,25 @@ test("a site's asks reach the captain as Allow once or Not now, and a passkey en
       await expect(ask).toHaveCount(0);
     });
 
+    // Chrome's pages are read through readings that set no stand-in position,
+    // and a journey never reads the computer's own, so this step is the built-in engine's.
+    if (process.env.INFINITARY_TASK_BROWSER_ENGINE !== "chrome") {
+      await test.step("Allow once shares the location with a site that reads its permission first", async () => {
+        expect(await onPage(app, url, LOCATION_STATE)).toBe("prompt");
+        await standInPosition(app, url);
+        await clickOnPage(app, page, task.id, url, "locate");
+        await expect(ask).toHaveAttribute("data-browser-ask", "location");
+        await expect(ask).toHaveAccessibleName(m.cardBrowserAskLocation({ site: siteName }));
+        expect(await pageSays(app, url, "located")).toBe("Location not asked");
+        await ask.getByRole("button", { name: ALLOW_ONCE_LABEL }).click();
+        await expect
+          .poll(() => pageSays(app, url, "located"))
+          .toBe(`Location: ${STAND_IN.latitude},${STAND_IN.longitude}`);
+        expect(await onPage(app, url, LOCATION_STATE)).toBe("granted");
+        await expect(ask).toHaveCount(0);
+      });
+    }
+
     await test.step("Not now ends the site's clipboard read as not allowed", async () => {
       await clickOnPage(app, page, task.id, url, "paste");
       await expect(ask).toHaveAttribute("data-browser-ask", "clipboard");
@@ -154,6 +190,7 @@ test("a site's asks reach the captain as Allow once or Not now, and a passkey en
         .click();
       await expect(shown).not.toHaveAttribute("data-browser-state", "captain");
       await expect.poll(() => onPage(app, url, "Notification.permission")).toBe("denied");
+      await expect.poll(() => onPage(app, url, LOCATION_STATE)).toBe("prompt");
       await expect(shown.locator("[data-browser-told]")).toHaveCount(0);
     });
   } finally {
@@ -162,3 +199,32 @@ test("a site's asks reach the captain as Allow once or Not now, and a passkey en
     await launched.close();
   }
 });
+
+const LOCATION_STATE =
+  "navigator.permissions.query({ name: 'geolocation' }).then((status) => status.state)";
+
+/** The page's stand-in position: the Royal Observatory in Greenwich. */
+const STAND_IN = { latitude: 51.4779, longitude: -0.0015 };
+
+/**
+ * Sets the stand-in position on the built-in engine's page, through the
+ * DevTools protocol connection the host already holds on it, since a second
+ * one cannot attach; the page then never reads the computer's location.
+ */
+async function standInPosition(app: ElectronApplication, siteUrl: string): Promise<void> {
+  const set = await app.evaluate(
+    async ({ webContents }, wanted) => {
+      const contents = webContents
+        .getAllWebContents()
+        .find((candidate) => candidate.getURL().startsWith(wanted.siteUrl));
+      if (!contents?.debugger.isAttached()) return false;
+      await contents.debugger.sendCommand("Emulation.setGeolocationOverride", {
+        ...wanted.position,
+        accuracy: 10,
+      });
+      return true;
+    },
+    { siteUrl, position: STAND_IN },
+  );
+  if (!set) throw new Error(`No built-in engine page at ${siteUrl} to give a stand-in position`);
+}

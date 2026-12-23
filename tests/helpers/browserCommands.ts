@@ -12,6 +12,7 @@ import { firstmateIdleReadings, layoutReadings } from "./journeyHelperPages";
 import { processorShare } from "./loadClock";
 import { pageGuardCopies } from "./pageGuardCopies";
 import { pageGuardHolds } from "./pageGuardHolds";
+import { pageGuardLocation } from "./pageGuardLocation";
 import { pageGuardMedia } from "./pageGuardMedia";
 import { pageGuardPasskeys } from "./pageGuardPasskeys";
 import { pageGuardReads } from "./pageGuardReads";
@@ -434,6 +435,7 @@ export const browserCommands = {
   firstmateIdleReadings,
   pageGuardCopies,
   pageGuardHolds,
+  pageGuardLocation,
   pageGuardMedia,
   pageGuardPasskeys,
   pageGuardReads,

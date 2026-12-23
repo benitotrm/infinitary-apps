@@ -891,6 +891,7 @@
     <string name="cardBrowserAddressPrivate">Aplikace Infinitary neotevřela adresu %1$s, protože je v soukromé síti. Prohlížeč úkolu se na soukromý web dostane jen přes jeho název, a to až když tento název povolíte v Nastavení.</string>
     <string name="cardBrowserAddressUpdate">Aplikaci Infinitary na počítači, na kterém tento prohlížeč běží, je potřeba aktualizovat, než sem budete moct zadat adresu.</string>
     <string name="cardBrowserAddressWords">Zadejte webovou adresu, například example.com nebo localhost:5173.</string>
+    <string name="cardBrowserAskLocation">Web %1$s žádá o přístup k vaší poloze.</string>
     <string name="cardBrowserBack">Zpět</string>
     <string name="cardBrowserBackToCard">Zpět na kartu</string>
     <string name="cardBrowserBlockedInsecure">Aplikace Infinitary zablokovala web %1$s: prohlížeče úkolů otevírají weby jen přes https.</string>

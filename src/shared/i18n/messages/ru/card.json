@@ -98,6 +98,7 @@
   "cardBrowserAddressPrivate": "Infinitary не открыл {site} — адрес в частной сети. Браузер задачи открывает частный сайт только по имени и только после того, как вы разрешите это имя в Настройках.",
   "cardBrowserAddressUpdate": "Чтобы вводить здесь адрес, нужно обновить Infinitary на компьютере, где работает этот браузер.",
   "cardBrowserAddressWords": "Введите веб-адрес, например example.com или localhost:5173.",
+  "cardBrowserAskLocation": "{site} запрашивает доступ к вашему местоположению.",
   "cardBrowserBack": "Назад",
   "cardBrowserBackToCard": "Назад к карточке",
   "cardBrowserBlockedInsecure": "Infinitary заблокировал {site}: браузеры задач открывают сайты только по https.",

@@ -63,7 +63,8 @@ export type PageEntry = {
  */
 export type PageAsk = {
   id: number;
-  kind: TaskBrowserAskKind;
+  /** A location ask reaches a view in the fact's own `locationAsk`. */
+  kind: TaskBrowserAskKind | "location";
   site: string;
   entry: PageEntry;
   answer?: (allow: boolean) => void;

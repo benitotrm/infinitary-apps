@@ -100450,6 +100450,23 @@
                       "site"
                     ]
                   },
+                  "locationAsk": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "site": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "site"
+                    ]
+                  },
                   "dialog": {
                     "type": "object",
                     "properties": {
@@ -170394,6 +170411,23 @@
                               "site"
                             ]
                           },
+                          "locationAsk": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "site": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "site"
+                            ]
+                          },
                           "dialog": {
                             "type": "object",
                             "properties": {
@@ -209554,6 +209588,23 @@
                             "required": [
                               "id",
                               "kind",
+                              "site"
+                            ]
+                          },
+                          "locationAsk": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "site": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
                               "site"
                             ]
                           },

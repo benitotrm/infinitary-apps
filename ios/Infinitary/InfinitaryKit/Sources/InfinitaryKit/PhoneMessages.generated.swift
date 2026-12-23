@@ -713,6 +713,7 @@ public enum PhoneMessages {
     public static func `cardBrowserAddressPrivate`(`site`: String) -> String { PhoneWords.format("cardBrowserAddressPrivate", [`site`]) }
     public static func `cardBrowserAddressUpdate`() -> String { PhoneWords.format("cardBrowserAddressUpdate", []) }
     public static func `cardBrowserAddressWords`() -> String { PhoneWords.format("cardBrowserAddressWords", []) }
+    public static func `cardBrowserAskLocation`(`site`: String) -> String { PhoneWords.format("cardBrowserAskLocation", [`site`]) }
     public static func `cardBrowserBack`() -> String { PhoneWords.format("cardBrowserBack", []) }
     public static func `cardBrowserBackToCard`() -> String { PhoneWords.format("cardBrowserBackToCard", []) }
     public static func `cardBrowserBlockedInsecure`(`site`: String) -> String { PhoneWords.format("cardBrowserBlockedInsecure", [`site`]) }
@@ -9477,6 +9478,7 @@ extension PhoneWords {
         "cardBrowserAddressPrivate": ["site"],
         "cardBrowserAddressUpdate": [],
         "cardBrowserAddressWords": [],
+        "cardBrowserAskLocation": ["site"],
         "cardBrowserBack": [],
         "cardBrowserBackToCard": [],
         "cardBrowserBlockedInsecure": ["site"],

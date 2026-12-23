@@ -783,6 +783,7 @@
     <string name="cardBrowserAddressPrivate">Infinitary 沒有開啟私人網路上的位址 %1$s。任務瀏覽器只能透過名稱連到私人網站，需在設定中允許該名稱。</string>
     <string name="cardBrowserAddressUpdate">執行這個瀏覽器的電腦上的 Infinitary 需要更新，你才能在這裡輸入位址。</string>
     <string name="cardBrowserAddressWords">請輸入網址，例如 example.com 或 localhost:5173。</string>
+    <string name="cardBrowserAskLocation">%1$s 要求使用你的位置。</string>
     <string name="cardBrowserBack">上一頁</string>
     <string name="cardBrowserBackToCard">返回卡片</string>
     <string name="cardBrowserBlockedInsecure">Infinitary 已封鎖 %1$s：任務瀏覽器只透過 https 開啟網站。</string>

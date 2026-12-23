@@ -783,6 +783,7 @@
     <string name="cardBrowserAddressPrivate">Infinitary 没有打开私有网络上的地址 %1$s。任务浏览器只能通过名称访问私有站点，需在设置中允许该名称。</string>
     <string name="cardBrowserAddressUpdate">运行这个浏览器的电脑上的 Infinitary 需要更新，你才能在这里输入地址。</string>
     <string name="cardBrowserAddressWords">请输入网址，例如 example.com 或 localhost:5173。</string>
+    <string name="cardBrowserAskLocation">%1$s 请求使用你的位置。</string>
     <string name="cardBrowserBack">后退</string>
     <string name="cardBrowserBackToCard">返回卡片</string>
     <string name="cardBrowserBlockedInsecure">Infinitary 已阻止 %1$s：任务浏览器只通过 https 打开网站。</string>

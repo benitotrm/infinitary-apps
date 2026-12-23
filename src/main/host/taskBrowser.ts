@@ -399,7 +399,11 @@ function grantsAllow(
   origin: string,
   media: readonly string[],
 ): boolean {
-  if (permission === "notifications" || permission === "clipboard-read") {
+  if (
+    permission === "notifications" ||
+    permission === "clipboard-read" ||
+    permission === "geolocation"
+  ) {
     return grants.has(permission, origin);
   }
   // A site's plain-text write, granted while the captain holds the browser (`AskGrants.allowWrites`).

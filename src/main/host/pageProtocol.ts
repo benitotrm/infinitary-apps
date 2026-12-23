@@ -96,6 +96,7 @@ const ASK_PERMISSIONS: Record<HostAskKind, readonly AskPermission[]> = {
   "camera-microphone": ["camera", "microphone"],
   notifications: ["notifications"],
   clipboard: ["clipboard-read"],
+  location: ["geolocation"],
 };
 
 /** A permission an ask, or the captain's hold (`AskGrants.allowWrites`), may grant, by its name in the browser's own protocol. */
@@ -104,7 +105,8 @@ export type AskPermission =
   | "microphone"
   | "notifications"
   | "clipboard-read"
-  | "clipboard-write";
+  | "clipboard-write"
+  | "geolocation";
 
 /**
  * What one browser's pages were let use, each permission by the site it was

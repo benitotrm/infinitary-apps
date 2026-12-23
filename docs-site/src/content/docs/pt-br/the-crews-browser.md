@@ -3,13 +3,13 @@ source:
   start:
     "97a4321c6dc93ec5"
   "#a-tasks-own-browser":
-    "3ee678d55900e96f"
+    "08f59e1843ae230b"
   "#how-it-finds-pages":
     "07592330cd06580f"
   "#watch-it-work":
     "5c437ad4a0b07294"
   "#take-control":
-    "80e0d46038b47f19"
+    "225b9efbe6a11282"
   "#point-at-a-place-on-the-page":
     "510b7d8da72dba9b"
   "#when-a-page-needs-you":
@@ -59,7 +59,7 @@ O navegador de um tripulante pode abrir:
 - páginas no mesmo computador, como um projeto que o tripulante roda ali;
 - um site da rede do seu escritório, da sua casa ou da sua VPN, depois que você o incluir em [Sites privados](#private-sites).
 
-Enquanto o tripulante conduz, o navegador recusa uma página que peça sua câmera, seu microfone, sua área de transferência ou notificações.
+Enquanto o tripulante conduz, o navegador recusa uma página que peça sua câmera, seu microfone, sua área de transferência, notificações ou sua localização.
 Um site que pede uma chave de acesso fica sabendo que não há nenhuma, então oferece outro caminho, como uma senha ou um código.
 Quando uma página precisa de um login, um código ou um pagamento, o tripulante pede a você ([veja abaixo](#when-a-page-needs-you)).
 
@@ -113,7 +113,7 @@ Enquanto você tem o controle:
 - nada do que você faz na página é registrado, e o tripulante nunca fica sabendo o que a página mostrou durante o seu tempo, exceto o nome de um site que tentou abrir outro app;
 - você pode digitar ou colar um endereço da web no campo de endereço, aonde um clique ou ⌥⌘L (Ctrl+Alt+L no Linux e no Windows) leva você, e apertar Enter para abri-lo; nada registra o que você digita ali, então um link de login do seu e-mail nunca precisa passar por um cartão;
 - um site que não responde por https, ou um link que leva a http simples, oferece **Abrir por http** na linha abaixo do campo de endereço; seu clique abre esse site por http até você devolver o controle, o campo diz **Não seguro** enquanto você estiver lá, e o tripulante continua abrindo sites só por https;
-- uma página que pede sua câmera, seu microfone, sua área de transferência ou notificações pergunta a você em uma linha acima da página, com **Permitir uma vez** e **Agora não**, e Devolver o controle retira o que você permitiu;
+- uma página que pede sua câmera, seu microfone, sua área de transferência, notificações ou sua localização pergunta a você em uma linha acima da página, com **Permitir uma vez** e **Agora não**, e Devolver o controle retira o que você permitiu;
 - uma página que pede um arquivo abre para você o seletor de arquivos do próprio Infinitary.
 
 Depois que você devolve o controle, o tripulante olha a página de novo.

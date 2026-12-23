@@ -819,6 +819,7 @@
     <string name="cardBrowserAddressPrivate">Infinitary did not open %1$s, an address on a private network. A task browser reaches a private site only by its name, once you allow that name in Settings.</string>
     <string name="cardBrowserAddressUpdate">Infinitary on the computer this browser runs on needs an update before you can type an address here.</string>
     <string name="cardBrowserAddressWords">Type a web address, such as example.com or localhost:5173.</string>
+    <string name="cardBrowserAskLocation">%1$s asks to use your location.</string>
     <string name="cardBrowserBack">Back</string>
     <string name="cardBrowserBackToCard">Back to the card</string>
     <string name="cardBrowserBlockedInsecure">Infinitary blocked %1$s: task browsers open websites over https only.</string>

@@ -108,6 +108,7 @@
   "cardBrowserAddressPrivate": "لم يفتح Infinitary ‏{site}، وهو عنوان على شبكة خاصة. لا يصل متصفح المهمة إلى موقع خاص إلا باسمه، بعد أن تسمح بهذا الاسم في الإعدادات.",
   "cardBrowserAddressUpdate": "يحتاج Infinitary على الكمبيوتر الذي يعمل عليه هذا المتصفح إلى تحديث قبل أن تتمكن من كتابة عنوان هنا.",
   "cardBrowserAddressWords": "اكتب عنوان ويب، مثل example.com أو localhost:5173.",
+  "cardBrowserAskLocation": "يطلب ‏{site} استخدام موقعك الجغرافي.",
   "cardBrowserBack": "رجوع",
   "cardBrowserBackToCard": "العودة إلى البطاقة",
   "cardBrowserBlockedInsecure": "حظر Infinitary ‏{site}: متصفحات المهام تفتح المواقع عبر https فقط.",

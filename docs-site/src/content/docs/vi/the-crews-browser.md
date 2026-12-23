@@ -3,13 +3,13 @@ source:
   start:
     "97a4321c6dc93ec5"
   "#a-tasks-own-browser":
-    "3ee678d55900e96f"
+    "08f59e1843ae230b"
   "#how-it-finds-pages":
     "07592330cd06580f"
   "#watch-it-work":
     "5c437ad4a0b07294"
   "#take-control":
-    "80e0d46038b47f19"
+    "225b9efbe6a11282"
   "#point-at-a-place-on-the-page":
     "510b7d8da72dba9b"
   "#when-a-page-needs-you":
@@ -59,7 +59,7 @@ Trình duyệt của một thủy thủ có thể mở:
 - các trang trên cùng máy tính, chẳng hạn một dự án mà thủy thủ chạy ở đó;
 - một trang trên mạng văn phòng, mạng gia đình hoặc VPN của bạn, khi bạn đã liệt kê nó trong [Trang riêng tư](#private-sites).
 
-Khi thủy thủ đang điều khiển, trình duyệt từ chối trang nào yêu cầu camera, micrô, bộ nhớ tạm hoặc thông báo của bạn.
+Khi thủy thủ đang điều khiển, trình duyệt từ chối trang nào yêu cầu camera, micrô, bộ nhớ tạm, thông báo hoặc vị trí của bạn.
 Một trang yêu cầu passkey sẽ được báo là không có, nên trang đó đưa ra cách khác, chẳng hạn mật khẩu hoặc mã.
 Khi một trang cần đăng nhập, mã hoặc thanh toán, thủy thủ sẽ hỏi bạn ([bên dưới](#when-a-page-needs-you)).
 
@@ -113,7 +113,7 @@ Khi bạn đang điều khiển:
 - không có gì bạn làm trên trang được ghi lại, và thủy thủ không bao giờ biết trang đã nói gì trong thời gian của bạn, ngoại trừ tên của trang web đã cố mở một ứng dụng khác;
 - bạn có thể gõ hoặc dán một địa chỉ web vào ô địa chỉ, nơi bạn vào được bằng một cú nhấp hoặc ⌥⌘L (Ctrl+Alt+L trên Linux và Windows), và nhấn Enter để mở; không có gì ghi lại những gì bạn gõ ở đó, nên một liên kết đăng nhập từ email của bạn không bao giờ cần đi qua một thẻ;
 - một trang web không trả lời qua https, hoặc một liên kết dẫn tới http thường, sẽ đưa ra **Mở qua http** ở dòng dưới ô địa chỉ; cú nhấp của bạn mở trang đó qua http cho đến khi bạn trả lại quyền điều khiển, ô địa chỉ ghi **Không bảo mật** trong lúc bạn ở đó, và thủy thủ vẫn chỉ mở trang web qua https;
-- một trang yêu cầu camera, micrô, bộ nhớ tạm hoặc thông báo của bạn sẽ hỏi bạn ở một dòng phía trên trang, với **Cho phép một lần** và **Để sau**, và Trả lại quyền điều khiển sẽ thu hồi những gì bạn đã cho phép;
+- một trang yêu cầu camera, micrô, bộ nhớ tạm, thông báo hoặc vị trí của bạn sẽ hỏi bạn ở một dòng phía trên trang, với **Cho phép một lần** và **Để sau**, và Trả lại quyền điều khiển sẽ thu hồi những gì bạn đã cho phép;
 - một trang yêu cầu một tệp sẽ mở trình chọn tệp riêng của Infinitary cho bạn.
 
 Sau khi bạn trao lại, thủy thủ nhìn lại trang từ đầu.

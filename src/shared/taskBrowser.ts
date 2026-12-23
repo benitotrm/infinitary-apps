@@ -152,6 +152,18 @@ export const taskBrowserAskSchema = z.object({
 export type TaskBrowserAsk = z.infer<typeof taskBrowserAskSchema>;
 
 /**
+ * The page's one ask for the computer's location waiting on the captain
+ * (docs/task-browser.md, "A site's asks"): its number and the site asking.
+ * It has a field of its own beside `ask`, whose kinds are a closed set every
+ * view reads, so a view that does not know it reads the rest of the fact.
+ */
+export const taskBrowserLocationAskSchema = z.object({
+  id: z.number().int().positive(),
+  site: z.string(),
+});
+export type TaskBrowserLocationAsk = z.infer<typeof taskBrowserLocationAskSchema>;
+
+/**
  * The dialogs a page raises with `alert`, `confirm` or `prompt`
  * (docs/task-browser.md, "A page's dialog"): while the captain holds its
  * browser, one waits at a time for the captain's OK or Cancel.
@@ -317,6 +329,8 @@ export const taskBrowserFactSchema = z.discriminatedUnion("state", [
     offer: offeredSignInSchema.optional(),
     /** While the captain holds it, what its page asks the captain now (docs/task-browser.md, "A site's asks"). */
     ask: taskBrowserAskSchema.optional(),
+    /** While the captain holds it, its page's ask for the computer's location, in place of `ask`. */
+    locationAsk: taskBrowserLocationAskSchema.optional(),
     /** While the captain holds it, the dialog its page waits on the captain to answer (docs/task-browser.md, "A page's dialog"). */
     dialog: taskBrowserDialogSchema.optional(),
     /** While the captain holds it, the passkey request it last told the site no to. */

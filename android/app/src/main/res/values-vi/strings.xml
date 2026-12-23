@@ -783,6 +783,7 @@
     <string name="cardBrowserAddressPrivate">Infinitary không mở %1$s, một địa chỉ trong mạng riêng tư. Trình duyệt tác vụ chỉ mở trang riêng tư theo tên, sau khi bạn cho phép tên đó trong Cài đặt.</string>
     <string name="cardBrowserAddressUpdate">Infinitary trên máy tính chạy trình duyệt này cần được cập nhật trước khi bạn có thể nhập địa chỉ tại đây.</string>
     <string name="cardBrowserAddressWords">Nhập địa chỉ web, chẳng hạn example.com hoặc localhost:5173.</string>
+    <string name="cardBrowserAskLocation">%1$s yêu cầu sử dụng vị trí của bạn.</string>
     <string name="cardBrowserBack">Quay lại</string>
     <string name="cardBrowserBackToCard">Quay lại thẻ</string>
     <string name="cardBrowserBlockedInsecure">Infinitary đã chặn %1$s: trình duyệt tác vụ chỉ mở trang web qua https.</string>

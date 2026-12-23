@@ -1,7 +1,9 @@
 import type {
+  TaskBrowserAsk,
   TaskBrowserAskAnswer,
   TaskBrowserCommandResult,
   TaskBrowserHandle,
+  TaskBrowserLocationAsk,
 } from "@shared/taskBrowser";
 import type { HostBrowserAsk } from "../host";
 import {
@@ -14,9 +16,29 @@ import {
 import { refusalWords } from "./pageNotices";
 
 /**
+ * The captain's waiting ask as the browser's fact carries it
+ * (docs/task-browser.md, "A site's asks"): a location ask in its own
+ * `locationAsk`, every other in `ask`.
+ */
+export function askFact(asking: PageAsk): {
+  ask?: TaskBrowserAsk;
+  locationAsk?: TaskBrowserLocationAsk;
+} {
+  if (asking.kind === "location") return { locationAsk: { id: asking.id, site: asking.site } };
+  return {
+    ask: {
+      id: asking.id,
+      kind: asking.kind,
+      site: asking.site,
+      ...(asking.shown ? { allowed: true as const } : {}),
+    },
+  };
+}
+
+/**
  * A site's asks of a task's pages (docs/task-browser.md, "A site's asks"):
- * a passkey, a device check, the camera, the microphone, notifications or
- * the clipboard. While the crewmate drives every ask is no; while the
+ * a passkey, a device check, the camera, the microphone, notifications,
+ * the clipboard or the location. While the crewmate drives every ask is no; while the
  * captain holds the browser one waits at a time for the captain's answer,
  * and every permission allowed goes at Return control.
  */

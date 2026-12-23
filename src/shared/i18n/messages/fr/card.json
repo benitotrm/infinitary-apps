@@ -93,6 +93,7 @@
   "cardBrowserAddressPrivate": "Infinitary n’a pas ouvert {site}, une adresse sur un réseau privé. Un navigateur de tâche n’atteint un site privé que par son nom, une fois que vous autorisez ce nom dans les Réglages.",
   "cardBrowserAddressUpdate": "Infinitary sur l'ordinateur où tourne ce navigateur doit être mis à jour avant que vous puissiez saisir une adresse ici.",
   "cardBrowserAddressWords": "Saisissez une adresse web, comme example.com ou localhost:5173.",
+  "cardBrowserAskLocation": "{site} demande à utiliser votre position.",
   "cardBrowserBack": "Précédent",
   "cardBrowserBackToCard": "Revenir à la carte",
   "cardBrowserBlockedInsecure": "Infinitary a bloqué {site} : les navigateurs de tâche n’ouvrent les sites web qu’en https.",

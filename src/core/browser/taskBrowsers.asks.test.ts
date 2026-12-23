@@ -52,11 +52,12 @@ describe("a site's asks while the crewmate drives (docs/task-browser.md, \"A sit
     const browser = browsers.forTask("t1");
     await browser.navigate({ url: `${URL}/` });
     const page = pages[0] as FakePage;
-    for (const kind of ["camera", "notifications", "clipboard", "platform"] as const) {
+    for (const kind of ["camera", "notifications", "clipboard", "location", "platform"] as const) {
       expect(await asks(page, kind).answer).toBe(false);
     }
     expect(await asks(page, "passkey").answer).toBe(false);
     expect(browsers.fact("t1")).not.toHaveProperty("ask");
+    expect(browsers.fact("t1")).not.toHaveProperty("locationAsk");
     expect(browsers.fact("t1")).not.toHaveProperty("told");
     expect((await browser.inspect({})).text).toContain(
       `- ${SITE}: it asked for a passkey, which this browser does not have, so it told the site at once that none is available.`,
@@ -86,6 +87,21 @@ describe("a permission the captain is asked", () => {
     });
     expect(await browsers.answerAsk("t1", handle, 2, "not-now")).toEqual({ ok: true });
     expect(await clipboard.answer).toBe(false);
+  });
+
+  // A site that asks for the location, such as a broker's sign-in, asks the captain
+  // like any permission; the fact carries it in its own field, which a view that
+  // does not know it leaves out (src/shared/contract-changes/browser-location-ask.md).
+  it("puts a location ask in the fact's own locationAsk, and Allow once lets it run", async () => {
+    const { browsers, page, handle } = await held();
+    const location = asks(page, "location");
+    await flush();
+    expect(browsers.fact("t1")).toMatchObject({ locationAsk: { id: 1, site: SITE } });
+    expect(browsers.fact("t1")).not.toHaveProperty("ask");
+    expect(await asks(page, "camera").answer).toBe(false);
+    expect(await browsers.answerAsk("t1", handle, 1, "allow")).toEqual({ ok: true });
+    expect(await location.answer).toBe(true);
+    expect(browsers.fact("t1")).not.toHaveProperty("locationAsk");
   });
 
   it("goes when the page that asked goes, answered no", async () => {

@@ -3,13 +3,13 @@ source:
   start:
     "97a4321c6dc93ec5"
   "#a-tasks-own-browser":
-    "3ee678d55900e96f"
+    "08f59e1843ae230b"
   "#how-it-finds-pages":
     "07592330cd06580f"
   "#watch-it-work":
     "5c437ad4a0b07294"
   "#take-control":
-    "80e0d46038b47f19"
+    "225b9efbe6a11282"
   "#point-at-a-place-on-the-page":
     "510b7d8da72dba9b"
   "#when-a-page-needs-you":
@@ -59,7 +59,7 @@ El navegador de un tripulante puede abrir:
 - páginas en la misma computadora, como un proyecto que el tripulante ejecuta ahí;
 - un sitio de la red de tu oficina, de tu casa o de tu VPN, una vez que lo agregas en [Sitios privados](#private-sites).
 
-Mientras el tripulante lo maneja, el navegador rechaza una página que pide tu cámara, tu micrófono, tu portapapeles o tus notificaciones.
+Mientras el tripulante lo maneja, el navegador rechaza una página que pide tu cámara, tu micrófono, tu portapapeles, tus notificaciones o tu ubicación.
 A un sitio que pide una llave de acceso se le dice que no hay ninguna, así que ofrece otra forma, como una contraseña o un código.
 Cuando una página necesita un inicio de sesión, un código o un pago, el tripulante te pregunta ([más abajo](#when-a-page-needs-you)).
 
@@ -113,7 +113,7 @@ Mientras tienes el control:
 - nada de lo que haces en la página se registra, y el tripulante nunca se entera de lo que dijo la página durante tu tiempo, salvo el nombre de un sitio que intentó abrir otra app;
 - puedes escribir o pegar una dirección web en el campo de dirección, al que llegas con un clic o con ⌥⌘L (Ctrl+Alt+L en Linux y Windows), y presionar Enter para abrirla; nada registra lo que escribes ahí, así que un enlace de inicio de sesión de tu correo nunca tiene que pasar por una tarjeta;
 - un sitio web que no responde por https, o un enlace que lleva a http sin cifrar, ofrece **Abrir por http** en la línea bajo el campo de dirección; tu clic abre ese sitio por http hasta que devuelvas el control, el campo dice **No seguro** mientras estás ahí, y el tripulante sigue abriendo sitios web solo por https;
-- una página que pide tu cámara, tu micrófono, tu portapapeles o tus notificaciones te pregunta en una línea sobre la página, con **Permitir una vez** y **Ahora no**, y Devolver el control retira lo que permitiste;
+- una página que pide tu cámara, tu micrófono, tu portapapeles, tus notificaciones o tu ubicación te pregunta en una línea sobre la página, con **Permitir una vez** y **Ahora no**, y Devolver el control retira lo que permitiste;
 - una página que pide un archivo abre para ti el selector de archivos de Infinitary.
 
 Después de que se lo devuelves, el tripulante vuelve a mirar la página.

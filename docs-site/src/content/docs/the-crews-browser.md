@@ -34,7 +34,7 @@ A crewmate's browser may open:
 - pages on the same computer, such as a project the crewmate runs there;
 - a site on your office, home or VPN network, once you list it under [Private sites](#private-sites).
 
-While the crewmate drives, the browser says no to a page that asks for your camera, microphone, clipboard or notifications.
+While the crewmate drives, the browser says no to a page that asks for your camera, microphone, clipboard, notifications or location.
 A site that asks for a passkey is told there is none, so it offers another way, such as a password or a code.
 When a page needs a sign-in, a code or a payment, the crewmate asks you ([below](#when-a-page-needs-you)).
 
@@ -88,7 +88,7 @@ While you have control:
 - nothing you do on the page is recorded, and the crewmate never hears what the page said in your time, except the name of a site that tried to open another app;
 - you can type or paste a web address in the address field, which a click or ⌥⌘L (Ctrl+Alt+L on Linux and Windows) puts you in, and press Enter to open it; nothing records what you type there, so a sign-in link from your email never needs to pass through a card;
 - a website that does not answer over https, or a link that leads to plain http, offers **Open over http** in the line under the address field; your click opens that site over http until you return control, the field says **Not secure** while you are there, and the crewmate still opens websites over https only;
-- a page that asks for your camera, microphone, clipboard or notifications asks you in a line above the page, with **Allow once** and **Not now**, and Return control takes back what you allowed;
+- a page that asks for your camera, microphone, clipboard, notifications or location asks you in a line above the page, with **Allow once** and **Not now**, and Return control takes back what you allowed;
 - a page that asks for a file opens Infinitary's own file picker for you.
 
 After you hand it back, the crewmate takes a fresh look at the page.

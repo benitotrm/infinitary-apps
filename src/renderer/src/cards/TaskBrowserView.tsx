@@ -1226,8 +1226,16 @@ export function TaskBrowserView({
     );
   const question = captain && !fact.own;
   const sharingHeight = !question ? 0 : kept ? QUESTION_HEIGHT : CHROME_HEIGHT;
-  // What the page asks the captain now, and a passkey or another app it told no to while its site shows.
-  const ask = captain ? fact.ask : undefined;
+  // What the page asks the captain now, its location in a field of its own, and a passkey or another app it told no to while its site shows.
+  const ask = captain
+    ? (fact.ask ??
+      (fact.locationAsk ? { ...fact.locationAsk, kind: "location" as const } : undefined))
+    : undefined;
+  const askLine = !ask
+    ? ""
+    : ask.kind === "location"
+      ? m.cardBrowserAskLocation({ site: ask.site })
+      : askWords(ask);
   // A dialog the page waits on the captain to answer (docs/task-browser.md, "A page's dialog").
   const dialog = captain ? fact.dialog : undefined;
   const told = captain && !ask && fact.told?.site === fact.site ? fact.told : undefined;
@@ -1269,7 +1277,7 @@ export function TaskBrowserView({
     <>
       {ask && (
         <fieldset
-          aria-label={askWords(ask)}
+          aria-label={askLine}
           data-browser-ask={ask.kind}
           style={{
             margin: 0,
@@ -1289,8 +1297,8 @@ export function TaskBrowserView({
             minWidth: 0,
           }}
         >
-          <span title={askWords(ask)} style={{ ...LINE, flex: 1 }}>
-            {askWords(ask)}
+          <span title={askLine} style={{ ...LINE, flex: 1 }}>
+            {askLine}
           </span>
           {askButtons.map(([answer, label, variant]) => (
             <Button

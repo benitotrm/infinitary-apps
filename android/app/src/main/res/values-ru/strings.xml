@@ -891,6 +891,7 @@
     <string name="cardBrowserAddressPrivate">Infinitary не открыл %1$s — адрес в частной сети. Браузер задачи открывает частный сайт только по имени и только после того, как вы разрешите это имя в Настройках.</string>
     <string name="cardBrowserAddressUpdate">Чтобы вводить здесь адрес, нужно обновить Infinitary на компьютере, где работает этот браузер.</string>
     <string name="cardBrowserAddressWords">Введите веб-адрес, например example.com или localhost:5173.</string>
+    <string name="cardBrowserAskLocation">%1$s запрашивает доступ к вашему местоположению.</string>
     <string name="cardBrowserBack">Назад</string>
     <string name="cardBrowserBackToCard">Назад к карточке</string>
     <string name="cardBrowserBlockedInsecure">Infinitary заблокировал %1$s: браузеры задач открывают сайты только по https.</string>

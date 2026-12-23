@@ -891,6 +891,7 @@
     <string name="cardBrowserAddressPrivate">Infinitary nie otworzyło adresu %1$s, bo należy on do sieci prywatnej. Przeglądarka zadania łączy się z prywatną stroną tylko po jej nazwie, gdy zezwolisz na tę nazwę w Ustawieniach.</string>
     <string name="cardBrowserAddressUpdate">Infinitary na komputerze, na którym działa ta przeglądarka, wymaga aktualizacji, zanim będzie można wpisać tu adres.</string>
     <string name="cardBrowserAddressWords">Wpisz adres internetowy, na przykład example.com lub localhost:5173.</string>
+    <string name="cardBrowserAskLocation">Strona %1$s prosi o dostęp do twojej lokalizacji.</string>
     <string name="cardBrowserBack">Wstecz</string>
     <string name="cardBrowserBackToCard">Wróć do karty</string>
     <string name="cardBrowserBlockedInsecure">Infinitary zablokowało adres %1$s: przeglądarki zadań otwierają strony tylko przez https.</string>

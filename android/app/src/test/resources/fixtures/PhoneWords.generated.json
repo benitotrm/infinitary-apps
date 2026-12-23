@@ -588,6 +588,7 @@
   {"said":{"m":"cardBrowserAddressPrivate","a":{"site":"‹site›"}},"words":"Infinitary did not open ‹site›, an address on a private network. A task browser reaches a private site only by its name, once you allow that name in Settings."},
   {"said":{"m":"cardBrowserAddressUpdate"},"words":"Infinitary on the computer this browser runs on needs an update before you can type an address here."},
   {"said":{"m":"cardBrowserAddressWords"},"words":"Type a web address, such as example.com or localhost:5173."},
+  {"said":{"m":"cardBrowserAskLocation","a":{"site":"‹site›"}},"words":"‹site› asks to use your location."},
   {"said":{"m":"cardBrowserBack"},"words":"Back"},
   {"said":{"m":"cardBrowserBackToCard"},"words":"Back to the card"},
   {"said":{"m":"cardBrowserBlockedInsecure","a":{"site":"‹site›"}},"words":"Infinitary blocked ‹site›: task browsers open websites over https only."},

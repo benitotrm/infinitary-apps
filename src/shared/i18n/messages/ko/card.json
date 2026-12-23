@@ -83,6 +83,7 @@
   "cardBrowserAddressPrivate": "Infinitary가 사설 네트워크의 주소 {site}을(를) 열지 않았어요. 작업 브라우저는 사설 사이트에 이름으로만 닿아요. 설정에서 그 이름을 허용하면 돼요.",
   "cardBrowserAddressUpdate": "여기에 주소를 입력하려면 이 브라우저가 실행 중인 컴퓨터의 Infinitary를 업데이트해야 해요.",
   "cardBrowserAddressWords": "example.com이나 localhost:5173 같은 웹 주소를 입력하세요.",
+  "cardBrowserAskLocation": "{site}이(가) 위치 정보 사용을 요청해요.",
   "cardBrowserBack": "뒤로",
   "cardBrowserBackToCard": "카드로 돌아가기",
   "cardBrowserBlockedInsecure": "Infinitary가 {site}을(를) 차단했어요. 작업 브라우저는 https 웹사이트만 열어요.",

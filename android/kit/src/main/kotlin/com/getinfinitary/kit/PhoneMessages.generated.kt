@@ -713,6 +713,7 @@ object PhoneMessages {
     fun `cardBrowserAddressPrivate`(`site`: String): String = PhoneWords.format("cardBrowserAddressPrivate", listOf(`site`))
     fun `cardBrowserAddressUpdate`(): String = PhoneWords.format("cardBrowserAddressUpdate", listOf())
     fun `cardBrowserAddressWords`(): String = PhoneWords.format("cardBrowserAddressWords", listOf())
+    fun `cardBrowserAskLocation`(`site`: String): String = PhoneWords.format("cardBrowserAskLocation", listOf(`site`))
     fun `cardBrowserBack`(): String = PhoneWords.format("cardBrowserBack", listOf())
     fun `cardBrowserBackToCard`(): String = PhoneWords.format("cardBrowserBackToCard", listOf())
     fun `cardBrowserBlockedInsecure`(`site`: String): String = PhoneWords.format("cardBrowserBlockedInsecure", listOf(`site`))

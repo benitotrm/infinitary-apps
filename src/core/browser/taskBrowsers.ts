@@ -68,7 +68,7 @@ import { startAfterOpen, startBeforeOpen, startMissing } from "./pageStartSteps"
 import { pagePlaces } from "./places";
 import { type ProjectServer, serveProjectFolder } from "./projectServer";
 import { SavedSignInGrants } from "./savedSignInGrants";
-import { SiteAsks } from "./siteAsks";
+import { askFact, SiteAsks } from "./siteAsks";
 import type {
   BrowserFrameSink,
   CrewmateBrowser,
@@ -443,16 +443,7 @@ export class TaskBrowsers {
       ...(browser.control === "crewmate" || browser.control === "waiting"
         ? this.grants.offerOf(browser)
         : {}),
-      ...(browser.control === "captain" && browser.asking
-        ? {
-            ask: {
-              id: browser.asking.id,
-              kind: browser.asking.kind,
-              site: browser.asking.site,
-              ...(browser.asking.shown ? { allowed: true as const } : {}),
-            },
-          }
-        : {}),
+      ...(browser.control === "captain" && browser.asking ? askFact(browser.asking) : {}),
       ...this.dialogs.factOf(browser),
       ...(browser.control === "captain" && browser.told?.kind === "passkey"
         ? { told: browser.told }

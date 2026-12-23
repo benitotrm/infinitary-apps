@@ -707,6 +707,7 @@ cardBrowserAddressPolicy	site
 cardBrowserAddressPrivate	site	
 cardBrowserAddressUpdate		
 cardBrowserAddressWords		
+cardBrowserAskLocation	site	
 cardBrowserBack		
 cardBrowserBackToCard		
 cardBrowserBlockedInsecure	site	

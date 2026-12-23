@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "task-browser-location-ask",
+      "kind": "improvement",
+      "title": "A site in a task's browser can ask you for your location",
+      "body": "When you have control of a task's browser and the site asks for your location, as some sign-in pages do before they let you in, a row above the page asks you, with Allow once and Not now. Such a site no longer finds the location blocked before it asks. What you allow lasts until you return control, and while the crewmate drives, the browser still says no.",
+      "area": "crewmates",
+      "picture": {
+        "dark": "task-browser-location-ask-dark.webp",
+        "light": "task-browser-location-ask-light.webp",
+        "alt": "A task's browser under your control, with a row above the page saying the site asks to use your location, and Allow once and Not now buttons"
+      },
+      "docsSite": ["the-crews-browser"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

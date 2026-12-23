@@ -855,6 +855,7 @@
     <string name="cardBrowserAddressPrivate">Infinitary no abrió %1$s, una dirección de una red privada. Un navegador de tarea llega a un sitio privado solo por su nombre, cuando permites ese nombre en Ajustes.</string>
     <string name="cardBrowserAddressUpdate">Infinitary en la computadora donde se ejecuta este navegador necesita una actualización antes de que puedas escribir una dirección aquí.</string>
     <string name="cardBrowserAddressWords">Escribe una dirección web, como example.com o localhost:5173.</string>
+    <string name="cardBrowserAskLocation">%1$s pide usar tu ubicación.</string>
     <string name="cardBrowserBack">Atrás</string>
     <string name="cardBrowserBackToCard">Volver a la tarjeta</string>
     <string name="cardBrowserBlockedInsecure">Infinitary bloqueó %1$s: los navegadores de tareas abren sitios web solo por https.</string>

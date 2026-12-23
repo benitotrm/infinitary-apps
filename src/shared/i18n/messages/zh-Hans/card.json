@@ -83,6 +83,7 @@
   "cardBrowserAddressPrivate": "Infinitary 没有打开私有网络上的地址 {site}。任务浏览器只能通过名称访问私有站点，需在设置中允许该名称。",
   "cardBrowserAddressUpdate": "运行这个浏览器的电脑上的 Infinitary 需要更新，你才能在这里输入地址。",
   "cardBrowserAddressWords": "请输入网址，例如 example.com 或 localhost:5173。",
+  "cardBrowserAskLocation": "{site} 请求使用你的位置。",
   "cardBrowserBack": "后退",
   "cardBrowserBackToCard": "返回卡片",
   "cardBrowserBlockedInsecure": "Infinitary 已阻止 {site}：任务浏览器只通过 https 打开网站。",

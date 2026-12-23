@@ -98,6 +98,7 @@
   "cardBrowserAddressPrivate": "Infinitary nie otworzyło adresu {site}, bo należy on do sieci prywatnej. Przeglądarka zadania łączy się z prywatną stroną tylko po jej nazwie, gdy zezwolisz na tę nazwę w Ustawieniach.",
   "cardBrowserAddressUpdate": "Infinitary na komputerze, na którym działa ta przeglądarka, wymaga aktualizacji, zanim będzie można wpisać tu adres.",
   "cardBrowserAddressWords": "Wpisz adres internetowy, na przykład example.com lub localhost:5173.",
+  "cardBrowserAskLocation": "Strona {site} prosi o dostęp do twojej lokalizacji.",
   "cardBrowserBack": "Wstecz",
   "cardBrowserBackToCard": "Wróć do karty",
   "cardBrowserBlockedInsecure": "Infinitary zablokowało adres {site}: przeglądarki zadań otwierają strony tylko przez https.",

@@ -259,11 +259,11 @@ export type HostPageEvents = {
   onClosed: () => void;
   /**
    * The page asked for something that needs a yes (docs/task-browser.md,
-   * "A site's asks"): a passkey, a camera, a microphone, its notifications
-   * or the clipboard's words, or whether this device has a passkey of its
-   * own (`platform`). The host holds the page's call until the core
-   * answers: yes lets it run, with the permission granted for that site
-   * until `revokeAsks`; no ends it as not allowed.
+   * "A site's asks"): a passkey, a camera, a microphone, its notifications,
+   * the clipboard's words or the computer's location, or whether this device
+   * has a passkey of its own (`platform`). The host holds the page's call
+   * until the core answers: yes lets it run, with the permission granted
+   * for that site until `revokeAsks`; no ends it as not allowed.
    */
   onAsk: (ask: HostBrowserAsk) => Promise<boolean>;
 };
@@ -294,6 +294,7 @@ export const HOST_ASK_KINDS = [
   "camera-microphone",
   "notifications",
   "clipboard",
+  "location",
 ] as const;
 export type HostAskKind = (typeof HOST_ASK_KINDS)[number];
 

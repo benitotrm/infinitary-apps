@@ -217,6 +217,31 @@ export type GuardPasskeyReading = {
   asked: string[];
 };
 
+/**
+ * One location request in `pageGuardLocation`: whether the host answers its
+ * ask no (the crewmate drives) or yes (the captain allowed it), and how the
+ * page asks: through its own `getCurrentPosition` or `watchPosition`, the
+ * first taken from a frame on the page, or a watch it clears at once.
+ */
+export type GuardLocationCase = {
+  who: "crewmate" | "captain";
+  call: "getCurrentPosition" | "frame" | "watchPosition" | "cleared watch";
+};
+
+/** The engine's own location permission for the site, as the DevTools protocol sets it. */
+export type GuardLocationQuery = "granted" | "denied" | "prompt";
+
+/**
+ * What each location request got - "latitude,longitude", "error " and the
+ * error's code, or "nothing" - with the kind of each ask the host heard, in
+ * order, and what the page read through `permissions.query` with the
+ * engine's permission set to each state.
+ */
+export type GuardLocationReadings = {
+  calls: { case: GuardLocationCase; got: string; asked: string[] }[];
+  queries: { engine: GuardLocationQuery; read: string }[];
+};
+
 /** A gesture of the mouse on words in a frame: clicks on their first letter, or a drag across them. */
 export type WordGesture =
   | { selector: string; words: string; clicks: number }
@@ -259,6 +284,10 @@ declare module "vitest/browser" {
     pageGuardReads(words: string, cases: GuardReadCase[]): Promise<GuardReadReading[]>;
     pageGuardMedia(cases: GuardMediaCase[]): Promise<GuardMediaReading[]>;
     pageGuardPasskeys(cases: GuardPasskeyCase[]): Promise<GuardPasskeyReading[]>;
+    pageGuardLocation(
+      cases: GuardLocationCase[],
+      queries: GuardLocationQuery[],
+    ): Promise<GuardLocationReadings>;
     loadReading(): Promise<LoadReading>;
     holdCommandProcess(milliseconds: number): Promise<void>;
     holdBootLine(milliseconds: number): Promise<void>;

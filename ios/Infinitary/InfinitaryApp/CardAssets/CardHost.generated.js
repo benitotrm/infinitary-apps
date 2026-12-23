@@ -27221,6 +27221,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Type a web address, such as example.com or localhost:5173.`;
   }
+  function cardBrowserAskLocation(input2) {
+    const site = input2.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب ‏${site} استخدام موقعك الجغرافي.`;
+      case "cs":
+        return `Web ${site} žádá o přístup k vaší poloze.`;
+      case "de":
+        return `${site} möchte deinen Standort verwenden.`;
+      case "es":
+        return `${site} pide usar tu ubicación.`;
+      case "fr":
+        return `${site} demande à utiliser votre position.`;
+      case "ja":
+        return `${site} が位置情報の使用を求めています。`;
+      case "ko":
+        return `${site}이(가) 위치 정보 사용을 요청해요.`;
+      case "pl":
+        return `Strona ${site} prosi o dostęp do twojej lokalizacji.`;
+      case "pt-BR":
+        return `${site} pede para usar sua localização.`;
+      case "ru":
+        return `${site} запрашивает доступ к вашему местоположению.`;
+      case "vi":
+        return `${site} yêu cầu sử dụng vị trí của bạn.`;
+      case "zh-Hans":
+        return `${site} 请求使用你的位置。`;
+      case "zh-Hant":
+        return `${site} 要求使用你的位置。`;
+      case "en-XA":
+        return `[${site} ášķš ţö ûšé ýöûŕ ļöçáţîöñ. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `${site}‮ asks to use your location.‬`;
+    }
+    return `${site} asks to use your location.`;
+  }
   function cardBrowserBack() {
     switch (currentLanguage()) {
       case "ar":
@@ -289989,6 +290025,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardBrowserAddressPrivate,
     cardBrowserAddressUpdate,
     cardBrowserAddressWords,
+    cardBrowserAskLocation,
     cardBrowserBack,
     cardBrowserBackToCard,
     cardBrowserBlockedInsecure,
@@ -297353,6 +297390,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardBrowserAddressPrivate": ["site"],
     "cardBrowserAddressUpdate": [],
     "cardBrowserAddressWords": [],
+    "cardBrowserAskLocation": ["site"],
     "cardBrowserBack": [],
     "cardBrowserBackToCard": [],
     "cardBrowserBlockedInsecure": ["site"],
@@ -327356,6 +327394,10 @@ ${startersHtml()}`;
     /** A passkey the captain let run with Use passkey: Chrome's own prompt answers it now. */
     allowed: literal(true).optional()
   });
+  const taskBrowserLocationAskSchema = object({
+    id: number().int().positive(),
+    site: string()
+  });
   const TASK_BROWSER_DIALOG_KINDS = ["alert", "confirm", "prompt"];
   const TASK_BROWSER_DIALOG_TEXT_MAX = 4e3;
   const taskBrowserDialogSchema = object({
@@ -327440,6 +327482,8 @@ ${startersHtml()}`;
       offer: offeredSignInSchema.optional(),
       /** While the captain holds it, what its page asks the captain now (docs/task-browser.md, "A site's asks"). */
       ask: taskBrowserAskSchema.optional(),
+      /** While the captain holds it, its page's ask for the computer's location, in place of `ask`. */
+      locationAsk: taskBrowserLocationAskSchema.optional(),
       /** While the captain holds it, the dialog its page waits on the captain to answer (docs/task-browser.md, "A page's dialog"). */
       dialog: taskBrowserDialogSchema.optional(),
       /** While the captain holds it, the passkey request it last told the site no to. */

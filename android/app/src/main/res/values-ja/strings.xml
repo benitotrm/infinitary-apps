@@ -783,6 +783,7 @@
     <string name="cardBrowserAddressPrivate">Infinitary はプライベートネットワーク上のアドレス %1$s を開きませんでした。タスクのブラウザーは、プライベートなサイトに名前でだけ届きます。その名前を設定で許可してください。</string>
     <string name="cardBrowserAddressUpdate">ここにアドレスを入力するには、このブラウザが動いているコンピュータの Infinitary をアップデートする必要があります。</string>
     <string name="cardBrowserAddressWords">example.com や localhost:5173 のようなウェブアドレスを入力してください。</string>
+    <string name="cardBrowserAskLocation">%1$s が位置情報の使用を求めています。</string>
     <string name="cardBrowserBack">戻る</string>
     <string name="cardBrowserBackToCard">カードに戻る</string>
     <string name="cardBrowserBlockedInsecure">Infinitary が %1$s をブロックしました。タスクのブラウザーは https のウェブサイトだけを開きます。</string>

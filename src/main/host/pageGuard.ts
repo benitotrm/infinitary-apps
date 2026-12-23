@@ -5,14 +5,14 @@ import { BROWSER_SCHEMES } from "@core/browser/destinations";
  * asks for a file"): printing and the color picker each put a window of
  * the Mac's on the desktop, and printing holds the whole app until it is
  * answered. What needs a yes is asked of the host first (docs/task-browser.md,
- * "A site's asks"): a passkey, the camera or microphone, notifications and
- * the clipboard's words, and whether the device has a passkey of its own. A
- * yes lets the page's own call run, the permission granted first; a no ends
- * it as not allowed, as a browser with no passkey or a refused permission
- * answers, and the site offers its other ways. A request that waits quietly
- * for a passkey to be picked (`mediation: "conditional"`) is left to wait,
- * and the page is told the browser offers no such request, so a site asks
- * through its own passkey button instead.
+ * "A site's asks"): a passkey, the camera or microphone, notifications, the
+ * clipboard's words and the location, and whether the device has a passkey
+ * of its own. A yes lets the page's own call run, the permission granted
+ * first; a no ends it as not allowed, as a browser with no passkey or a
+ * refused permission answers, and the site offers its other ways. A request
+ * that waits quietly for a passkey to be picked (`mediation: "conditional"`)
+ * is left to wait, and the page is told the browser offers no such request,
+ * so a site asks through its own passkey button instead.
  * A document's own move to an address only another app could open - a
  * link, a script's move, a refresh tag, a form sent there or a frame a
  * script points there - is cancelled before the browser hands it on, and
@@ -335,6 +335,79 @@ export function pickerGuard(binding: string, answerName: string, hostKey: string
         return "denied";
       });
     });
+  // A no to a location request ends it as a person's no does: the error
+  // callback gets the browser's own kind of error, PERMISSION_DENIED. It is
+  // made here rather than by the browser's own call, since in Chrome's kept
+  // profile that call would see a grant the captain gave the site in another
+  // browser of the profile.
+  const PositionError = globalThis.GeolocationPositionError;
+  const deniedPosition = () => inherit(PositionError ? PositionError.prototype : null, {
+    __proto__: null,
+    code: { __proto__: null, value: 1, enumerable: true },
+    message: { __proto__: null, value: "User denied Geolocation", enumerable: true },
+  });
+  const geolocation = globalThis.Geolocation && Geolocation.prototype;
+  // A call with no callable success callback is the browser's to refuse, as it does, with no ask.
+  replace(geolocation, "getCurrentPosition", (own) =>
+    function getCurrentPosition(success, failure, options) {
+      if (typeof success !== "function") return apply(own, this, arguments);
+      const self = this;
+      answeredBy("location", (n, allow) => {
+        done(n);
+        if (allow) return apply(own, self, [success, failure, options]);
+        if (typeof failure === "function") apply(failure, undefined, [deniedPosition()]);
+      });
+    });
+  // A watch's id is the guard's own, since the page reads it before the host
+  // answers: a yes starts the browser's own watch, and clearWatch stops that
+  // one, or keeps one still waiting from starting. An id the guard never gave
+  // stops nothing, since its number may be a browser's id of another watch.
+  const watching = inherit(null);
+  let watches = 0;
+  replace(geolocation, "watchPosition", (own) =>
+    function watchPosition(success, failure, options) {
+      if (typeof success !== "function") return apply(own, this, arguments);
+      const self = this, id = ++watches;
+      watching[id] = 0;
+      answeredBy("location", (n, allow) => {
+        done(n);
+        if (!(id in watching)) return;
+        if (allow) { watching[id] = apply(own, self, [success, failure, options]); return; }
+        delete watching[id];
+        if (typeof failure === "function") apply(failure, undefined, [deniedPosition()]);
+      });
+      return id;
+    });
+  replace(geolocation, "clearWatch", (own) =>
+    function clearWatch(id) {
+      if (!(id in watching)) return;
+      const started = watching[id];
+      delete watching[id];
+      if (started) apply(own, this, [started]);
+    });
+  // A site that reads its location permission before asking, as some do,
+  // reads what it reads in a browser that would ask: "prompt" where the
+  // engine says "denied", since the host asks about every location request
+  // and the engine's own "denied" is only its standing refusal. The name is
+  // read once, so the query checked is the query run.
+  const permissionState = getter(globalThis.PermissionStatus && PermissionStatus.prototype, "state");
+  const askedState = function state() {
+    const read = apply(permissionState, this, []);
+    return read === "denied" ? "prompt" : read;
+  };
+  if (permissionState) {
+    replace(globalThis.Permissions && Permissions.prototype, "query", (own) =>
+      function query(descriptor) {
+        if (!isObject(descriptor)) return apply(own, this, arguments);
+        let name;
+        try { name = \`\${descriptor.name}\`; } catch (error) { return apply(reject, Pending, [error]); }
+        if (name !== "geolocation") return apply(own, this, arguments);
+        return apply(then, apply(own, this, [{ __proto__: null, name }]), [(status) => {
+          define(status, "state", { __proto__: null, get: askedState, configurable: true, enumerable: true });
+          return status;
+        }]);
+      });
+  }
   Object.defineProperty(window, "print", {
     value: function print() { say("print"); },
     writable: true,
