@@ -695,6 +695,29 @@ describe("a row the page makes clickable without a role", () => {
     expect(outline.withheld).toEqual(["editable text"]);
   });
 
+  // Real Chrome gives a label around a hidden file field the field as an ignored,
+  // marked child with no text.
+  it("gives a marked label a ref when its hidden field is an ignored marked child", () => {
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          {
+            role: "LabelText",
+            target: 5,
+            properties: { clickable: true },
+            children: [
+              text("Upload A"),
+              { role: "none", ignored: true, target: 6, properties: { clickable: true } },
+            ],
+          },
+        ],
+      }),
+      book(),
+    );
+    expect(outline.text).toBe('clickable "Upload A" [g1:e1]');
+  });
+
   it("folds a label the page does not mark into its field's line", () => {
     const outline = outlinePage(
       tree({
