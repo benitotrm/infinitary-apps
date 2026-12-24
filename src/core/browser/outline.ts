@@ -884,7 +884,9 @@ export function outlinePage(
   /**
    * What sits beneath a clickable element: `own` for editable text or another
    * marked element, which the normal walk must read itself (the first keeps what
-   * someone typed out of the line, the second keeps its own ref), else `control`
+   * someone typed out of the line, the second keeps its own ref), except a marked
+   * element Chrome gives ignored and with no text, such as a hidden field, which
+   * has no line to keep; else `control`
    * for a control with a ref of its own.
    */
   const beneath = (id: string, held = new Set<string>()): "own" | "control" | undefined => {
