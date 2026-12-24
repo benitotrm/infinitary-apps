@@ -832,6 +832,15 @@
     <string name="cardBrowserAddressPrivate">Infinitary did not open %1$s, an address on a private network. A task browser reaches a private site only by its name, once you allow that name in Settings.</string>
     <string name="cardBrowserAddressUpdate">Infinitary on the computer this browser runs on needs an update before you can type an address here.</string>
     <string name="cardBrowserAddressWords">Type a web address, such as example.com or localhost:5173.</string>
+    <string name="cardBrowserAskAllowOnce">Allow once</string>
+    <string name="cardBrowserAskCamera">%1$s asks to use your camera.</string>
+    <string name="cardBrowserAskCameraMicrophone">%1$s asks to use your camera and microphone.</string>
+    <string name="cardBrowserAskClipboard">%1$s asks to read your clipboard.</string>
+    <string name="cardBrowserAskMicrophone">%1$s asks to use your microphone.</string>
+    <string name="cardBrowserAskNotNow">Not now</string>
+    <string name="cardBrowserAskNotifications">%1$s asks to send you notifications.</string>
+    <string name="cardBrowserAskPasskey">%1$s asks for a passkey. Using it brings Chrome\'s window onto your screen.</string>
+    <string name="cardBrowserAskPasskeyAllowed">%1$s asks for a passkey. Chrome shows its prompt in its own window.</string>
     <string name="cardBrowserBack">Back</string>
     <string name="cardBrowserBackToCard">Back to the card</string>
     <string name="cardBrowserBlockedInsecure">Infinitary blocked %1$s: task browsers open websites over https only.</string>

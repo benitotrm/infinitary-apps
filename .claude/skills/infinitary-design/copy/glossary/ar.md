@@ -23,6 +23,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | وكيل مدعوم بالذكاء الاصطناعي | "وكلاء الذكاء الاصطناعي" for AI agents in general. |
 | Allow (secrets approval button) | «سماح» |  |
 | Allow for this task (secrets approval button) | السماح لهذه المهمة | Lets any program in one task use the secret until the task closes. |
+| Allow once (a task browser ask's button) | السماح مرة واحدة | As the docs site's crew's browser page names it. |
 | allowance reader (a command that reads an allowance Infinitary cannot) | قارئ الرصيد | The row's menu item and its tag's short form follow it. |
 | allowance reading (one measurement of an allowance) | قراءة | «لا قراءة», as the spent-allowance card says. |
 | Always allow (secrets approval button) | السماح دائمًا | Sets the secrets its run names to Always allowed. |
@@ -196,6 +197,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | panel | لوحة | Plural "لوحات"; "لوحة المفاتيح" stays the keyboard. |
 | part (of a task) | جزء | Plural "أجزاء"; the task that holds them is "المهمة الحاوية". |
 | passcode (iOS) | رمز الدخول | Apple's Arabic word. |
+| passkey (a site's sign-in key) | مفتاح مرور | As the docs site's crew's browser page names it. |
 | Persistent (OpenAI's reasoning level, after Max) | Persistent | OpenAI's own name for the level, kept in English as Ultrafast and Fast are. |
 | personal context | السياق الشخصي | |
 | phone | هاتف | |

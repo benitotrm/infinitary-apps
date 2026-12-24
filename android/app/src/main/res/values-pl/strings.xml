@@ -904,6 +904,15 @@
     <string name="cardBrowserAddressPrivate">Infinitary nie otworzyło adresu %1$s, bo należy on do sieci prywatnej. Przeglądarka zadania łączy się z prywatną stroną tylko po jej nazwie, gdy zezwolisz na tę nazwę w Ustawieniach.</string>
     <string name="cardBrowserAddressUpdate">Infinitary na komputerze, na którym działa ta przeglądarka, wymaga aktualizacji, zanim będzie można wpisać tu adres.</string>
     <string name="cardBrowserAddressWords">Wpisz adres internetowy, na przykład example.com lub localhost:5173.</string>
+    <string name="cardBrowserAskAllowOnce">Zezwól raz</string>
+    <string name="cardBrowserAskCamera">Strona %1$s prosi o dostęp do kamery.</string>
+    <string name="cardBrowserAskCameraMicrophone">Strona %1$s prosi o dostęp do kamery i mikrofonu.</string>
+    <string name="cardBrowserAskClipboard">Strona %1$s prosi o odczyt schowka.</string>
+    <string name="cardBrowserAskMicrophone">Strona %1$s prosi o dostęp do mikrofonu.</string>
+    <string name="cardBrowserAskNotNow">Nie teraz</string>
+    <string name="cardBrowserAskNotifications">Strona %1$s prosi o zgodę na wysyłanie ci powiadomień.</string>
+    <string name="cardBrowserAskPasskey">Strona %1$s prosi o klucz dostępu. Użycie go przeniesie okno Chrome na twój ekran.</string>
+    <string name="cardBrowserAskPasskeyAllowed">Strona %1$s prosi o klucz dostępu. Chrome pokazuje prośbę we własnym oknie.</string>
     <string name="cardBrowserBack">Wstecz</string>
     <string name="cardBrowserBackToCard">Wróć do karty</string>
     <string name="cardBrowserBlockedInsecure">Infinitary zablokowało adres %1$s: przeglądarki zadań otwierają strony tylko przez https.</string>

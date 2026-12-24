@@ -22,6 +22,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | agent plugins | 에이전트 플러그인 | Only the plugins turned on in the person's coding agent; a panel stays 패널. |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | AI 기반 에이전트 | "AI 에이전트" for AI agents in general. |
 | Allow for this task (secrets approval button) | 이 작업에 허용 | Lets any program in one task use the secret until the task closes. |
+| Allow once (a task browser ask's button) | 한 번만 허용 | As the docs site's crew's browser page names it. |
 | allowance reader (a command that reads an allowance Infinitary cannot) | 한도 리더 | The row's menu item and its tag's short form follow it. |
 | allowance reading (one measurement of an allowance) | 한도 정보 | "한도 정보 없음" when no allowance was read. |
 | Always allow (secrets approval button) | 항상 허용 | Sets the secrets its run names to Always allowed. |
@@ -182,6 +183,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | panel | 패널 | |
 | part (of a program) | 부분 | "Part of" is 상위 작업 |
 | passcode (iOS) | 암호 | iOS's own word. |
+| passkey (a site's sign-in key) | 패스키 | As the docs site's crew's browser page names it. |
 | Persistent (OpenAI's reasoning level, after Max) | Persistent | OpenAI's own name for the level, kept in English as Ultrafast and Fast are. |
 | phone | 휴대폰 | |
 | pin / unpin (a task) | 고정 / 고정 해제 | |

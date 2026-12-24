@@ -23,6 +23,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | agent plugins | 代理程式外掛 | Only the plugins turned on in the person's coding agent; a panel stays 面板, never 外掛. |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | AI 代理程式 | The same 代理程式 as agent plugins. |
 | Allow for this task (secrets approval button) | 在此任務中允許 | Lets any program in one task use the secret until the task closes. |
+| Allow once (a task browser ask's button) | 允許一次 | As the docs site's crew's browser page names it. |
 | allowance left | 剩餘 {percent}% | The meter's own short form. |
 | allowance reader (a command that reads an allowance Infinitary cannot) | 額度讀取器 | The row's menu item and its tag's short form follow it. |
 | allowance reading (one measurement of an allowance) | 讀數 | 「沒有讀數」, as the spent-allowance card says. |
@@ -185,6 +186,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | pace (the crew's work, to a budget) | 控制工作節奏 | 依你設定的金額控制工作節奏. |
 | panel | 面板 | Counter 個. |
 | part (of a task) | 部分 | 各個部分 for its parts. |
+| passkey (a site's sign-in key) | 密碼金鑰 | As the docs site's crew's browser page names it. |
 | Persistent (OpenAI's reasoning level, after Max) | Persistent | OpenAI's own name for the level, kept in English as Ultrafast and Fast are. |
 | personal context (Knowledge) | 個人背景 | What the person tells the first mate about themselves. |
 | phone | 手機 | Standard. |

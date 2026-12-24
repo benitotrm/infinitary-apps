@@ -685,6 +685,15 @@
 "cardBrowserAddressPrivate" = "لم يفتح Infinitary ‏%1$@، وهو عنوان على شبكة خاصة. لا يصل متصفح المهمة إلى موقع خاص إلا باسمه، بعد أن تسمح بهذا الاسم في الإعدادات.";
 "cardBrowserAddressUpdate" = "يحتاج Infinitary على الكمبيوتر الذي يعمل عليه هذا المتصفح إلى تحديث قبل أن تتمكن من كتابة عنوان هنا.";
 "cardBrowserAddressWords" = "اكتب عنوان ويب، مثل example.com أو localhost:5173.";
+"cardBrowserAskAllowOnce" = "السماح مرة واحدة";
+"cardBrowserAskCamera" = "يطلب ‏%1$@ استخدام الكاميرا لديك.";
+"cardBrowserAskCameraMicrophone" = "يطلب ‏%1$@ استخدام الكاميرا والميكروفون لديك.";
+"cardBrowserAskClipboard" = "يطلب ‏%1$@ قراءة الحافظة لديك.";
+"cardBrowserAskMicrophone" = "يطلب ‏%1$@ استخدام الميكروفون لديك.";
+"cardBrowserAskNotNow" = "ليس الآن";
+"cardBrowserAskNotifications" = "يطلب ‏%1$@ إرسال إشعارات إليك.";
+"cardBrowserAskPasskey" = "يطلب ‏%1$@ مفتاح مرور. استخدامه يُظهر نافذة Chrome على شاشتك.";
+"cardBrowserAskPasskeyAllowed" = "يطلب ‏%1$@ مفتاح مرور. يعرض Chrome الطلب في نافذته الخاصة.";
 "cardBrowserBack" = "رجوع";
 "cardBrowserBackToCard" = "العودة إلى البطاقة";
 "cardBrowserBlockedInsecure" = "حظر Infinitary ‏%1$@: متصفحات المهام تفتح المواقع عبر https فقط.";

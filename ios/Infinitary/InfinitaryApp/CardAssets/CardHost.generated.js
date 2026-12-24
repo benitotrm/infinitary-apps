@@ -27609,6 +27609,328 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Type a web address, such as example.com or localhost:5173.`;
   }
+  function cardBrowserAskAllowOnce() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `السماح مرة واحدة`;
+      case "cs":
+        return `Povolit jednou`;
+      case "de":
+        return `Einmal erlauben`;
+      case "es":
+        return `Permitir una vez`;
+      case "fr":
+        return `Autoriser une fois`;
+      case "ja":
+        return `今回のみ許可`;
+      case "ko":
+        return `한 번만 허용`;
+      case "pl":
+        return `Zezwól raz`;
+      case "pt-BR":
+        return `Permitir uma vez`;
+      case "ru":
+        return `Разрешить один раз`;
+      case "vi":
+        return `Cho phép một lần`;
+      case "zh-Hans":
+        return `允许一次`;
+      case "zh-Hant":
+        return `允許一次`;
+      case "en-XA":
+        return `[Åļļöŵ öñçé ~~~~]`;
+      case "ar-XB":
+        return `‮Allow once‬`;
+    }
+    return `Allow once`;
+  }
+  function cardBrowserAskCamera(input2) {
+    const site = input2.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب ‏${site} استخدام الكاميرا لديك.`;
+      case "cs":
+        return `Web ${site} žádá o použití vaší kamery.`;
+      case "de":
+        return `${site} möchte deine Kamera verwenden.`;
+      case "es":
+        return `${site} pide usar tu cámara.`;
+      case "fr":
+        return `${site} demande à utiliser votre caméra.`;
+      case "ja":
+        return `${site} がカメラの使用を求めています。`;
+      case "ko":
+        return `${site}이(가) 카메라 사용을 요청해요.`;
+      case "pl":
+        return `Strona ${site} prosi o dostęp do kamery.`;
+      case "pt-BR":
+        return `${site} pede para usar sua câmera.`;
+      case "ru":
+        return `${site} просит доступ к камере.`;
+      case "vi":
+        return `${site} yêu cầu dùng camera của bạn.`;
+      case "zh-Hans":
+        return `${site} 请求使用你的摄像头。`;
+      case "zh-Hant":
+        return `${site} 要求使用你的相機。`;
+      case "en-XA":
+        return `[${site} ášķš ţö ûšé ýöûŕ çáɱéŕá. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `${site}‮ asks to use your camera.‬`;
+    }
+    return `${site} asks to use your camera.`;
+  }
+  function cardBrowserAskCameraMicrophone(input2) {
+    const site = input2.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب ‏${site} استخدام الكاميرا والميكروفون لديك.`;
+      case "cs":
+        return `Web ${site} žádá o použití vaší kamery a mikrofonu.`;
+      case "de":
+        return `${site} möchte deine Kamera und dein Mikrofon verwenden.`;
+      case "es":
+        return `${site} pide usar tu cámara y tu micrófono.`;
+      case "fr":
+        return `${site} demande à utiliser votre caméra et votre micro.`;
+      case "ja":
+        return `${site} がカメラとマイクの使用を求めています。`;
+      case "ko":
+        return `${site}이(가) 카메라와 마이크 사용을 요청해요.`;
+      case "pl":
+        return `Strona ${site} prosi o dostęp do kamery i mikrofonu.`;
+      case "pt-BR":
+        return `${site} pede para usar sua câmera e seu microfone.`;
+      case "ru":
+        return `${site} просит доступ к камере и микрофону.`;
+      case "vi":
+        return `${site} yêu cầu dùng camera và micrô của bạn.`;
+      case "zh-Hans":
+        return `${site} 请求使用你的摄像头和麦克风。`;
+      case "zh-Hant":
+        return `${site} 要求使用你的相機和麥克風。`;
+      case "en-XA":
+        return `[${site} ášķš ţö ûšé ýöûŕ çáɱéŕá áñð ɱîçŕöþĥöñé. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${site}‮ asks to use your camera and microphone.‬`;
+    }
+    return `${site} asks to use your camera and microphone.`;
+  }
+  function cardBrowserAskClipboard(input2) {
+    const site = input2.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب ‏${site} قراءة الحافظة لديك.`;
+      case "cs":
+        return `Web ${site} žádá o čtení vaší schránky.`;
+      case "de":
+        return `${site} möchte deine Zwischenablage lesen.`;
+      case "es":
+        return `${site} pide leer tu portapapeles.`;
+      case "fr":
+        return `${site} demande à lire votre presse-papiers.`;
+      case "ja":
+        return `${site} がクリップボードの読み取りを求めています。`;
+      case "ko":
+        return `${site}이(가) 클립보드 읽기를 요청해요.`;
+      case "pl":
+        return `Strona ${site} prosi o odczyt schowka.`;
+      case "pt-BR":
+        return `${site} pede para ler sua área de transferência.`;
+      case "ru":
+        return `${site} просит прочитать буфер обмена.`;
+      case "vi":
+        return `${site} yêu cầu đọc bộ nhớ tạm của bạn.`;
+      case "zh-Hans":
+        return `${site} 请求读取你的剪贴板。`;
+      case "zh-Hant":
+        return `${site} 要求讀取你的剪貼簿。`;
+      case "en-XA":
+        return `[${site} ášķš ţö ŕéáð ýöûŕ çļîþƀöáŕð. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${site}‮ asks to read your clipboard.‬`;
+    }
+    return `${site} asks to read your clipboard.`;
+  }
+  function cardBrowserAskMicrophone(input2) {
+    const site = input2.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب ‏${site} استخدام الميكروفون لديك.`;
+      case "cs":
+        return `Web ${site} žádá o použití vašeho mikrofonu.`;
+      case "de":
+        return `${site} möchte dein Mikrofon verwenden.`;
+      case "es":
+        return `${site} pide usar tu micrófono.`;
+      case "fr":
+        return `${site} demande à utiliser votre micro.`;
+      case "ja":
+        return `${site} がマイクの使用を求めています。`;
+      case "ko":
+        return `${site}이(가) 마이크 사용을 요청해요.`;
+      case "pl":
+        return `Strona ${site} prosi o dostęp do mikrofonu.`;
+      case "pt-BR":
+        return `${site} pede para usar seu microfone.`;
+      case "ru":
+        return `${site} просит доступ к микрофону.`;
+      case "vi":
+        return `${site} yêu cầu dùng micrô của bạn.`;
+      case "zh-Hans":
+        return `${site} 请求使用你的麦克风。`;
+      case "zh-Hant":
+        return `${site} 要求使用你的麥克風。`;
+      case "en-XA":
+        return `[${site} ášķš ţö ûšé ýöûŕ ɱîçŕöþĥöñé. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${site}‮ asks to use your microphone.‬`;
+    }
+    return `${site} asks to use your microphone.`;
+  }
+  function cardBrowserAskNotNow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليس الآن`;
+      case "cs":
+        return `Teď ne`;
+      case "de":
+        return `Nicht jetzt`;
+      case "es":
+        return `Ahora no`;
+      case "fr":
+        return `Pas maintenant`;
+      case "ja":
+        return `今はしない`;
+      case "ko":
+        return `나중에`;
+      case "pl":
+        return `Nie teraz`;
+      case "pt-BR":
+        return `Agora não`;
+      case "ru":
+        return `Не сейчас`;
+      case "vi":
+        return `Để sau`;
+      case "zh-Hans":
+        return `暂不`;
+      case "zh-Hant":
+        return `暫時不要`;
+      case "en-XA":
+        return `[Ñöţ ñöŵ ~~~]`;
+      case "ar-XB":
+        return `‮Not now‬`;
+    }
+    return `Not now`;
+  }
+  function cardBrowserAskNotifications(input2) {
+    const site = input2.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب ‏${site} إرسال إشعارات إليك.`;
+      case "cs":
+        return `Web ${site} žádá o svolení posílat vám upozornění.`;
+      case "de":
+        return `${site} möchte dir Mitteilungen senden.`;
+      case "es":
+        return `${site} pide enviarte notificaciones.`;
+      case "fr":
+        return `${site} demande à vous envoyer des notifications.`;
+      case "ja":
+        return `${site} が通知の送信を求めています。`;
+      case "ko":
+        return `${site}이(가) 알림 보내기를 요청해요.`;
+      case "pl":
+        return `Strona ${site} prosi o zgodę na wysyłanie ci powiadomień.`;
+      case "pt-BR":
+        return `${site} pede para enviar notificações a você.`;
+      case "ru":
+        return `${site} просит разрешения отправлять вам уведомления.`;
+      case "vi":
+        return `${site} yêu cầu gửi thông báo cho bạn.`;
+      case "zh-Hans":
+        return `${site} 请求向你发送通知。`;
+      case "zh-Hant":
+        return `${site} 要求傳送通知給你。`;
+      case "en-XA":
+        return `[${site} ášķš ţö šéñð ýöû ñöţîƒîçáţîöñš. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${site}‮ asks to send you notifications.‬`;
+    }
+    return `${site} asks to send you notifications.`;
+  }
+  function cardBrowserAskPasskey(input2) {
+    const site = input2.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب ‏${site} مفتاح مرور. استخدامه يُظهر نافذة Chrome على شاشتك.`;
+      case "cs":
+        return `Web ${site} žádá o přístupový klíč. Jeho použití přenese okno Chromu na vaši obrazovku.`;
+      case "de":
+        return `${site} fragt nach einem Passkey. Wenn du ihn verwendest, erscheint das Fenster von Chrome auf deinem Bildschirm.`;
+      case "es":
+        return `${site} pide una llave de acceso. Usarla trae la ventana de Chrome a tu pantalla.`;
+      case "fr":
+        return `${site} demande une clé d’accès. L’utiliser affiche la fenêtre de Chrome sur votre écran.`;
+      case "ja":
+        return `${site} がパスキーを求めています。使うと Chrome のウィンドウが画面に表示されます。`;
+      case "ko":
+        return `${site}이(가) 패스키를 요청해요. 사용하면 Chrome 창이 화면에 나타나요.`;
+      case "pl":
+        return `Strona ${site} prosi o klucz dostępu. Użycie go przeniesie okno Chrome na twój ekran.`;
+      case "pt-BR":
+        return `${site} pede uma chave de acesso. Usá-la traz a janela do Chrome para a sua tela.`;
+      case "ru":
+        return `${site} просит ключ доступа. Если вы его используете, на вашем экране появится окно Chrome.`;
+      case "vi":
+        return `${site} yêu cầu một passkey. Dùng passkey sẽ đưa cửa sổ Chrome lên màn hình của bạn.`;
+      case "zh-Hans":
+        return `${site} 请求使用通行密钥。使用它会让 Chrome 的窗口出现在你的屏幕上。`;
+      case "zh-Hant":
+        return `${site} 要求使用密碼金鑰。使用它會讓 Chrome 的視窗出現在你的螢幕上。`;
+      case "en-XA":
+        return `[${site} ášķš ƒöŕ á þáššķéý. Ûšîñĝ îţ ƀŕîñĝš Çĥŕöɱé'š ŵîñðöŵ öñţö ýöûŕ šçŕééñ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${site}‮ asks for a passkey. Using it brings Chrome's window onto your screen.‬`;
+    }
+    return `${site} asks for a passkey. Using it brings Chrome's window onto your screen.`;
+  }
+  function cardBrowserAskPasskeyAllowed(input2) {
+    const site = input2.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب ‏${site} مفتاح مرور. يعرض Chrome الطلب في نافذته الخاصة.`;
+      case "cs":
+        return `Web ${site} žádá o přístupový klíč. Chrome zobrazí výzvu ve vlastním okně.`;
+      case "de":
+        return `${site} fragt nach einem Passkey. Chrome zeigt die Abfrage in seinem eigenen Fenster.`;
+      case "es":
+        return `${site} pide una llave de acceso. Chrome muestra la solicitud en su propia ventana.`;
+      case "fr":
+        return `${site} demande une clé d’accès. Chrome affiche la demande dans sa propre fenêtre.`;
+      case "ja":
+        return `${site} がパスキーを求めています。Chrome は自分のウィンドウに確認を表示します。`;
+      case "ko":
+        return `${site}이(가) 패스키를 요청해요. Chrome이 자체 창에 확인 요청을 보여 줘요.`;
+      case "pl":
+        return `Strona ${site} prosi o klucz dostępu. Chrome pokazuje prośbę we własnym oknie.`;
+      case "pt-BR":
+        return `${site} pede uma chave de acesso. O Chrome mostra o pedido na própria janela.`;
+      case "ru":
+        return `${site} просит ключ доступа. Chrome показывает запрос в своём окне.`;
+      case "vi":
+        return `${site} yêu cầu một passkey. Chrome hiện lời nhắc trong cửa sổ riêng của nó.`;
+      case "zh-Hans":
+        return `${site} 请求使用通行密钥。Chrome 会在自己的窗口中显示提示。`;
+      case "zh-Hant":
+        return `${site} 要求使用密碼金鑰。Chrome 會在自己的視窗中顯示提示。`;
+      case "en-XA":
+        return `[${site} ášķš ƒöŕ á þáššķéý. Çĥŕöɱé šĥöŵš îţš þŕöɱþţ îñ îţš öŵñ ŵîñðöŵ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${site}‮ asks for a passkey. Chrome shows its prompt in its own window.‬`;
+    }
+    return `${site} asks for a passkey. Chrome shows its prompt in its own window.`;
+  }
   function cardBrowserBack() {
     switch (currentLanguage()) {
       case "ar":
@@ -315417,6 +315739,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardBrowserAddressPrivate,
     cardBrowserAddressUpdate,
     cardBrowserAddressWords,
+    cardBrowserAskAllowOnce,
+    cardBrowserAskCamera,
+    cardBrowserAskCameraMicrophone,
+    cardBrowserAskClipboard,
+    cardBrowserAskMicrophone,
+    cardBrowserAskNotNow,
+    cardBrowserAskNotifications,
+    cardBrowserAskPasskey,
+    cardBrowserAskPasskeyAllowed,
     cardBrowserBack,
     cardBrowserBackToCard,
     cardBrowserBlockedInsecure,
@@ -323443,6 +323774,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardBrowserAddressPrivate": ["site"],
     "cardBrowserAddressUpdate": [],
     "cardBrowserAddressWords": [],
+    "cardBrowserAskAllowOnce": [],
+    "cardBrowserAskCamera": ["site"],
+    "cardBrowserAskCameraMicrophone": ["site"],
+    "cardBrowserAskClipboard": ["site"],
+    "cardBrowserAskMicrophone": ["site"],
+    "cardBrowserAskNotNow": [],
+    "cardBrowserAskNotifications": ["site"],
+    "cardBrowserAskPasskey": ["site"],
+    "cardBrowserAskPasskeyAllowed": ["site"],
     "cardBrowserBack": [],
     "cardBrowserBackToCard": [],
     "cardBrowserBlockedInsecure": ["site"],

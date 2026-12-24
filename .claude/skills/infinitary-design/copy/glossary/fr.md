@@ -23,6 +23,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | agent basé sur l’IA | "agents d’IA" for AI agents in general. |
 | Allow (secrets approval button) | « Autoriser » |  |
 | Allow for this task (secrets approval button) | Autoriser pour cette tâche | Lets any program in one task use the secret until the task closes. |
+| Allow once (a task browser ask's button) | Autoriser une fois | As the docs site's crew's browser page names it. |
 | allowance left | restant | "40 % restant". |
 | allowance reader (a command that reads an allowance Infinitary cannot) | lecteur d’allocation | The row's menu item and its tag's short form follow it. |
 | allowance reading (one measurement of an allowance) | mesure | « Aucune mesure », as the spent-allowance card says. |
@@ -185,6 +186,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | panel | panneau | |
 | part (of a task) | partie | Feminine: "toutes les parties". |
 | passcode (iOS) | code | As French iOS says "Face ID et code". |
+| passkey (a site's sign-in key) | clé d’accès | As the docs site's crew's browser page names it. |
 | Persistent (OpenAI's reasoning level, after Max) | Persistent | OpenAI's own name for the level, kept in English as Ultrafast and Fast are. |
 | phone | téléphone | |
 | plan | forfait | The word on a French bill. |

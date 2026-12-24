@@ -685,6 +685,15 @@
 "cardBrowserAddressPrivate" = "Infinitary nie otworzyło adresu %1$@, bo należy on do sieci prywatnej. Przeglądarka zadania łączy się z prywatną stroną tylko po jej nazwie, gdy zezwolisz na tę nazwę w Ustawieniach.";
 "cardBrowserAddressUpdate" = "Infinitary na komputerze, na którym działa ta przeglądarka, wymaga aktualizacji, zanim będzie można wpisać tu adres.";
 "cardBrowserAddressWords" = "Wpisz adres internetowy, na przykład example.com lub localhost:5173.";
+"cardBrowserAskAllowOnce" = "Zezwól raz";
+"cardBrowserAskCamera" = "Strona %1$@ prosi o dostęp do kamery.";
+"cardBrowserAskCameraMicrophone" = "Strona %1$@ prosi o dostęp do kamery i mikrofonu.";
+"cardBrowserAskClipboard" = "Strona %1$@ prosi o odczyt schowka.";
+"cardBrowserAskMicrophone" = "Strona %1$@ prosi o dostęp do mikrofonu.";
+"cardBrowserAskNotNow" = "Nie teraz";
+"cardBrowserAskNotifications" = "Strona %1$@ prosi o zgodę na wysyłanie ci powiadomień.";
+"cardBrowserAskPasskey" = "Strona %1$@ prosi o klucz dostępu. Użycie go przeniesie okno Chrome na twój ekran.";
+"cardBrowserAskPasskeyAllowed" = "Strona %1$@ prosi o klucz dostępu. Chrome pokazuje prośbę we własnym oknie.";
 "cardBrowserBack" = "Wstecz";
 "cardBrowserBackToCard" = "Wróć do karty";
 "cardBrowserBlockedInsecure" = "Infinitary zablokowało adres %1$@: przeglądarki zadań otwierają strony tylko przez https.";

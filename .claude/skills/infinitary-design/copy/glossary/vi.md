@@ -22,6 +22,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | tác nhân dùng AI | "các tác nhân AI" for AI agents in general. |
 | Allow (secrets approval button) | Cho phép | |
 | Allow for this task (secrets approval button) | Cho phép trong tác vụ này | Lets any program in one task use the secret until the task closes. |
+| Allow once (a task browser ask's button) | Cho phép một lần | As the docs site's crew's browser page names it. |
 | allowance left | hạn mức còn lại | "còn 40% hạn mức". |
 | allowance reader (a command that reads an allowance Infinitary cannot) | trình đọc hạn mức | The row's menu item and its tag's short form follow it. |
 | allowance reading (one measurement of an allowance) | lần đọc hạn mức | “Chưa đọc hạn mức” when none was read. |
@@ -193,6 +194,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | panel | bảng | |
 | part (of a task) | phần | "tất cả các phần". |
 | passcode (iOS) | mật mã | As Vietnamese iOS says "Face ID & Mật mã". |
+| passkey (a site's sign-in key) | passkey | As the docs site's crew's browser page names it. |
 | Persistent (OpenAI's reasoning level, after Max) | Persistent | OpenAI's own name for the level, kept in English as Ultrafast and Fast are. |
 | personal context (Knowledge) | ngữ cảnh cá nhân | |
 | phone | điện thoại | |

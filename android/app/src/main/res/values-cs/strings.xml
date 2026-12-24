@@ -904,6 +904,15 @@
     <string name="cardBrowserAddressPrivate">Aplikace Infinitary neotevřela adresu %1$s, protože je v soukromé síti. Prohlížeč úkolu se na soukromý web dostane jen přes jeho název, a to až když tento název povolíte v Nastavení.</string>
     <string name="cardBrowserAddressUpdate">Aplikaci Infinitary na počítači, na kterém tento prohlížeč běží, je potřeba aktualizovat, než sem budete moct zadat adresu.</string>
     <string name="cardBrowserAddressWords">Zadejte webovou adresu, například example.com nebo localhost:5173.</string>
+    <string name="cardBrowserAskAllowOnce">Povolit jednou</string>
+    <string name="cardBrowserAskCamera">Web %1$s žádá o použití vaší kamery.</string>
+    <string name="cardBrowserAskCameraMicrophone">Web %1$s žádá o použití vaší kamery a mikrofonu.</string>
+    <string name="cardBrowserAskClipboard">Web %1$s žádá o čtení vaší schránky.</string>
+    <string name="cardBrowserAskMicrophone">Web %1$s žádá o použití vašeho mikrofonu.</string>
+    <string name="cardBrowserAskNotNow">Teď ne</string>
+    <string name="cardBrowserAskNotifications">Web %1$s žádá o svolení posílat vám upozornění.</string>
+    <string name="cardBrowserAskPasskey">Web %1$s žádá o přístupový klíč. Jeho použití přenese okno Chromu na vaši obrazovku.</string>
+    <string name="cardBrowserAskPasskeyAllowed">Web %1$s žádá o přístupový klíč. Chrome zobrazí výzvu ve vlastním okně.</string>
     <string name="cardBrowserBack">Zpět</string>
     <string name="cardBrowserBackToCard">Zpět na kartu</string>
     <string name="cardBrowserBlockedInsecure">Aplikace Infinitary zablokovala web %1$s: prohlížeče úkolů otevírají weby jen přes https.</string>

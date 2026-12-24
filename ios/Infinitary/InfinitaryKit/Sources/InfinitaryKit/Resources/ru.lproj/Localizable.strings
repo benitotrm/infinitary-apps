@@ -685,6 +685,15 @@
 "cardBrowserAddressPrivate" = "Infinitary не открыл %1$@ — адрес в частной сети. Браузер задачи открывает частный сайт только по имени и только после того, как вы разрешите это имя в Настройках.";
 "cardBrowserAddressUpdate" = "Чтобы вводить здесь адрес, нужно обновить Infinitary на компьютере, где работает этот браузер.";
 "cardBrowserAddressWords" = "Введите веб-адрес, например example.com или localhost:5173.";
+"cardBrowserAskAllowOnce" = "Разрешить один раз";
+"cardBrowserAskCamera" = "%1$@ просит доступ к камере.";
+"cardBrowserAskCameraMicrophone" = "%1$@ просит доступ к камере и микрофону.";
+"cardBrowserAskClipboard" = "%1$@ просит прочитать буфер обмена.";
+"cardBrowserAskMicrophone" = "%1$@ просит доступ к микрофону.";
+"cardBrowserAskNotNow" = "Не сейчас";
+"cardBrowserAskNotifications" = "%1$@ просит разрешения отправлять вам уведомления.";
+"cardBrowserAskPasskey" = "%1$@ просит ключ доступа. Если вы его используете, на вашем экране появится окно Chrome.";
+"cardBrowserAskPasskeyAllowed" = "%1$@ просит ключ доступа. Chrome показывает запрос в своём окне.";
 "cardBrowserBack" = "Назад";
 "cardBrowserBackToCard" = "Назад к карточке";
 "cardBrowserBlockedInsecure" = "Infinitary заблокировал %1$@: браузеры задач открывают сайты только по https.";

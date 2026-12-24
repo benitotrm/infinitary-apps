@@ -22,6 +22,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | agent plugins | plugins de agente | Only the plugins turned on in the person's coding agent; a panel stays "painel". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | agente com IA | "agentes de IA" for AI agents in general. |
 | Allow for this task (secrets approval button) | Permitir nesta tarefa | Lets any program in one task use the secret until the task closes. |
+| Allow once (a task browser ask's button) | Permitir uma vez | As the docs site's crew's browser page names it. |
 | allowance reader (a command that reads an allowance Infinitary cannot) | leitor de franquia | The row's menu item and its tag's short form follow it. |
 | allowance reading (one measurement of an allowance) | leitura | “Sem leitura”, “nenhuma leitura diz…”. |
 | Always allow (secrets approval button) | Sempre permitir | Sets the secrets its run names to Always allowed. |
@@ -177,6 +178,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | panel | painel | |
 | part (of a task) | parte | Feminine: "todas as partes". |
 | passcode (iOS) | código | iOS says "Face ID e Código". |
+| passkey (a site's sign-in key) | chave de acesso | As the docs site's crew's browser page names it. |
 | Persistent (OpenAI's reasoning level, after Max) | Persistent | OpenAI's own name for the level, kept in English as Ultrafast and Fast are. |
 | personal context (Knowledge) | contexto pessoal | |
 | phone | celular | The Brazilian everyday word. |

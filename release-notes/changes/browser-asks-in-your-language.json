@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "browser-asks-in-your-language",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A site's request in a crewmate's browser speaks your language",
+      "body": "When a page in a crewmate's browser asks for your camera, microphone, notifications, clipboard or a passkey while you have control, the line above the page and its Allow once and Not now buttons now use the language you picked in Settings. Before, they stayed in English in every language.",
+      "picture": {
+        "dark": "browser-asks-in-your-language-dark.webp",
+        "light": "browser-asks-in-your-language-light.webp",
+        "alt": "A crewmate's browser under your control in Spanish, with the line above the page saying the site asks to send you notifications and the buttons Permitir una vez and Ahora no"
+      },
+      "noDocsSite": "The crew's browser page already names Allow once and Not now, and its translations already use each language's words for them.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -685,6 +685,15 @@
 "cardBrowserAddressPrivate" = "Infinitary 沒有開啟私人網路上的位址 %1$@。任務瀏覽器只能透過名稱連到私人網站，需在設定中允許該名稱。";
 "cardBrowserAddressUpdate" = "執行這個瀏覽器的電腦上的 Infinitary 需要更新，你才能在這裡輸入位址。";
 "cardBrowserAddressWords" = "請輸入網址，例如 example.com 或 localhost:5173。";
+"cardBrowserAskAllowOnce" = "允許一次";
+"cardBrowserAskCamera" = "%1$@ 要求使用你的相機。";
+"cardBrowserAskCameraMicrophone" = "%1$@ 要求使用你的相機和麥克風。";
+"cardBrowserAskClipboard" = "%1$@ 要求讀取你的剪貼簿。";
+"cardBrowserAskMicrophone" = "%1$@ 要求使用你的麥克風。";
+"cardBrowserAskNotNow" = "暫時不要";
+"cardBrowserAskNotifications" = "%1$@ 要求傳送通知給你。";
+"cardBrowserAskPasskey" = "%1$@ 要求使用密碼金鑰。使用它會讓 Chrome 的視窗出現在你的螢幕上。";
+"cardBrowserAskPasskeyAllowed" = "%1$@ 要求使用密碼金鑰。Chrome 會在自己的視窗中顯示提示。";
 "cardBrowserBack" = "上一頁";
 "cardBrowserBackToCard" = "返回卡片";
 "cardBrowserBlockedInsecure" = "Infinitary 已封鎖 %1$@：任務瀏覽器只透過 https 開啟網站。";

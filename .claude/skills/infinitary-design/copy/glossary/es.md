@@ -24,6 +24,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | agent plugins | plugins de agente | Only the plugins turned on in the person's coding agent; a panel stays "panel". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | agente con IA | "agentes de IA" for AI agents in general. |
 | Allow for this task (secrets approval button) | Permitir para esta tarea | Lets any program in one task use the secret until the task closes. |
+| Allow once (a task browser ask's button) | Permitir una vez | As the docs site's crew's browser page names it. |
 | allowance reader (a command that reads an allowance Infinitary cannot) | lector de asignación | The row's menu item and its tag's short form follow it. |
 | allowance reading (one measurement of an allowance) | lectura | «Sin lectura», «ninguna lectura indica…». |
 | Always allow (secrets approval button) | Permitir siempre | Sets the secrets its run names to Always allowed. |
@@ -185,6 +186,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | panel | panel | |
 | part (of a task) | parte | Feminine: "todas las partes". |
 | passcode (iOS) | código | As in Apple's "Face ID y código". |
+| passkey (a site's sign-in key) | llave de acceso | As the docs site's crew's browser page names it; «clave de acceso» is an MCP server's access key. |
 | Persistent (OpenAI's reasoning level, after Max) | Persistent | OpenAI's own name for the level, kept in English as Ultrafast and Fast are. |
 | phone | teléfono | |
 | plan | plan | |

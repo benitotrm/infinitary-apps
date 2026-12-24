@@ -720,6 +720,15 @@ cardBrowserAddressPolicy	site
 cardBrowserAddressPrivate	site	
 cardBrowserAddressUpdate		
 cardBrowserAddressWords		
+cardBrowserAskAllowOnce		
+cardBrowserAskCamera	site	
+cardBrowserAskCameraMicrophone	site	
+cardBrowserAskClipboard	site	
+cardBrowserAskMicrophone	site	
+cardBrowserAskNotNow		
+cardBrowserAskNotifications	site	
+cardBrowserAskPasskey	site	
+cardBrowserAskPasskeyAllowed	site	
 cardBrowserBack		
 cardBrowserBackToCard		
 cardBrowserBlockedInsecure	site	

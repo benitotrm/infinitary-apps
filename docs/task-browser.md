@@ -257,7 +257,7 @@ A no ends the call as a browser does when a person says no: `NotAllowedError`, o
 While the crewmate drives, every ask is no, and a passkey adds the crewmate's notice ("A passkey request").
 While the captain holds the page (`SiteAsks.pageAsked`, `src/core/browser/siteAsks.ts`):
 
-- a permission the site asks for waits in the view's row above the page, `<site> asks to use your camera.` and the like, with Allow once and Not now, answered through `inf:browser:ask`, a core request every view may ask, which the core answers only for the captain's own browser and its current ask; the browser's fact carries it as `ask`;
+- a permission the site asks for waits in the view's row above the page, `<site> asks to use your camera.` and the like, with Allow once and Not now, worded in the app's language (`cardBrowserAsk…` in the catalog's `card` area), answered through `inf:browser:ask`, a core request every view may ask, which the core answers only for the captain's own browser and its current ask; the browser's fact carries it as `ask`;
 - one ask waits at a time, and another while it waits is no;
 - an ask goes, answered no, when the page's call ends or its document goes;
 - Allow once lasts while the captain holds the browser: Return control answers a waiting ask no and takes back every permission the captain allowed, so the crewmate never drives a page with the camera on.

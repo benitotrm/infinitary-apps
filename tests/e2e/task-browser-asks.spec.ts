@@ -2,10 +2,9 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { expect, test } from "@playwright/test";
 import type { TaskDetail } from "@shared/tasks";
+import * as m from "../../src/shared/i18n/messages.generated";
 import {
-  ALLOW_ONCE_LABEL,
   askWords,
-  NOT_NOW_LABEL,
   RETURN_CONTROL_LABEL,
   TAKE_CONTROL_LABEL,
   toldWords,
@@ -118,7 +117,7 @@ test("a site's asks reach the captain as Allow once or Not now, and a passkey en
       await expect(ask).toHaveAccessibleName(askWords({ kind: "notifications", site: siteName }));
       // The page's call waits on the captain.
       expect(await pageSays(app, url, "notified")).toBe("Notifications not asked");
-      await ask.getByRole("button", { name: ALLOW_ONCE_LABEL }).click();
+      await ask.getByRole("button", { name: m.cardBrowserAskAllowOnce() }).click();
       await expect.poll(() => pageSays(app, url, "notified")).toBe("Notifications: granted");
       expect(await onPage(app, url, "Notification.permission")).toBe("granted");
       await expect(ask).toHaveCount(0);
@@ -127,7 +126,7 @@ test("a site's asks reach the captain as Allow once or Not now, and a passkey en
     await test.step("Not now ends the site's clipboard read as not allowed", async () => {
       await clickOnPage(app, page, task.id, url, "paste");
       await expect(ask).toHaveAttribute("data-browser-ask", "clipboard");
-      await ask.getByRole("button", { name: NOT_NOW_LABEL }).click();
+      await ask.getByRole("button", { name: m.cardBrowserAskNotNow() }).click();
       await expect.poll(() => pageSays(app, url, "pasted")).toBe("Clipboard: NotAllowedError");
       await expect(ask).toHaveCount(0);
     });

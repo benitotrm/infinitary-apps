@@ -726,6 +726,15 @@ public enum PhoneMessages {
     public static func `cardBrowserAddressPrivate`(`site`: String) -> String { PhoneWords.format("cardBrowserAddressPrivate", [`site`]) }
     public static func `cardBrowserAddressUpdate`() -> String { PhoneWords.format("cardBrowserAddressUpdate", []) }
     public static func `cardBrowserAddressWords`() -> String { PhoneWords.format("cardBrowserAddressWords", []) }
+    public static func `cardBrowserAskAllowOnce`() -> String { PhoneWords.format("cardBrowserAskAllowOnce", []) }
+    public static func `cardBrowserAskCamera`(`site`: String) -> String { PhoneWords.format("cardBrowserAskCamera", [`site`]) }
+    public static func `cardBrowserAskCameraMicrophone`(`site`: String) -> String { PhoneWords.format("cardBrowserAskCameraMicrophone", [`site`]) }
+    public static func `cardBrowserAskClipboard`(`site`: String) -> String { PhoneWords.format("cardBrowserAskClipboard", [`site`]) }
+    public static func `cardBrowserAskMicrophone`(`site`: String) -> String { PhoneWords.format("cardBrowserAskMicrophone", [`site`]) }
+    public static func `cardBrowserAskNotNow`() -> String { PhoneWords.format("cardBrowserAskNotNow", []) }
+    public static func `cardBrowserAskNotifications`(`site`: String) -> String { PhoneWords.format("cardBrowserAskNotifications", [`site`]) }
+    public static func `cardBrowserAskPasskey`(`site`: String) -> String { PhoneWords.format("cardBrowserAskPasskey", [`site`]) }
+    public static func `cardBrowserAskPasskeyAllowed`(`site`: String) -> String { PhoneWords.format("cardBrowserAskPasskeyAllowed", [`site`]) }
     public static func `cardBrowserBack`() -> String { PhoneWords.format("cardBrowserBack", []) }
     public static func `cardBrowserBackToCard`() -> String { PhoneWords.format("cardBrowserBackToCard", []) }
     public static func `cardBrowserBlockedInsecure`(`site`: String) -> String { PhoneWords.format("cardBrowserBlockedInsecure", [`site`]) }
@@ -10145,6 +10154,15 @@ extension PhoneWords {
         "cardBrowserAddressPrivate": ["site"],
         "cardBrowserAddressUpdate": [],
         "cardBrowserAddressWords": [],
+        "cardBrowserAskAllowOnce": [],
+        "cardBrowserAskCamera": ["site"],
+        "cardBrowserAskCameraMicrophone": ["site"],
+        "cardBrowserAskClipboard": ["site"],
+        "cardBrowserAskMicrophone": ["site"],
+        "cardBrowserAskNotNow": [],
+        "cardBrowserAskNotifications": ["site"],
+        "cardBrowserAskPasskey": ["site"],
+        "cardBrowserAskPasskeyAllowed": ["site"],
         "cardBrowserBack": [],
         "cardBrowserBackToCard": [],
         "cardBrowserBlockedInsecure": ["site"],

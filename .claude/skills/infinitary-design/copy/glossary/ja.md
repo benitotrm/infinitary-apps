@@ -23,6 +23,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | agent plugins | エージェントプラグイン | Only the plugins turned on in the person's coding agent; a panel stays パネル. |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | AI エージェント | Plain loanword, with a half-width space after AI. |
 | Allow for this task (secrets approval button) | このタスクで許可 | Lets any program in one task use the secret until the task closes. |
+| Allow once (a task browser ask's button) | 今回のみ許可 | As the docs site's crew's browser page names it. |
 | allowance reader (a command that reads an allowance Infinitary cannot) | 利用枠リーダー | The row's menu item and its tag's short form follow it. |
 | allowance reading (one measurement of an allowance) | 読み取り | 「読み取りなし」 when no allowance was read. |
 | Always allow (secrets approval button) | 常に許可 | Sets the secrets its run names to Always allowed. |
@@ -188,6 +189,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Overruled (the Wrapped number) | 推奨を変更 | |
 | panel | パネル | Plain loanword. |
 | part (of a program) | パート | A program's sub-task. |
+| passkey (a site's sign-in key) | パスキー | As the docs site's crew's browser page names it. |
 | pause / paused | 一時停止 / 一時停止中 | Standard; 停止 stays for stop. |
 | Persistent (OpenAI's reasoning level, after Max) | Persistent | OpenAI's own name for the level, kept in English as Ultrafast and Fast are. |
 | phone | スマートフォン | 電話 would read as a call. |

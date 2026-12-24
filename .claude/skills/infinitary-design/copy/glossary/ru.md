@@ -28,6 +28,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | alias (another name a knowledge entry is found by) | синоним | "Другие названия: …" for "Also found as"; "псевдоним" reads as a pen name. |
 | Allow (secrets approval button) | «Разрешить» | |
 | Allow for this task (secrets approval button) | Разрешить для этой задачи | Lets any program in one task use the secret until the task closes. |
+| Allow once (a task browser ask's button) | Разрешить один раз | As the docs site's crew's browser page names it. |
 | allowance reader | чтение лимита | The command that reads an account's allowance; the menu item and title are «Чтение лимита», its tag «Чтение». |
 | allowance reading, as of | данные на | "Данные на 5 мин назад", "данные устарели"; an allowance not read is "лимит не прочитан". |
 | Always allow (secrets approval button) | Разрешать всегда | Sets the secrets its run names to Always allowed. |
@@ -209,6 +210,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | panel | панель | Feminine. |
 | part (of a task) | часть | Plural "части", as in "Свернуть все части". |
 | passcode (iOS) | код-пароль | iOS Russian says "Face ID и код-пароль". |
+| passkey (a site's sign-in key) | ключ доступа | As the docs site's crew's browser page names it. |
 | Persistent (OpenAI's reasoning level, after Max) | Persistent | OpenAI's own name for the level, kept in English as Ultrafast and Fast are. |
 | phone | телефон | |
 | picture | изображение | |

@@ -685,6 +685,15 @@
 "cardBrowserAddressPrivate" = "Infinitary hat %1$@ nicht geöffnet, eine Adresse in einem privaten Netzwerk. Ein Aufgabenbrowser erreicht eine private Seite nur über ihren Namen, wenn du diesen Namen in den Einstellungen erlaubst.";
 "cardBrowserAddressUpdate" = "Infinitary auf dem Computer, auf dem dieser Browser läuft, braucht ein Update, bevor du hier eine Adresse eingeben kannst.";
 "cardBrowserAddressWords" = "Gib eine Webadresse ein, etwa example.com oder localhost:5173.";
+"cardBrowserAskAllowOnce" = "Einmal erlauben";
+"cardBrowserAskCamera" = "%1$@ möchte deine Kamera verwenden.";
+"cardBrowserAskCameraMicrophone" = "%1$@ möchte deine Kamera und dein Mikrofon verwenden.";
+"cardBrowserAskClipboard" = "%1$@ möchte deine Zwischenablage lesen.";
+"cardBrowserAskMicrophone" = "%1$@ möchte dein Mikrofon verwenden.";
+"cardBrowserAskNotNow" = "Nicht jetzt";
+"cardBrowserAskNotifications" = "%1$@ möchte dir Mitteilungen senden.";
+"cardBrowserAskPasskey" = "%1$@ fragt nach einem Passkey. Wenn du ihn verwendest, erscheint das Fenster von Chrome auf deinem Bildschirm.";
+"cardBrowserAskPasskeyAllowed" = "%1$@ fragt nach einem Passkey. Chrome zeigt die Abfrage in seinem eigenen Fenster.";
 "cardBrowserBack" = "Zurück";
 "cardBrowserBackToCard" = "Zurück zur Karte";
 "cardBrowserBlockedInsecure" = "Infinitary hat %1$@ blockiert: Aufgabenbrowser öffnen Websites nur über https.";

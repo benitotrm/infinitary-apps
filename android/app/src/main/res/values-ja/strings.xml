@@ -796,6 +796,15 @@
     <string name="cardBrowserAddressPrivate">Infinitary はプライベートネットワーク上のアドレス %1$s を開きませんでした。タスクのブラウザーは、プライベートなサイトに名前でだけ届きます。その名前を設定で許可してください。</string>
     <string name="cardBrowserAddressUpdate">ここにアドレスを入力するには、このブラウザが動いているコンピュータの Infinitary をアップデートする必要があります。</string>
     <string name="cardBrowserAddressWords">example.com や localhost:5173 のようなウェブアドレスを入力してください。</string>
+    <string name="cardBrowserAskAllowOnce">今回のみ許可</string>
+    <string name="cardBrowserAskCamera">%1$s がカメラの使用を求めています。</string>
+    <string name="cardBrowserAskCameraMicrophone">%1$s がカメラとマイクの使用を求めています。</string>
+    <string name="cardBrowserAskClipboard">%1$s がクリップボードの読み取りを求めています。</string>
+    <string name="cardBrowserAskMicrophone">%1$s がマイクの使用を求めています。</string>
+    <string name="cardBrowserAskNotNow">今はしない</string>
+    <string name="cardBrowserAskNotifications">%1$s が通知の送信を求めています。</string>
+    <string name="cardBrowserAskPasskey">%1$s がパスキーを求めています。使うと Chrome のウィンドウが画面に表示されます。</string>
+    <string name="cardBrowserAskPasskeyAllowed">%1$s がパスキーを求めています。Chrome は自分のウィンドウに確認を表示します。</string>
     <string name="cardBrowserBack">戻る</string>
     <string name="cardBrowserBackToCard">カードに戻る</string>
     <string name="cardBrowserBlockedInsecure">Infinitary が %1$s をブロックしました。タスクのブラウザーは https のウェブサイトだけを開きます。</string>

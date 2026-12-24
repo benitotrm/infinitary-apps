@@ -24,6 +24,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | KI-gestützter Agent | "KI-Agenten" for AI agents in general. |
 | Allow (secrets approval button) | „Erlauben“ |  |
 | Allow for this task (secrets approval button) | Für diese Aufgabe erlauben | Lets any program in one task use the secret until the task closes. |
+| Allow once (a task browser ask's button) | Einmal erlauben | As the docs site's crew's browser page names it. |
 | allowance reader (a command that reads an allowance Infinitary cannot) | Kontingent-Leser | The row's menu item and its tag's short form follow it. |
 | allowance reading, as of | Stand | "Stand: vor 5 Min.", "letzter Stand veraltet"; the allowance itself is "gelesen" ("kein Kontingent gelesen"). |
 | Always allow (secrets approval button) | Immer erlauben | Sets the secrets its run names to Always allowed. |
@@ -190,6 +191,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | panel | Panel | Neuter, plural "Panels"; common in German software. |
 | part (of a task) | Teil | Plural "Teile", as in "Alle Teile einklappen". |
 | passcode (iOS) | Code | iOS German says "Face ID & Code". |
+| passkey (a site's sign-in key) | Passkey | As the docs site's crew's browser page names it. |
 | Persistent (OpenAI's reasoning level, after Max) | Persistent | OpenAI's own name for the level, kept in English as Ultrafast and Fast are. |
 | phone | Telefon | |
 | pin / unpin (a task) | anheften / nicht mehr angeheftet | |

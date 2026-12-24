@@ -1,7 +1,6 @@
 import * as m from "@shared/i18n/messages.generated";
 import type { KeySystem } from "@shared/platform";
 import {
-  ALLOW_ONCE_LABEL,
   ASK_EACH_TIME_LABEL,
   ASK_FAILED_WORDS,
   askWords,
@@ -12,7 +11,6 @@ import {
   canOpenAgain,
   googleRefusedWords,
   heldHttpOffer,
-  NOT_NOW_LABEL,
   notSecureAddress,
   OPEN_AGAIN_LABEL,
   onTypedHttps,
@@ -1259,11 +1257,11 @@ export function TaskBrowserView({
         ? ([["show", SHOW_CHROME_WINDOW_LABEL, "primary"]] as const)
         : ([
             ["show", USE_PASSKEY_LABEL, "primary"],
-            ["not-now", NOT_NOW_LABEL, "secondary"],
+            ["not-now", m.cardBrowserAskNotNow(), "secondary"],
           ] as const)
       : ([
-          ["allow", ALLOW_ONCE_LABEL, "primary"],
-          ["not-now", NOT_NOW_LABEL, "secondary"],
+          ["allow", m.cardBrowserAskAllowOnce(), "primary"],
+          ["not-now", m.cardBrowserAskNotNow(), "secondary"],
         ] as const);
   const asks = (
     <>

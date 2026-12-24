@@ -24,6 +24,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | agent plugins | 智能体插件 | Only the plugins turned on in the person's coding agent; a panel stays 面板. |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | AI 智能体 | The same 智能体 as agent plugins. |
 | Allow for this task (secrets approval button) | 在此任务中允许 | Lets any program in one task use the secret until the task closes. |
+| Allow once (a task browser ask's button) | 允许一次 | As the docs site's crew's browser page names it. |
 | allowance reader (a command that reads an allowance Infinitary cannot) | 额度读取器 | The row's menu item and its tag's short form follow it. |
 | allowance reading (one measurement of an allowance) | 读数 | “没有读数”, as the spent-allowance card says. |
 | Always allow (secrets approval button) | 始终允许 | Sets the secrets its run names to Always allowed. |
@@ -187,6 +188,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | panel | 面板 | |
 | part (of a program or task) | 部分 / 组成部分 | |
 | passcode (iOS) | 密码 | iOS's word. |
+| passkey (a site's sign-in key) | 通行密钥 | As the docs site's crew's browser page names it. |
 | Persistent (OpenAI's reasoning level, after Max) | Persistent | OpenAI's own name for the level, kept in English as Ultrafast and Fast are. |
 | personal context | 个人背景 | What the person tells the first mate about themselves, kept in Knowledge. |
 | phone | 手机 | |

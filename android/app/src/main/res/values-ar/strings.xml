@@ -976,6 +976,15 @@
     <string name="cardBrowserAddressPrivate">لم يفتح Infinitary ‏%1$s، وهو عنوان على شبكة خاصة. لا يصل متصفح المهمة إلى موقع خاص إلا باسمه، بعد أن تسمح بهذا الاسم في الإعدادات.</string>
     <string name="cardBrowserAddressUpdate">يحتاج Infinitary على الكمبيوتر الذي يعمل عليه هذا المتصفح إلى تحديث قبل أن تتمكن من كتابة عنوان هنا.</string>
     <string name="cardBrowserAddressWords">اكتب عنوان ويب، مثل example.com أو localhost:5173.</string>
+    <string name="cardBrowserAskAllowOnce">السماح مرة واحدة</string>
+    <string name="cardBrowserAskCamera">يطلب ‏%1$s استخدام الكاميرا لديك.</string>
+    <string name="cardBrowserAskCameraMicrophone">يطلب ‏%1$s استخدام الكاميرا والميكروفون لديك.</string>
+    <string name="cardBrowserAskClipboard">يطلب ‏%1$s قراءة الحافظة لديك.</string>
+    <string name="cardBrowserAskMicrophone">يطلب ‏%1$s استخدام الميكروفون لديك.</string>
+    <string name="cardBrowserAskNotNow">ليس الآن</string>
+    <string name="cardBrowserAskNotifications">يطلب ‏%1$s إرسال إشعارات إليك.</string>
+    <string name="cardBrowserAskPasskey">يطلب ‏%1$s مفتاح مرور. استخدامه يُظهر نافذة Chrome على شاشتك.</string>
+    <string name="cardBrowserAskPasskeyAllowed">يطلب ‏%1$s مفتاح مرور. يعرض Chrome الطلب في نافذته الخاصة.</string>
     <string name="cardBrowserBack">رجوع</string>
     <string name="cardBrowserBackToCard">العودة إلى البطاقة</string>
     <string name="cardBrowserBlockedInsecure">حظر Infinitary ‏%1$s: متصفحات المهام تفتح المواقع عبر https فقط.</string>

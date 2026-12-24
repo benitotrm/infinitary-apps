@@ -685,6 +685,15 @@
 "cardBrowserAddressPrivate" = "Aplikace Infinitary neotevřela adresu %1$@, protože je v soukromé síti. Prohlížeč úkolu se na soukromý web dostane jen přes jeho název, a to až když tento název povolíte v Nastavení.";
 "cardBrowserAddressUpdate" = "Aplikaci Infinitary na počítači, na kterém tento prohlížeč běží, je potřeba aktualizovat, než sem budete moct zadat adresu.";
 "cardBrowserAddressWords" = "Zadejte webovou adresu, například example.com nebo localhost:5173.";
+"cardBrowserAskAllowOnce" = "Povolit jednou";
+"cardBrowserAskCamera" = "Web %1$@ žádá o použití vaší kamery.";
+"cardBrowserAskCameraMicrophone" = "Web %1$@ žádá o použití vaší kamery a mikrofonu.";
+"cardBrowserAskClipboard" = "Web %1$@ žádá o čtení vaší schránky.";
+"cardBrowserAskMicrophone" = "Web %1$@ žádá o použití vašeho mikrofonu.";
+"cardBrowserAskNotNow" = "Teď ne";
+"cardBrowserAskNotifications" = "Web %1$@ žádá o svolení posílat vám upozornění.";
+"cardBrowserAskPasskey" = "Web %1$@ žádá o přístupový klíč. Jeho použití přenese okno Chromu na vaši obrazovku.";
+"cardBrowserAskPasskeyAllowed" = "Web %1$@ žádá o přístupový klíč. Chrome zobrazí výzvu ve vlastním okně.";
 "cardBrowserBack" = "Zpět";
 "cardBrowserBackToCard" = "Zpět na kartu";
 "cardBrowserBlockedInsecure" = "Aplikace Infinitary zablokovala web %1$@: prohlížeče úkolů otevírají weby jen přes https.";

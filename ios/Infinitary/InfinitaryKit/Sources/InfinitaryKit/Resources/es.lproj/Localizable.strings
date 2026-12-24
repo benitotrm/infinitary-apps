@@ -685,6 +685,15 @@
 "cardBrowserAddressPrivate" = "Infinitary no abrió %1$@, una dirección de una red privada. Un navegador de tarea llega a un sitio privado solo por su nombre, cuando permites ese nombre en Ajustes.";
 "cardBrowserAddressUpdate" = "Infinitary en la computadora donde se ejecuta este navegador necesita una actualización antes de que puedas escribir una dirección aquí.";
 "cardBrowserAddressWords" = "Escribe una dirección web, como example.com o localhost:5173.";
+"cardBrowserAskAllowOnce" = "Permitir una vez";
+"cardBrowserAskCamera" = "%1$@ pide usar tu cámara.";
+"cardBrowserAskCameraMicrophone" = "%1$@ pide usar tu cámara y tu micrófono.";
+"cardBrowserAskClipboard" = "%1$@ pide leer tu portapapeles.";
+"cardBrowserAskMicrophone" = "%1$@ pide usar tu micrófono.";
+"cardBrowserAskNotNow" = "Ahora no";
+"cardBrowserAskNotifications" = "%1$@ pide enviarte notificaciones.";
+"cardBrowserAskPasskey" = "%1$@ pide una llave de acceso. Usarla trae la ventana de Chrome a tu pantalla.";
+"cardBrowserAskPasskeyAllowed" = "%1$@ pide una llave de acceso. Chrome muestra la solicitud en su propia ventana.";
 "cardBrowserBack" = "Atrás";
 "cardBrowserBackToCard" = "Volver a la tarjeta";
 "cardBrowserBlockedInsecure" = "Infinitary bloqueó %1$@: los navegadores de tareas abren sitios web solo por https.";

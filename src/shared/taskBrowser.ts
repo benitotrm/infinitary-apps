@@ -203,32 +203,32 @@ export type TaskBrowserToldApp = z.infer<typeof taskBrowserToldAppSchema>;
 export const TASK_BROWSER_ASK_ANSWERS = ["allow", "not-now", "show"] as const;
 export type TaskBrowserAskAnswer = (typeof TASK_BROWSER_ASK_ANSWERS)[number];
 
-export const ALLOW_ONCE_LABEL = "Allow once";
-export const NOT_NOW_LABEL = "Not now";
 export const SHOW_CHROME_WINDOW_LABEL = "Show Chrome window";
 export const USE_PASSKEY_LABEL = "Use passkey";
 /** What the view says when the captain's answer could not reach the browser. */
 export const ASK_FAILED_WORDS = "The page did not take that answer.";
 
-const ASK_THINGS: Record<Exclude<TaskBrowserAskKind, "passkey">, string> = {
-  camera: "your camera",
-  microphone: "your microphone",
-  "camera-microphone": "your camera and microphone",
-  notifications: "send you notifications",
-  clipboard: "read your clipboard",
+/** Each permission ask's whole line, so a translation words each one as its language needs. */
+const ASK_LINES: Record<
+  Exclude<TaskBrowserAskKind, "passkey">,
+  (fill: { site: string }) => string
+> = {
+  camera: m.cardBrowserAskCamera,
+  microphone: m.cardBrowserAskMicrophone,
+  "camera-microphone": m.cardBrowserAskCameraMicrophone,
+  notifications: m.cardBrowserAskNotifications,
+  clipboard: m.cardBrowserAskClipboard,
 };
 
 /** The line a page's ask shows beside the page, above its buttons. */
 export function askWords(ask: Pick<TaskBrowserAsk, "kind" | "site" | "allowed">): string {
+  const site = ask.site;
   if (ask.kind === "passkey") {
     return ask.allowed
-      ? `${ask.site} asks for a passkey. Chrome shows its prompt in its own window.`
-      : `${ask.site} asks for a passkey. Using it brings Chrome's window onto your screen.`;
+      ? m.cardBrowserAskPasskeyAllowed({ site })
+      : m.cardBrowserAskPasskey({ site });
   }
-  const thing = ASK_THINGS[ask.kind];
-  return ask.kind === "notifications" || ask.kind === "clipboard"
-    ? `${ask.site} asks to ${thing}.`
-    : `${ask.site} asks to use ${thing}.`;
+  return ASK_LINES[ask.kind]({ site });
 }
 
 /** The line a passkey request the browser said no to shows, while its site is on the page. */
