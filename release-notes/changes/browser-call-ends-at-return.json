@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "browser-call-ends-at-return",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Return control turns off a camera or microphone you allowed in a task's browser",
+      "body": "When you take a task's browser and let a page use your camera or microphone with Allow once, pressing Return control now turns them off, and the page sees its call end. Before, a call already running kept the camera and microphone on while the crewmate drove the page again.",
+      "noPicture": "The view looks the same; what changes is that the page's camera and microphone stop when you hand the browser back.",
+      "noDocsSite": "The crew's browser page already says Return control takes back what you allowed; this fix makes a running call follow it.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

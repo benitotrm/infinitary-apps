@@ -22,7 +22,8 @@ import { BROWSER_SCHEMES } from "@core/browser/destinations";
  * The clipboard is written only while the captain holds the browser
  * (docs/task-browser.md, "Copy"): until the host says so (`holdScript` in
  * pageHold.ts), a page's copy and cut commands and its clipboard writes are
- * refused.
+ * refused, and each release of that hold, at Return control, ends every
+ * camera and microphone track a yes opened.
  * This runs in every document, a frame's too, before the page's own script,
  * tells the host through a binding whose name it removes at once, and hears
  * the host through a function a page can find but not use without `hostKey`.
@@ -46,10 +47,18 @@ export function pickerGuard(binding: string, answerName: string, hostKey: string
   let asked = 0;
   const hostKey = ${JSON.stringify(hostKey)};
   let held = false;
+  // Each release of the hold (Return control) is counted and ends what a yes
+  // let run, set where the camera and microphone are guarded.
+  let releases = 0;
+  let released = () => {};
   define(globalThis, ${JSON.stringify(answerName)}, {
     value: (n, allow, key) => {
       if (key !== hostKey) return;
-      if (n === "hold") { held = allow === true; return; }
+      if (n === "hold") {
+        held = allow === true;
+        if (!held) { releases++; released(); }
+        return;
+      }
       const answer = answers[n]; delete answers[n]; if (answer) answer(allow === true);
     },
   });
@@ -95,11 +104,85 @@ export function pickerGuard(binding: string, answerName: string, hostKey: string
     const kind = video !== false && audio !== false ? "camera-microphone" : video !== false ? "camera" : audio !== false ? "microphone" : "";
     return { __proto__: null, kind, given: { __proto__: null, audio, video } };
   };
+  // Return control takes every permission back, but the engine reads its
+  // camera and microphone permission only as a request starts, so a track
+  // the captain's yes opened would stay on while the crewmate drives
+  // (docs/task-browser.md, "A site's asks"). The guard keeps each such track,
+  // and each copy the page makes of one, and at the release stops them and
+  // fires each one's ended, as a browser does when it ends a capture itself.
+  // A stream whose yes came before a release but that opens after it ends at
+  // once. Every track is stopped before the page hears of any, so no handler
+  // of the page's runs while one still captures.
+  const Tracks = globalThis.MediaStreamTrack && MediaStreamTrack.prototype;
+  const tracksOf = globalThis.MediaStream && MediaStream.prototype.getTracks;
+  const stopTrack = Tracks && Tracks.stop;
+  const readyState = Tracks && (Object.getOwnPropertyDescriptor(Tracks, "readyState") || {}).get;
+  const dispatch = EventTarget.prototype.dispatchEvent;
+  const Plain = Event;
+  const add = Set.prototype.add, visit = Set.prototype.forEach, empty = Set.prototype.clear;
+  const hasOwn = Object.prototype.hasOwnProperty;
+  const opened = new Set();
+  // A kept track carries a mark every guard of the page reads: a stream asked
+  // for through a frame's function can belong to the page's own document,
+  // whose guard then keeps a copy made of one of its tracks.
+  const mark = Symbol.for(${JSON.stringify(answerName)} + " opened");
+  const keepTrack = (track) => {
+    apply(add, opened, [track]);
+    define(track, mark, { __proto__: null, value: true });
+  };
+  const kept = (track) => apply(hasOwn, track, [mark]);
+  const endTracks = (visitEach) => {
+    const stopped = inherit(null);
+    let count = 0;
+    visitEach((track) => {
+      if (apply(readyState, track, []) === "ended") return;
+      apply(stopTrack, track, []);
+      stopped[count++] = track;
+    });
+    return () => { for (let i = 0; i < count; i++) apply(dispatch, stopped[i], [new Plain("ended")]); };
+  };
+  const keep = (stream, at) => {
+    const tracks = apply(tracksOf, stream, []);
+    if (at === releases) {
+      for (let i = 0; i < tracks.length; i++) keepTrack(tracks[i]);
+      return;
+    }
+    endTracks((end) => { for (let i = 0; i < tracks.length; i++) end(tracks[i]); })();
+  };
+  released = () => {
+    const tell = endTracks((end) => apply(visit, opened, [end]));
+    apply(empty, opened, []);
+    tell();
+  };
+  replace(Tracks, "clone", (own) =>
+    function clone() {
+      const made = apply(own, this, arguments);
+      if (kept(this)) keepTrack(made);
+      return made;
+    });
+  // Chromium clones a stream's tracks in the order getTracks lists them.
+  replace(globalThis.MediaStream && MediaStream.prototype, "clone", (own) =>
+    function clone() {
+      const made = apply(own, this, arguments);
+      const from = apply(tracksOf, this, []), to = apply(tracksOf, made, []);
+      for (let i = 0; i < from.length && i < to.length; i++) {
+        if (kept(from[i])) keepTrack(to[i]);
+      }
+      return made;
+    });
   replace(globalThis.MediaDevices && MediaDevices.prototype, "getUserMedia", (own) =>
     function getUserMedia(constraints) {
       const { kind, given } = mediaAsked(constraints);
       if (!kind) return apply(own, this, [given]);
-      return asking(kind, own, this, [given]);
+      const self = this;
+      return answeredBy(kind, (n, allow) => {
+        done(n);
+        if (!allow) throw refused();
+        const at = releases;
+        const call = apply(own, self, [given]);
+        apply(then, call, [(stream) => keep(stream, at), () => {}]);
+        return call;
+      });
     });
   // The two older callback calls Chromium still has on Navigator reach the
   // same devices.
@@ -111,7 +194,13 @@ export function pickerGuard(binding: string, answerName: string, hostKey: string
         const self = this;
         answeredBy(kind, (n, allow) => {
           done(n);
-          if (allow) return apply(own, self, [given, success, failure]);
+          if (allow) {
+            const at = releases;
+            const opens = typeof success === "function"
+              ? function (stream) { keep(stream, at); return apply(success, this, arguments); }
+              : success;
+            return apply(own, self, [given, opens, failure]);
+          }
           if (typeof failure === "function") apply(failure, undefined, [refused()]);
         });
       } })[name]));

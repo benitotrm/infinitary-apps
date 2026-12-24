@@ -179,6 +179,35 @@ export type GuardMediaReading = {
 };
 
 /**
+ * One camera or microphone request in `pageGuardMediaReleases`, which the
+ * captain's yes always answers: which tracks it asks for, whose function it
+ * calls, what copies the page makes of the tracks it gets (`track clone`
+ * copies each track, `stream clone` the whole stream), and whether its
+ * stream opens before the host's release of the hold, as Return control
+ * sends it, or after a release that came between the yes and the opening.
+ */
+export type GuardMediaReleaseCase = {
+  wants: "camera" | "microphone" | "both";
+  path: "own" | "frame" | "webkitGetUserMedia" | "navigator.getUserMedia";
+  copy: "none" | "track clone" | "stream clone";
+  opens: "before the release" | "after the release";
+};
+
+/**
+ * Each track the page held, opened and copied, as `kind readyState`, sorted:
+ * as the page got them (`got`) and after the release (`after`); the kind of
+ * each track whose ended the page heard, sorted; and the name of the error
+ * the request met, if any.
+ */
+export type GuardMediaReleaseReading = {
+  case: GuardMediaReleaseCase;
+  got: string[];
+  after: string[];
+  heard: string[];
+  error: string;
+};
+
+/**
  * One passkey call in `pageGuardPasskeys`: whether the host answers its ask
  * no (the crewmate drives) or yes (the captain allowed it), which call the
  * page makes - a sign-in with a passkey (`get`), a new passkey (`create`),
@@ -258,6 +287,7 @@ declare module "vitest/browser" {
     pageGuardHolds(held: string, cases: GuardHoldCase[]): Promise<GuardHoldReading[]>;
     pageGuardReads(words: string, cases: GuardReadCase[]): Promise<GuardReadReading[]>;
     pageGuardMedia(cases: GuardMediaCase[]): Promise<GuardMediaReading[]>;
+    pageGuardMediaReleases(cases: GuardMediaReleaseCase[]): Promise<GuardMediaReleaseReading[]>;
     pageGuardPasskeys(cases: GuardPasskeyCase[]): Promise<GuardPasskeyReading[]>;
     loadReading(): Promise<LoadReading>;
     holdCommandProcess(milliseconds: number): Promise<void>;

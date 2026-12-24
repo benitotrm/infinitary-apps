@@ -1,6 +1,11 @@
 import { expect, test } from "vitest";
 import { commands } from "vitest/browser";
-import type { GuardMediaCase, GuardMediaReading } from "../helpers/browserProvided";
+import type {
+  GuardMediaCase,
+  GuardMediaReading,
+  GuardMediaReleaseCase,
+  GuardMediaReleaseReading,
+} from "../helpers/browserProvided";
 
 /**
  * A site reaches the camera or microphone only through the host's ask
@@ -79,3 +84,59 @@ test("a page gets the camera or microphone only when the host answers its ask ye
   expect(readings).toHaveLength(168);
   expect(readings.filter((reading) => !keepsTheRule(reading)).map(named)).toEqual([]);
 }, 120_000);
+
+/**
+ * Return control takes back every permission the captain allowed, "so the
+ * crewmate never drives a page with the camera on" (docs/task-browser.md,
+ * "A site's asks"). The engine reads its camera and microphone permission
+ * only as a request starts, so the guard ends what the captain's yes opened.
+ *
+ * The rule, checked across every combination below in a real Chromium page
+ * through `pageGuardMediaReleases` (tests/helpers/pageGuardMedia.ts): every
+ * track the page holds after the captain's yes, each one it opened and each
+ * copy it made, reads live until the host releases the hold and ended after
+ * it, and the page hears each one end, as a browser tells a page whose
+ * capture it ended; a stream that opens only after a release is ended as
+ * the page gets it.
+ */
+
+const COPIES: GuardMediaReleaseCase["copy"][] = ["none", "track clone", "stream clone"];
+const OPENS: GuardMediaReleaseCase["opens"][] = ["before the release", "after the release"];
+
+function everyRelease(): GuardMediaReleaseCase[] {
+  const cases: GuardMediaReleaseCase[] = [];
+  for (const wants of WANTS)
+    for (const path of PATHS)
+      for (const copy of COPIES)
+        for (const opens of OPENS) cases.push({ wants, path, copy, opens });
+  return cases;
+}
+
+/** Each track the case's page holds, as `kind readyState`: its stream's, then as many copies. */
+function heldTracks(chosen: GuardMediaReleaseCase, readyState: "live" | "ended"): string[] {
+  const kinds = TRACKS_OF[ASK_OF[chosen.wants]] ?? [];
+  const held = chosen.copy === "none" ? kinds : [...kinds, ...kinds];
+  return held.map((kind) => `${kind} ${readyState}`).sort();
+}
+
+const namedRelease = (reading: GuardMediaReleaseReading): string =>
+  `${reading.case.wants} through ${reading.case.path}, copies ${reading.case.copy}, opening ${reading.case.opens}: ` +
+  `got ${JSON.stringify(reading.got)} ${reading.error}, after ${JSON.stringify(reading.after)}, ` +
+  `heard ${JSON.stringify(reading.heard)}`;
+
+function endsAtRelease(reading: GuardMediaReleaseReading): boolean {
+  const chosen = reading.case;
+  const same = (read: string[], wanted: string[]): boolean => read.join("+") === wanted.join("+");
+  const ended = heldTracks(chosen, "ended");
+  if (reading.error !== "" || !same(reading.after, ended)) return false;
+  if (chosen.opens === "after the release") return same(reading.got, ended);
+  const heard = ended.map((track) => track.split(" ")[0] ?? "");
+  return same(reading.got, heldTracks(chosen, "live")) && same(reading.heard, heard);
+}
+
+// Its own browser and 72 page loads.
+test("Return control ends every camera and microphone track the captain's yes opened, and each copy", async () => {
+  const readings = await commands.pageGuardMediaReleases(everyRelease());
+  expect(readings).toHaveLength(72);
+  expect(readings.filter((reading) => !endsAtRelease(reading)).map(namedRelease)).toEqual([]);
+}, 40_000);
