@@ -172,9 +172,11 @@ type SnapshotDocument = NonNullable<PageSnapshot["documents"]>[number];
 
 /**
  * The labels whose field the page draws, built once per document so each label
- * costs one lookup. A field counts as drawn when it has a box with a size that
- * reaches into the page and its visibility is visible: Chrome leaves any other
- * field out of the accessibility tree, so no line or ref reaches it.
+ * costs one lookup. A field counts as drawn when its box is at least 1 px each
+ * way (the least a click can land on, as `boxOf` judges) and reaches into the
+ * page, and its visibility is visible. A field that is not drawn keeps no
+ * usable ref: `display: none` and `visibility: hidden` leave it out of the
+ * accessibility tree, and a tiny or off-page one keeps a line no click reaches.
  */
 function shownFields(
   document: SnapshotDocument,
@@ -190,7 +192,7 @@ function shownFields(
   for (let at = 0; at < nodeIndex.length; at += 1) {
     const node = nodeIndex[at];
     const [x = 0, y = 0, width = 0, height = 0] = bounds[at] ?? [];
-    if (node === undefined || width <= 0 || height <= 0 || x + width <= 0 || y + height <= 0) {
+    if (node === undefined || width < 1 || height < 1 || x + width <= 0 || y + height <= 0) {
       continue;
     }
     if (style(node, "visibility") === "visible") drawn.add(node);

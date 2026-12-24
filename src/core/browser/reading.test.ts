@@ -242,17 +242,18 @@ describe("a label the page marks clickable", () => {
   //   label 29 around field 30 with visibility: hidden
   //   label 31 around field 32 with a box of no size
   //   label 33 around field 34 moved off the page at left -9999px
+  //   label 35 around field 36 whose box is 0.1 px each way, as a file field is often hidden
   const strings = [
     "body", "label", "input", "for", "email", "id", "type", "file", "gone", "visible", "hidden",
   ];
-  const names = [0, 1, 2, 2, 1, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2];
-  const parents = [-1, 0, 1, 0, 0, 0, 5, 0, 0, 0, 9, 0, 11, 0, 13];
+  const names = [0, 1, 2, 2, 1, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2];
+  const parents = [-1, 0, 1, 0, 0, 0, 5, 0, 0, 0, 9, 0, 11, 0, 13, 0, 15];
   const attributes: number[][] = [
-    [], [], [6, 7], [5, 4], [3, 4], [], [], [3, 8], [5, 8], [], [], [], [], [], [],
+    [], [], [6, 7], [5, 4], [3, 4], [], [], [3, 8], [5, 8], [], [], [], [], [], [], [], [],
   ];
-  const drawn = [0, 1, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14];
+  const drawn = [0, 1, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16];
   const box = (id: number) =>
-    id === 12 ? [10, 10, 0, 0] : id === 14 ? [-9999, 10, 100, 20] : [10, 10, 100, 20];
+    id === 12 ? [10, 10, 0, 0] : id === 16 ? [10, 10, 0.1, 0.1] : id === 14 ? [-9999, 10, 100, 20] : [10, 10, 100, 20];
   const snapshot = {
     strings,
     documents: [
@@ -262,7 +263,7 @@ describe("a label the page marks clickable", () => {
           backendNodeId: names.map((_, at) => 20 + at),
           parentIndex: parents,
           attributes,
-          isClickable: { index: [1, 4, 5, 7, 9, 11, 13] },
+          isClickable: { index: [1, 4, 5, 7, 9, 11, 13, 15] },
         },
         layout: {
           nodeIndex: drawn,
@@ -287,8 +288,8 @@ describe("a label the page marks clickable", () => {
     expect(clickableFromSnapshot(snapshot).has(27)).toBe(true);
   });
 
-  it("keeps the mark of a label whose field is visibility hidden, has no size or sits off the page", () => {
+  it("keeps the mark of a label whose field is visibility hidden, has no size, is a fraction of a pixel or sits off the page", () => {
     const marked = clickableFromSnapshot(snapshot);
-    expect([29, 31, 33].map((id) => marked.has(id))).toEqual([true, true, true]);
+    expect([29, 31, 33, 35].map((id) => marked.has(id))).toEqual([true, true, true, true]);
   });
 });
