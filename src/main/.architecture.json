@@ -61,7 +61,7 @@
     },
     {
       "name": "the system",
-      "about": "The Keychain, notifications, the login item, the clipboard and the microphone"
+      "about": "The Keychain, notifications, the login item, the clipboard, the microphone and the location service"
     },
     {
       "name": "Hugging Face",
@@ -106,7 +106,7 @@
     {
       "from": "host",
       "to": "the system",
-      "why": "uses the Keychain, notifications, the login item, the concealed clipboard and the idle-sleep hold"
+      "why": "uses the Keychain, notifications, the login item, the concealed clipboard, the idle-sleep hold and the location service"
     },
     {
       "from": "view",

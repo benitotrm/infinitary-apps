@@ -588,6 +588,10 @@ export function hermeticEnv(input: {
     // unless the spec names its own, so no test reads this Mac's own
     // privacy log (docs/macos-privacy.md).
     INFINITARY_PRIVACY_LOG: "/usr/bin/true",
+    // A site's allowed location request reads no location service on Linux
+    // unless the spec names a bus with its own GeoClue, so no test reads
+    // this computer's own position (docs/task-browser.md, "A site's asks").
+    INFINITARY_LOCATION_BUS: "",
     // macOS's memory pressure is the spec's, never this Mac's own
     // (src/main/host/resourceMemory.ts): a loaded runner's pressure wakes
     // the first mate, which with no signed-in model puts up a sign-in card

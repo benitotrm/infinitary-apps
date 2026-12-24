@@ -120,7 +120,7 @@
     },
     {
       "name": "the system",
-      "about": "The Keychain, notifications, the login item, the microphone and macOS services"
+      "about": "The Keychain, notifications, the login item, the microphone, the location service and macOS services"
     },
     {
       "name": "release feeds",
@@ -221,7 +221,7 @@
     {
       "from": "main",
       "to": "the system",
-      "why": "keeps secrets, notifies, starts at login and keeps a working computer from idle sleep"
+      "why": "keeps secrets, notifies, starts at login, keeps a working computer from idle sleep and reads its location"
     },
     {
       "from": "main",

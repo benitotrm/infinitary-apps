@@ -45,7 +45,9 @@ import {
 import { readInstalledBrowserPolicy } from "./chrome/chromePolicy";
 import { findInstalledBrowser, ownBrowserArguments } from "./chrome/findChrome";
 import { installedEngineOrder, openInEngine } from "./engineChoice";
+import type { ComputerLocation } from "./linuxGeoclue";
 import { systemClipboard } from "./pageClipboard";
+import { computerLocation } from "./pageLocation";
 import { givePagePrompt } from "./pagePrompt";
 import {
   AskGrants,
@@ -387,6 +389,17 @@ async function keptProfileSession(proxy: HostBrowserOpen["proxy"]): Promise<Sess
   return keptSession.ses;
 }
 
+let located: { location?: ComputerLocation } | undefined;
+
+/** The computer's location service every task page's allowed location request reads (`computerLocation`), found once. */
+function withLocation(): { location?: ComputerLocation } {
+  if (!located) {
+    const location = computerLocation(process.env, app.isPackaged);
+    located = location ? { location } : {};
+  }
+  return located;
+}
+
 /** What each page's browser was let use (docs/task-browser.md, "A site's asks"), by page. */
 const pageGrants = new WeakMap<WebContents, AskGrants>();
 /** Each session's browsers' grants: a permission check may name no page. */
@@ -725,6 +738,7 @@ async function drivePage(
     alive: () => !contents.isDestroyed(),
     url: () => (contents.isDestroyed() ? "" : contents.getURL()),
     clipboard: systemClipboard,
+    ...withLocation(),
   };
   const send = pageSend(shared);
   // The size it lays out at now: its own, until the core resizes it.
@@ -1111,6 +1125,7 @@ function chromeEngine(
     policy: () => installedBrowserPolicy(browser),
     env: () => hostEnv(),
     clipboard: systemClipboard,
+    ...withLocation(),
     log: (line) => console.info(line),
     claims: (url) => app.getApplicationNameForProtocol(url) !== "",
     ...(hostPlatform() === "darwin"

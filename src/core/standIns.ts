@@ -10,7 +10,8 @@ import { settingFrom } from "@shared/envSettings";
  * anywhere else.
  *
  * A stand-in an owner reads itself stays with that owner: the ticker's
- * period (`tickPeriodFor`), a task browser's hosts (`browserLookup`), the
+ * period (`tickPeriodFor`), a task browser's hosts (`browserLookup`) and
+ * its location bus (`locationBusAddress`), the
  * forge endpoints, Google's client, the local seat, Observe and the freeze
  * recorder's gates, and the computer names a test gives.
  */

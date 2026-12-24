@@ -24,8 +24,10 @@ import {
   type HostPageStorage,
 } from "@core/host";
 import { TASK_BROWSER_PASTE_MAX } from "@shared/taskBrowser";
+import type { ComputerLocation } from "./linuxGeoclue";
 import { pickerGuard } from "./pageGuard";
 import { answerScript, type Holding, holdPage, holdReady, newHolding } from "./pageHold";
+import { PageLocation } from "./pageLocation";
 import { cropPng } from "./pngCrop";
 import { PageFrames, type SessionSend } from "./taskBrowserFrames";
 import { type ProtocolSend, wheelScroll } from "./wheelScroll";
@@ -233,6 +235,12 @@ export type ProtocolPage = {
   url: () => string;
   /** The clipboard of the computer that runs the page, which a paste reads and a copy writes. */
   clipboard: PageClipboard;
+  /**
+   * The location service of the computer that runs the page, which a
+   * location request the captain allowed reads (`computerLocation`); none
+   * where the engine reads the system's own.
+   */
+  location?: ComputerLocation;
 };
 
 /** The part of the computer's clipboard a page's paste and copy use (`systemClipboard`). */
@@ -275,6 +283,8 @@ export type ProtocolState = {
   frames: PageFrames;
   /** A picture's stream (`streamPicture`): every frame goes to it, none to the watcher. */
   picture?: (png: Buffer) => void;
+  /** The computer's position the page's allowed location requests get, until Return control. */
+  location: PageLocation;
 };
 
 /**
@@ -344,6 +354,7 @@ export function protocolState(
       (sessionId) => prepareDocument(page, state, sessionId),
       holdUnprepared,
     ),
+    location: new PageLocation(page, page.location),
   };
   return state;
 }
@@ -591,15 +602,21 @@ function pageAsked(
     answer(false);
     return;
   }
-  if (page.grants.granted(kind, origin)) {
+  // An allowed location request reads the computer's position, set on the page before the call runs.
+  const allowed = async () => {
+    if (kind === "location") await state.location.share();
     answer(true);
+  };
+  if (page.grants.granted(kind, origin)) {
+    void allowed();
     return;
   }
   void page.events
     .onAsk({ kind, url: origin, ended })
     .then(async (allow) => {
-      if (allow) await page.grants.grant(kind, origin);
-      answer(allow);
+      if (!allow) return answer(false);
+      await page.grants.grant(kind, origin);
+      await allowed();
     })
     .catch(() => answer(false));
 }
@@ -1247,7 +1264,11 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       void holdPage(page, state, true);
     },
     revokeAsks: async () => {
-      await Promise.all([page.grants.revoke(), holdPage(page, state, false)]);
+      await Promise.all([
+        page.grants.revoke(),
+        holdPage(page, state, false),
+        state.location.stop(),
+      ]);
     },
   };
 

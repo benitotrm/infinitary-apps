@@ -15,6 +15,7 @@ import type {
   HostPageEvents,
   InstalledBrowser,
 } from "@core/host";
+import type { ComputerLocation } from "../linuxGeoclue";
 import { AskGrants, cookieUrl, type PageClipboard } from "../pageProtocol";
 import { CdpPipe } from "./cdpPipe";
 import { type ChromePage, driveChromePage } from "./chromePage";
@@ -302,6 +303,8 @@ export type ChromeEngineOptions = {
   /** The environment every child the app starts runs with. */
   env: () => NodeJS.ProcessEnv;
   clipboard: PageClipboard;
+  /** The computer's location service a page's allowed location request reads, none where Chrome reads the system's own (`computerLocation`). */
+  location?: ComputerLocation;
   log: (line: string) => void;
   /**
    * Whether an app on this computer claims an address only another app
@@ -999,6 +1002,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
         viewport: context.open.viewport,
         cookies: context.cookies,
         clipboard: options.clipboard,
+        ...(options.location ? { location: options.location } : {}),
         grants: context.grants,
         pictureFromStream: options.platform === "linux",
         showWindow: (shown) => showWindow(state, info.targetId, sessionId, shown),
@@ -1036,6 +1040,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
       viewport: popup.viewport,
       cookies: context.cookies,
       clipboard: options.clipboard,
+      ...(options.location ? { location: options.location } : {}),
       grants: context.grants,
       pictureFromStream: options.platform === "linux",
       showWindow: (shown) => showWindow(state, info.targetId, sessionId, shown),

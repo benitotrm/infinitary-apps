@@ -8,6 +8,7 @@ import {
   type HostLoadOutcome,
   type HostPageEvents,
 } from "@core/host";
+import type { ComputerLocation } from "../linuxGeoclue";
 import {
   type AskGrants,
   endAsks,
@@ -149,6 +150,8 @@ export type ChromePageInput = {
   viewport: HostBrowserViewport;
   cookies: HostBrowserCookies;
   clipboard: PageClipboard;
+  /** The computer's location service an allowed location request reads, none where Chrome reads the system's own (`computerLocation`). */
+  location?: ComputerLocation;
   /** What the page's browser was let use (docs/task-browser.md, "A site's asks"). */
   grants: AskGrants;
   /**
@@ -219,6 +222,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
     alive: () => !closed,
     url: () => url,
     clipboard: input.clipboard,
+    ...(input.location ? { location: input.location } : {}),
   };
   const send = pageSend(shared);
   // A frame Chrome could not prepare stays held: its preparation is what
