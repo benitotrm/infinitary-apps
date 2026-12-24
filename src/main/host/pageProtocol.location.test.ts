@@ -143,6 +143,36 @@ describe("a location request the captain allowed", () => {
     expect(computer.seen.stops).toBe(1);
   });
 
+  it("answers no to a call still waiting on the service at Return control, which ends at once and ends the follow the service gives later", async () => {
+    let give: (() => void) | undefined;
+    const seen = { stops: 0 };
+    const location: ComputerLocation = {
+      follow: () =>
+        new Promise((resolve) => {
+          give = () =>
+            resolve({
+              position: GREENWICH,
+              stop: async () => {
+                seen.stops += 1;
+              },
+            });
+        }),
+    };
+    const tab = page(location, () => true);
+
+    tab.ask();
+    await expect.poll(() => give).toBeDefined();
+    let returned = false;
+    void tab.commands.revokeAsks().then(() => {
+      returned = true;
+    });
+    await expect.poll(() => returned).toBe(true);
+
+    give?.();
+    await expect.poll(tab.heard).toEqual(["1 false"]);
+    expect(seen.stops).toBe(1);
+  });
+
   it("leaves the page to the engine's own position where the service gives none, asking it once until the return", async () => {
     const computer = service(undefined);
     const tab = page(computer.location, () => true);

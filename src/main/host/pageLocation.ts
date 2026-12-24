@@ -39,9 +39,11 @@ type LocatedPage = {
  * each time.
  */
 export class PageLocation {
-  private sharing: Promise<LocationFollow | undefined> | undefined;
+  private sharing: Promise<void> | undefined;
+  /** The follow a share started, once the service gave its first position. */
+  private follow: LocationFollow | undefined;
   private overridden = false;
-  /** Counts stops, so a share still starting when one runs ends too. */
+  /** Counts stops, so a share still starting when one runs ends itself. */
   private stops = 0;
 
   constructor(
@@ -56,21 +58,18 @@ export class PageLocation {
     await this.sharing;
   }
 
-  private async start(
-    location: ComputerLocation,
-    stops: number,
-  ): Promise<LocationFollow | undefined> {
+  private async start(location: ComputerLocation, stops: number): Promise<void> {
     const current = () => stops === this.stops && this.page.alive();
     const follow = await location
       .follow((moved) => void this.override(moved, stops), current)
       .catch(() => undefined);
-    if (!follow) return undefined;
+    if (!follow) return;
     if (!current()) {
-      await follow.stop();
-      return undefined;
+      await follow.stop().catch(() => undefined);
+      return;
     }
+    this.follow = follow;
     await this.override(follow.position, stops);
-    return follow;
   }
 
   private async override(position: ComputerPosition, stops: number): Promise<void> {
@@ -81,12 +80,17 @@ export class PageLocation {
       .catch(() => undefined);
   }
 
-  /** Return control: the follow ends and the page's override goes, so no later request reads the computer's position. */
+  /**
+   * Return control: the follow ends and the page's override goes, so no
+   * later request reads the computer's position. It never waits on a share
+   * still starting, which the service may hold for seconds and which ends
+   * its own follow once it starts.
+   */
   async stop(): Promise<void> {
     this.stops += 1;
-    const sharing = this.sharing;
     this.sharing = undefined;
-    const follow = await sharing;
+    const follow = this.follow;
+    this.follow = undefined;
     await follow?.stop().catch(() => undefined);
     if (!this.overridden) return;
     this.overridden = false;

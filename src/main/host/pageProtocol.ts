@@ -604,8 +604,10 @@ function pageAsked(
   }
   // An allowed location request reads the computer's position, set on the page before the call runs.
   const allowed = async () => {
-    if (kind === "location") await state.location.share();
-    answer(true);
+    if (kind !== "location") return answer(true);
+    await state.location.share();
+    // A Return control while the service answered took the yes back, so the waiting call gets the no a later one gets.
+    answer(page.grants.granted(kind, origin));
   };
   if (page.grants.granted(kind, origin)) {
     void allowed();
