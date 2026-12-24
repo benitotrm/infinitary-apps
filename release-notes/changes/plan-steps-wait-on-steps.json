@@ -6,7 +6,11 @@
       "area": "tasks",
       "title": "A plan's steps for you come in the order they need",
       "body": "When a plan needs two steps from you in order, such as sending a request and then answering its follow-up, the second step's card now comes only once you finish the first. Before, a plan card that ordered its steps this way was refused, so the order was left out and both cards came at once.",
-      "noPicture": "The plan card draws a step that waits on another step with the same row and line it draws for a step that waits on a part.",
+      "picture": {
+        "dark": "plan-steps-wait-on-steps-dark.webp",
+        "light": "plan-steps-wait-on-steps-light.webp",
+        "alt": "A plan card's chart where your step Answer the vendor's follow-up questions asks you after you finish your step Request the data feed from the meter vendor"
+      },
       "provenance": { "origin": "change" }
     }
   ],
