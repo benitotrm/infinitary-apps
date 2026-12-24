@@ -44,15 +44,17 @@ export type ComputerLocation = {
   ): Promise<LocationFollow | undefined>;
 };
 
-/** The desktop entry the Linux packages install (`desktopName` in electron-builder.linux.yml), which GNOME's location dialog names. */
+/** The desktop entry the Linux packages install (`desktopName` in electron-builder.linux.yml): GeoClue refuses Start from an app that names none, and its configuration's per-app sections go by it. */
 const DESKTOP_ID = "infinitary";
 /** `GCLUE_ACCURACY_LEVEL_EXACT`: the page gets the position as precise as the service has it. */
 const EXACT = 8;
 /**
- * How long Start may take: GeoClue answers it only once the desktop's agent
- * authorized the app, which on GNOME is a dialog a person answers once.
+ * How long Start may take: GeoClue asks no one for an app outside a Flatpak
+ * and answers at once where the desktop's agent runs, and otherwise after
+ * waiting 5 s for one to start (`DEFAULT_AGENT_STARTUP_WAIT_SECS`), so this
+ * is that wait with room for a loaded computer.
  */
-const START_MS = 60_000;
+const START_MS = 10_000;
 /** How long, after Start, the service has to give a first position before the page is left to the engine's own. */
 const FIRST_POSITION_MS = 10_000;
 /** How often the follow reads whether the service moved to a new position. */

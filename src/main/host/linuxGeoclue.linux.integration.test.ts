@@ -34,9 +34,9 @@ import { type ComputerPosition, geoclueLocation } from "./linuxGeoclue";
  * gone, and a computer whose service gives nothing leaves the page to the
  * engine (docs/task-browser.md, "A site's asks").
  *
- * GeoClue runs on a private system bus with its demo agent, which authorizes
- * the app as a desktop's agent does, in a sandbox with no network and an
- * /etc of its own. Its position comes from that /etc's `geolocation`, the
+ * GeoClue runs on a private system bus with its demo agent, which stands in
+ * for the desktop's agent GeoClue waits for before it starts any client, in a
+ * sandbox with no network and an /etc of its own. Its position comes from that /etc's `geolocation`, the
  * static source an administrator writes on a computer with no Wi-Fi, modem
  * or GPS, so nothing asks a network service or reads this computer's own
  * position. It runs where GeoClue, bubblewrap and dbus-daemon are installed;

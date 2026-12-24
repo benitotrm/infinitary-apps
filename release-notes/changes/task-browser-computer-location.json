@@ -4,7 +4,7 @@
       "id": "task-browser-computer-location",
       "kind": "improvement",
       "title": "On Linux, a site you allow to use your location gets your computer's position",
-      "body": "When you allow a site in a task's browser to use your location on Linux, the site now gets the position your computer's location service knows, in either browser, where before a desktop with no Wi-Fi gave it none. A desktop with no Wi-Fi, modem or GPS knows its position once its administrator writes it in /etc/geolocation. The first time, your desktop may ask whether Infinitary may use your location. Return control stops sharing it.",
+      "body": "When you allow a site in a task's browser to use your location on Linux, the site now gets the position your computer's location service knows, in either browser, where before a desktop with no Wi-Fi gave it none. A desktop with no Wi-Fi, modem or GPS knows its position once its administrator writes it in /etc/geolocation. Your desktop's location setting must be on. Return control stops sharing it.",
       "area": "crewmates",
       "noPicture": "No view changes; only the position a site's own page reads does.",
       "noDocsSite": "The crew's browser page already says a site asks you before it uses your location; it does not cover where the position comes from.",
