@@ -229,3 +229,36 @@ describe("an element the page makes clickable without a role", () => {
     expect(row.properties.clickable).toBeUndefined();
   });
 });
+
+describe("a label the page marks clickable", () => {
+  // A comment on issue 2065. Chromium marks each label whose field is enabled;
+  // the field's layout box says whether the page draws it. Nodes: body (20); a
+  // label (21) around a file field (22) the page hides; a drawn field (23); a
+  // label (24) after it by `for`; a label (25) around a drawn field (26).
+  const strings = ["body", "label", "input", "for", "email", "id", "type", "file", "div"];
+  const snapshot = {
+    strings,
+    documents: [
+      {
+        nodes: {
+          nodeName: [0, 1, 2, 2, 1, 1, 2],
+          backendNodeId: [20, 21, 22, 23, 24, 25, 26],
+          parentIndex: [-1, 0, 1, 0, 0, 0, 5],
+          attributes: [[], [], [6, 7], [5, 4], [3, 4], [], []],
+          isClickable: { index: [1, 4, 5] },
+        },
+        layout: { nodeIndex: [0, 1, 3, 4, 5, 6], styles: [[8], [8], [8], [8], [8], [8]] },
+      },
+    ],
+  };
+
+  it("drops the mark of a label whose field the page draws, whether it wraps it or names it by for", () => {
+    const marked = clickableFromSnapshot(snapshot);
+    expect(marked.has(24)).toBe(false);
+    expect(marked.has(25)).toBe(false);
+  });
+
+  it("keeps the mark of a label around a file field the page does not draw", () => {
+    expect([...clickableFromSnapshot(snapshot)]).toEqual([21]);
+  });
+});

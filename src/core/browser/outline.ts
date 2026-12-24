@@ -769,13 +769,6 @@ export function outlinePage(
   const nodes = hiding.nodes;
   const onPage = new Map(read.map((node) => [node.id, node]));
   const byId = new Map(nodes.map((node) => [node.id, node]));
-  const nextSibling = new Map<string, string>();
-  for (const node of nodes) {
-    node.childIds.forEach((child, at) => {
-      const next = node.childIds[at + 1];
-      if (next !== undefined) nextSibling.set(child, next);
-    });
-  }
   const children = new Set(nodes.flatMap((node) => node.childIds));
   const roots = nodes.filter((node) => !children.has(node.id));
   const lines: OutlineLine[] = [];
@@ -908,7 +901,7 @@ export function outlinePage(
         found = "control";
         continue;
       }
-      if (typedInto(next) || (next.properties.clickable === true && next.role !== "LabelText")) {
+      if (typedInto(next) || next.properties.clickable === true) {
         return "own";
       }
       const deeper = beneath(child, held);
@@ -916,11 +909,6 @@ export function outlinePage(
       found = deeper ?? found;
     }
     return found;
-  };
-
-  const fieldFollows = (id: string): boolean => {
-    const next = byId.get(nextSibling.get(id) ?? "");
-    return next !== undefined && CONTROLS.has(next.role);
   };
 
   // `check` is the human check a node sits in, whose controls only the captain uses.
@@ -967,14 +955,11 @@ export function outlinePage(
       }
       return;
     }
-    // A row the page makes clickable with no role: a line with a ref. A label's
-    // click only reaches its field, so a label gets a line only when no field
-    // line comes with it: a hidden file field has none, and the label is the
-    // only way to open it.
+    // A row the page makes clickable with no role: a line with a ref. A label
+    // reaches here only when its field is not drawn (`clickableFromSnapshot`).
     if (
       node.properties.clickable === true &&
       node.target !== undefined &&
-      (node.role !== "LabelText" || (!beneath(node.id) && !fieldFollows(node.id))) &&
       node.role !== "RootWebArea" &&
       !LEAVES.has(node.role)
     ) {

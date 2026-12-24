@@ -143,15 +143,59 @@ export function clickableFromSnapshot(snapshot: PageSnapshot): Set<number> {
       if (style(node, "cursor") === "pointer") pointer.add(node);
     }
     const listening = new Set(nodes.isClickable?.index ?? []);
+    const laidOut = new Set(nodeIndex);
     for (let index = 0; index < ids.length; index += 1) {
       const id = ids[index];
       if (id === undefined) continue;
+      // Chrome marks every label whose field is enabled, and a click on one only
+      // reaches its field, which a visible field already has a ref for. A field
+      // the page does not draw has no line, so its label is the way to open it.
+      if (
+        textAt(strings, nodes.nodeName?.[index]).toUpperCase() === "LABEL" &&
+        labelFieldShown(nodes, strings, index, laidOut)
+      ) {
+        continue;
+      }
       const parent = parents[index];
       const inherited = parent !== undefined && pointer.has(parent);
       if (listening.has(index) || (pointer.has(index) && !inherited)) clickable.add(id);
     }
   }
   return clickable;
+}
+
+const FIELDS = new Set(["INPUT", "SELECT", "TEXTAREA"]);
+
+/** Whether the field a label names with `for`, or holds, is drawn on the page. */
+function labelFieldShown(
+  nodes: NonNullable<PageSnapshot["documents"]>[number]["nodes"] & object,
+  strings: string[],
+  label: number,
+  laidOut: ReadonlySet<number>,
+): boolean {
+  const names = nodes.nodeName ?? [];
+  const attributes = nodes.attributes ?? [];
+  const attribute = (index: number, name: string): string | undefined => {
+    const pairs = attributes[index] ?? [];
+    for (let pair = 0; pair + 1 < pairs.length; pair += 2) {
+      if (textAt(strings, pairs[pair]).toLowerCase() === name) return textAt(strings, pairs[pair + 1]);
+    }
+    return undefined;
+  };
+  const named = attribute(label, "for");
+  const parents = nodes.parentIndex ?? [];
+  for (let index = 0; index < names.length; index += 1) {
+    if (named ? attribute(index, "id") !== named : !FIELDS.has(textAt(strings, names[index]).toUpperCase())) {
+      continue;
+    }
+    if (!named) {
+      let up = parents[index];
+      while (up !== undefined && up >= 0 && up !== label) up = parents[up];
+      if (up !== label) continue;
+    }
+    if (laidOut.has(index)) return true;
+  }
+  return false;
 }
 
 /** Mark each node whose element the page makes clickable, so the outline can give it a ref. */
