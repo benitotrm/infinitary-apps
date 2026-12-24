@@ -255,7 +255,8 @@ A location watch's id is the guard's own, since the page holds it before the hos
 Since an engine reads its location permission only when a request starts, the guard ends what a yes let run when the host releases it at Return control: it stops every watch a yes started with the browser's own `clearWatch`, and a position the browser gives after that never reaches the page.
 A page that reads its location permission first (`navigator.permissions.query` for `geolocation`) reads `prompt` where the engine's standing refusal says `denied`, as in a browser that would ask, so a site that checks before it asks, as some sign-in pages do, goes on to ask rather than tell the person the browser blocked it.
 A yes makes the page's own call go on to the engine, with the permission granted for that site (`AskGrants`): the built-in engine's permission handlers read it, and Chrome sets it on the browser's context (`Browser.setPermission`).
-The position an allowed location request gets is the engine's own, from the location service of the computer the browser runs on; where that computer gives the engine none, the call ends with the browser's own position-unavailable error.
+The position an allowed location request gets is the engine's own, from the location service of the computer the browser runs on; where the engine finds none, the call ends with the browser's own position-unavailable error, or Chrome waits until the page's own timeout ends it.
+The built-in engine on Linux finds none, since Electron's network location needs a Google API key the app does not pass, and Chrome on a computer with no Wi-Fi finds none either.
 A no ends the call as a browser does when a person says no: `NotAllowedError`, `denied` for notifications, or a location error with code 1 (`PERMISSION_DENIED`).
 
 While the crewmate drives, every ask is no, and a passkey adds the crewmate's notice ("A passkey request").
