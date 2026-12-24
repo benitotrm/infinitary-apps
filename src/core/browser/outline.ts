@@ -901,7 +901,11 @@ export function outlinePage(
         found = "control";
         continue;
       }
-      if (typedInto(next) || next.properties.clickable === true) {
+      // Chrome marks a field the page hides too, and it comes ignored with no text:
+      // it gets no line, so it is no row for the one around it.
+      const row =
+        next.properties.clickable === true && (!next.ignored || squash(subtreeText(child)));
+      if (typedInto(next) || row) {
         return "own";
       }
       const deeper = beneath(child, held);
