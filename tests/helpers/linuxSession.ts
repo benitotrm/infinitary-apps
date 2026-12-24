@@ -14,7 +14,7 @@ import { scratchDir } from "./scratchDirs";
 const APT_INSTALL = join(import.meta.dirname, "..", "..", "scripts", "apt-install.sh");
 
 // A machine GitHub makes for one job and throws away: a probe may install there.
-const throwaway =
+export const throwaway =
   process.env.GITHUB_ACTIONS === "true" && process.env.RUNNER_ENVIRONMENT === "github-hosted";
 
 export function installed(command: string): boolean {

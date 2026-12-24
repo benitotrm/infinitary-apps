@@ -229,6 +229,11 @@ export const PROBES = [
     ],
   },
   {
+    why: "the computer's position from a real GeoClue on a private system bus, in a sandbox with no network, which the probe installs on a throwaway GitHub-hosted runner",
+    files: ["src/main/host/linuxGeoclue.linux.integration.test.ts"],
+    paths: ["src/main/host/linuxGeoclue.ts", "tests/helpers/linuxSession.ts"],
+  },
+  {
     why: "the Claude client against a stand-in API, under the Firstmate's seat",
     files: ["src/core/claude/claudeFirstmateSession.integration.test.ts"],
     paths: [
