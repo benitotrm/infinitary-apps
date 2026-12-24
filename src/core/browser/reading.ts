@@ -128,6 +128,8 @@ export function applyScreen(nodes: readonly BrowserNode[], screen: PageScreen): 
  * Chrome reports with a click listener, and ones whose pointer cursor is
  * their own, not inherited from a parent that already shows it. A page
  * that listens on `document` (as Bootstrap does) shows only the cursor.
+ * Chrome also marks each label with an enabled field; a label whose field the
+ * page draws is left out, since it folds into that field's line.
  */
 export function clickableFromSnapshot(snapshot: PageSnapshot): Set<number> {
   const clickable = new Set<number>();
@@ -143,7 +145,7 @@ export function clickableFromSnapshot(snapshot: PageSnapshot): Set<number> {
       if (style(node, "cursor") === "pointer") pointer.add(node);
     }
     const listening = new Set(nodes.isClickable?.index ?? []);
-    const laidOut = new Set(nodeIndex);
+    const fieldsShown = shownFields(document, strings);
     for (let index = 0; index < ids.length; index += 1) {
       const id = ids[index];
       if (id === undefined) continue;
@@ -152,7 +154,7 @@ export function clickableFromSnapshot(snapshot: PageSnapshot): Set<number> {
       // the page does not draw has no line, so its label is the way to open it.
       if (
         textAt(strings, nodes.nodeName?.[index]).toUpperCase() === "LABEL" &&
-        labelFieldShown(nodes, strings, index, laidOut)
+        fieldsShown.covers(index)
       ) {
         continue;
       }
@@ -166,36 +168,64 @@ export function clickableFromSnapshot(snapshot: PageSnapshot): Set<number> {
 
 const FIELDS = new Set(["INPUT", "SELECT", "TEXTAREA"]);
 
-/** Whether the field a label names with `for`, or holds, is drawn on the page. */
-function labelFieldShown(
-  nodes: NonNullable<PageSnapshot["documents"]>[number]["nodes"] & object,
+type SnapshotDocument = NonNullable<PageSnapshot["documents"]>[number];
+
+/**
+ * The labels whose field the page draws, built once per document so each label
+ * costs one lookup. A field counts as drawn when it has a box with a size that
+ * reaches into the page and its visibility is visible: Chrome leaves any other
+ * field out of the accessibility tree, so no line or ref reaches it.
+ */
+function shownFields(
+  document: SnapshotDocument,
   strings: string[],
-  label: number,
-  laidOut: ReadonlySet<number>,
-): boolean {
-  const names = nodes.nodeName ?? [];
-  const attributes = nodes.attributes ?? [];
-  const attribute = (index: number, name: string): string | undefined => {
-    const pairs = attributes[index] ?? [];
-    for (let pair = 0; pair + 1 < pairs.length; pair += 2) {
-      if (textAt(strings, pairs[pair]).toLowerCase() === name) return textAt(strings, pairs[pair + 1]);
-    }
-    return undefined;
-  };
-  const named = attribute(label, "for");
-  const parents = nodes.parentIndex ?? [];
-  for (let index = 0; index < names.length; index += 1) {
-    if (named ? attribute(index, "id") !== named : !FIELDS.has(textAt(strings, names[index]).toUpperCase())) {
+): { covers: (label: number) => boolean } {
+  const nodes = document.nodes;
+  const names = nodes?.nodeName ?? [];
+  const parents = nodes?.parentIndex ?? [];
+  const attributes = nodes?.attributes ?? [];
+  const { nodeIndex = [], bounds = [] } = document.layout ?? {};
+  const style = stylesIn(document, strings);
+  const drawn = new Set<number>();
+  for (let at = 0; at < nodeIndex.length; at += 1) {
+    const node = nodeIndex[at];
+    const [x = 0, y = 0, width = 0, height = 0] = bounds[at] ?? [];
+    if (node === undefined || width <= 0 || height <= 0 || x + width <= 0 || y + height <= 0) {
       continue;
     }
-    if (!named) {
-      let up = parents[index];
-      while (up !== undefined && up >= 0 && up !== label) up = parents[up];
-      if (up !== label) continue;
-    }
-    if (laidOut.has(index)) return true;
+    if (style(node, "visibility") === "visible") drawn.add(node);
   }
-  return false;
+  const wrapped = new Set<number>();
+  const named = new Set<string>();
+  names.forEach((name, index) => {
+    if (!FIELDS.has(textAt(strings, name).toUpperCase()) || !drawn.has(index)) return;
+    let up = parents[index];
+    while (up !== undefined && up >= 0) {
+      if (textAt(strings, names[up]).toUpperCase() === "LABEL") {
+        wrapped.add(up);
+        break;
+      }
+      up = parents[up];
+    }
+    const pairs = attributes[index] ?? [];
+    for (let pair = 0; pair + 1 < pairs.length; pair += 2) {
+      if (textAt(strings, pairs[pair]).toLowerCase() === "id") {
+        named.add(textAt(strings, pairs[pair + 1]));
+      }
+    }
+  });
+  return {
+    covers: (label) => {
+      if (wrapped.has(label)) return true;
+      const pairs = attributes[label] ?? [];
+      for (let pair = 0; pair + 1 < pairs.length; pair += 2) {
+        if (textAt(strings, pairs[pair]).toLowerCase() === "for") {
+          return named.has(textAt(strings, pairs[pair + 1]));
+        }
+      }
+      return false;
+    },
+  };
 }
 
 /** Mark each node whose element the page makes clickable, so the outline can give it a ref. */

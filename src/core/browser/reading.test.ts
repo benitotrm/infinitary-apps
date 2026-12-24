@@ -231,23 +231,44 @@ describe("an element the page makes clickable without a role", () => {
 });
 
 describe("a label the page marks clickable", () => {
-  // A comment on issue 2065. Chromium marks each label whose field is enabled;
-  // the field's layout box says whether the page draws it. Nodes: body (20); a
-  // label (21) around a file field (22) the page hides; a drawn field (23); a
-  // label (24) after it by `for`; a label (25) around a drawn field (26).
-  const strings = ["body", "label", "input", "for", "email", "id", "type", "file", "div"];
+  // A comment on issue 2065. Chromium marks each label whose field is enabled.
+  // A field counts as drawn when its box has a size inside the page and its
+  // visibility is visible. Nodes (backend ids 20 to 35):
+  //   body 20
+  //   label 21 around a file field 22 the page does not lay out (display: none)
+  //   field 23 id=email, drawn; label 24 for=email, after it
+  //   label 25 around a drawn field 26
+  //   label 27 for=gone, naming a field 28 the page does not lay out
+  //   label 29 around field 30 with visibility: hidden
+  //   label 31 around field 32 with a box of no size
+  //   label 33 around field 34 moved off the page at left -9999px
+  const strings = [
+    "body", "label", "input", "for", "email", "id", "type", "file", "gone", "visible", "hidden",
+  ];
+  const names = [0, 1, 2, 2, 1, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2];
+  const parents = [-1, 0, 1, 0, 0, 0, 5, 0, 0, 0, 9, 0, 11, 0, 13];
+  const attributes: number[][] = [
+    [], [], [6, 7], [5, 4], [3, 4], [], [], [3, 8], [5, 8], [], [], [], [], [], [],
+  ];
+  const drawn = [0, 1, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14];
+  const box = (id: number) =>
+    id === 12 ? [10, 10, 0, 0] : id === 14 ? [-9999, 10, 100, 20] : [10, 10, 100, 20];
   const snapshot = {
     strings,
     documents: [
       {
         nodes: {
-          nodeName: [0, 1, 2, 2, 1, 1, 2],
-          backendNodeId: [20, 21, 22, 23, 24, 25, 26],
-          parentIndex: [-1, 0, 1, 0, 0, 0, 5],
-          attributes: [[], [], [6, 7], [5, 4], [3, 4], [], []],
-          isClickable: { index: [1, 4, 5] },
+          nodeName: names,
+          backendNodeId: names.map((_, at) => 20 + at),
+          parentIndex: parents,
+          attributes,
+          isClickable: { index: [1, 4, 5, 7, 9, 11, 13] },
         },
-        layout: { nodeIndex: [0, 1, 3, 4, 5, 6], styles: [[8], [8], [8], [8], [8], [8]] },
+        layout: {
+          nodeIndex: drawn,
+          bounds: drawn.map(box),
+          styles: drawn.map((at) => [0, at === 10 ? 10 : 9]),
+        },
       },
     ],
   };
@@ -258,7 +279,16 @@ describe("a label the page marks clickable", () => {
     expect(marked.has(25)).toBe(false);
   });
 
-  it("keeps the mark of a label around a file field the page does not draw", () => {
-    expect([...clickableFromSnapshot(snapshot)]).toEqual([21]);
+  it("keeps the mark of a label around a file field the page does not lay out", () => {
+    expect(clickableFromSnapshot(snapshot).has(21)).toBe(true);
+  });
+
+  it("keeps the mark of a label whose for names a field the page does not lay out", () => {
+    expect(clickableFromSnapshot(snapshot).has(27)).toBe(true);
+  });
+
+  it("keeps the mark of a label whose field is visibility hidden, has no size or sits off the page", () => {
+    const marked = clickableFromSnapshot(snapshot);
+    expect([29, 31, 33].map((id) => marked.has(id))).toEqual([true, true, true]);
   });
 });
