@@ -122,6 +122,8 @@ describe("a permission the captain is asked", () => {
     expect(await browsers.returnControl("t1", handle)).toEqual({ ok: true });
     await flush();
     expect(again).toBe(false);
+    // The fact shows an ask only to the captain, so the next take reads it.
+    expect(await browsers.takeControl("t1", handle)).toEqual({ ok: true });
     expect(browsers.fact("t1")).not.toHaveProperty("ask");
   });
 });
