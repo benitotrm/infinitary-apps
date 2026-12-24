@@ -328,7 +328,14 @@ export class FakePage implements HostBrowserPage {
   revokeAsks = async () => {
     this.effects.push("revoke asks");
     this.copies = false;
+    this.onRevoke?.();
   };
+  /**
+   * What the page does as they go back: the real page's guard ends the
+   * camera and microphone a yes opened then, and the page's own handler of
+   * that end may ask again.
+   */
+  onRevoke?: () => void;
   /** Set to stand in for Chrome, whose own window shows a passkey's prompt; the built-in engine has none. */
   showWindow?: (shown: boolean) => Promise<void>;
   /** Which engine draws it, on a browser's first page, as the host sets it; absent when the test names none. */

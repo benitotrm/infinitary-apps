@@ -158,10 +158,13 @@ export class SiteAsks {
    * is taken back.
    */
   async endAsks(browser: Browser): Promise<void> {
-    const asking = browser.asking;
-    browser.asking = undefined;
-    browser.told = undefined;
-    asking?.answer?.(false);
+    const end = (): void => {
+      const asking = browser.asking;
+      browser.asking = undefined;
+      browser.told = undefined;
+      asking?.answer?.(false);
+    };
+    end();
     await Promise.all(
       browser.pages.map((entry) =>
         Promise.all([
@@ -170,5 +173,10 @@ export class SiteAsks {
         ]),
       ),
     );
+    // Taking the camera back ends the page's call while the captain still
+    // holds the browser, and the page may ask again as it ends; the caller
+    // hands the browser to the crewmate with no wait after this, so an ask
+    // made meanwhile is answered no here.
+    end();
   }
 }
