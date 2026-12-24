@@ -223,6 +223,7 @@ export const PROBES = [
     files: ["src/main/host/desktopSleepInhibit.linux.integration.test.ts"],
     paths: [
       "src/main/host/desktopSleepInhibit.ts",
+      "src/main/host/linuxDbus.ts",
       "src/main/linuxAwakeHold.ts",
       "src/main/awakeHold.ts",
       "tests/helpers/linuxSession.ts",
@@ -231,7 +232,11 @@ export const PROBES = [
   {
     why: "the computer's position from a real GeoClue on a private system bus, in a sandbox with no network, which the probe installs on a throwaway GitHub-hosted runner",
     files: ["src/main/host/linuxGeoclue.linux.integration.test.ts"],
-    paths: ["src/main/host/linuxGeoclue.ts", "tests/helpers/linuxSession.ts"],
+    paths: [
+      "src/main/host/linuxGeoclue.ts",
+      "src/main/host/linuxDbus.ts",
+      "tests/helpers/linuxSession.ts",
+    ],
   },
   {
     why: "the Claude client against a stand-in API, under the Firstmate's seat",

@@ -1,6 +1,5 @@
 import { settingFrom } from "@shared/envSettings";
-import koffi from "koffi";
-import { secretNativeCall } from "./linuxSecretCustody";
+import { type BusArg, firstValue, type Gio, gioNative, isNull, openDbus } from "./linuxDbus";
 
 /**
  * The computer's own position on Linux, from GeoClue, the desktop's location
@@ -87,8 +86,6 @@ const LOCATION = "org.freedesktop.GeoClue2.Location";
 const PROPERTIES = "org.freedesktop.DBus.Properties";
 /** The system bus where its address is not named (the D-Bus specification's default). */
 const SYSTEM_BUS = "unix:path=/run/dbus/system_bus_socket";
-/** `G_DBUS_CONNECTION_FLAGS_AUTHENTICATION_CLIENT | MESSAGE_BUS_CONNECTION`. */
-const BUS_CLIENT = 1 | 8;
 
 /**
  * The bus GeoClue is asked on: the system bus, or for a development or
@@ -103,150 +100,6 @@ export function locationBusAddress(
   const named = packaged ? undefined : settingFrom(env, "LOCATION_BUS");
   if (named !== undefined) return named.trim() || undefined;
   return env.DBUS_SYSTEM_BUS_ADDRESS || SYSTEM_BUS;
-}
-
-const isNull = (pointer: unknown) => pointer == null || pointer === 0n || pointer === 0;
-
-let native: ReturnType<typeof bindGio> | undefined;
-
-function bindGio() {
-  const glib = koffi.load("libglib-2.0.so.0");
-  const gio = koffi.load("libgio-2.0.so.0");
-  const objects = koffi.load("libgobject-2.0.so.0");
-  const outError = koffi.out(koffi.pointer("void *"));
-  // i18n-exempt: C declarations, read by no one
-  return {
-    connect: gio.func("g_dbus_connection_new_for_address_sync", "void *", [
-      "const char *",
-      "int",
-      "void *",
-      "void *",
-      outError,
-    ]),
-    call: gio.func("g_dbus_connection_call_sync", "void *", [
-      "void *",
-      "const char *",
-      "const char *",
-      "const char *",
-      "const char *",
-      "void *",
-      "void *",
-      "int",
-      "int",
-      "void *",
-      outError,
-    ]),
-    close: gio.func("g_dbus_connection_close_sync", "int", ["void *", "void *", "void *"]),
-    unref: objects.func("g_object_unref", "void", ["void *"]),
-    errorFree: glib.func("g_error_free", "void", ["void *"]),
-    typeNew: glib.func("g_variant_type_new", "void *", ["const char *"]),
-    typeFree: glib.func("g_variant_type_free", "void", ["void *"]),
-    text: glib.func("g_variant_new_string", "void *", ["const char *"]),
-    number: glib.func("g_variant_new_uint32", "void *", ["uint32"]),
-    boxed: glib.func("g_variant_new_variant", "void *", ["void *"]),
-    tuple: glib.func("g_variant_new_tuple", "void *", ["void **", "size_t"]),
-    sink: glib.func("g_variant_ref_sink", "void *", ["void *"]),
-    child: glib.func("g_variant_get_child_value", "void *", ["void *", "size_t"]),
-    unboxed: glib.func("g_variant_get_variant", "void *", ["void *"]),
-    lookup: glib.func("g_variant_lookup_value", "void *", ["void *", "const char *", "void *"]),
-    readText: glib.func("g_variant_get_string", "const char *", ["void *", "void *"]),
-    readDouble: glib.func("g_variant_get_double", "double", ["void *"]),
-    variantUnref: glib.func("g_variant_unref", "void", ["void *"]),
-  };
-}
-
-type Gio = ReturnType<typeof bindGio>;
-/** A call's argument: a text, a number, or a value boxed as a variant (`v`). */
-type Arg = string | number | { boxed: string | number };
-
-/** One connection to the bus, its calls one at a time, none after the close. */
-type Bus = {
-  /** A call's answer, read by `read` before it is freed; undefined when it was refused. */
-  ask<T>(
-    path: string,
-    iface: string,
-    method: string,
-    args: readonly Arg[],
-    answer: string | null,
-    read: (answer: unknown) => T,
-    timeoutMs?: number,
-  ): Promise<T | undefined>;
-  close(): Promise<void>;
-};
-
-async function openBus(gio: Gio, address: string): Promise<Bus | undefined> {
-  const error: [unknown] = [null];
-  const bus = await secretNativeCall(gio.connect, address, BUS_CLIENT, null, null, error).catch(
-    () => null,
-  );
-  if (!isNull(error[0])) gio.errorFree(error[0]);
-  if (isNull(bus)) return undefined;
-  // Each call runs on a worker thread with the bare pointer the close frees.
-  let last: Promise<unknown> = Promise.resolve();
-  let closed = false;
-  const inTurn = <T>(run: () => Promise<T>): Promise<T> => {
-    const done = last.then(run);
-    last = done.catch(() => {});
-    return done;
-  };
-  const value = (arg: Arg): unknown =>
-    typeof arg === "object"
-      ? gio.boxed(value(arg.boxed))
-      : typeof arg === "string"
-        ? gio.text(arg)
-        : gio.number(arg);
-  return {
-    ask: (path, iface, method, args, answer, read, timeoutMs = -1) =>
-      inTurn(async () => {
-        if (closed) return undefined;
-        const params = gio.sink(gio.tuple(args.map(value), args.length));
-        const type = answer ? gio.typeNew(answer) : null;
-        const failed: [unknown] = [null];
-        try {
-          const said = await secretNativeCall(
-            gio.call,
-            bus,
-            SERVICE,
-            path,
-            iface,
-            method,
-            params,
-            type,
-            0,
-            timeoutMs,
-            null,
-            failed,
-          ).catch(() => null);
-          if (!isNull(failed[0])) gio.errorFree(failed[0]);
-          if (isNull(said)) return undefined;
-          try {
-            return read(said);
-          } finally {
-            gio.variantUnref(said);
-          }
-        } finally {
-          if (type) gio.typeFree(type);
-          gio.variantUnref(params);
-        }
-      }),
-    close: () =>
-      inTurn(async () => {
-        if (closed) return;
-        closed = true;
-        await secretNativeCall(gio.close, bus, null, null).catch(() => {});
-        gio.unref(bus);
-      }),
-  };
-}
-
-/** The first value of an answer, read and freed. */
-function first<T>(gio: Gio, answer: unknown, read: (value: unknown) => T): T {
-  const value = gio.child(answer, 0);
-  try {
-    return read(value);
-  } finally {
-    gio.variantUnref(value);
-  }
 }
 
 /** A Location object's properties as a position, or undefined where they hold none a page could use. */
@@ -302,15 +155,27 @@ function positionOf(gio: Gio, properties: unknown): ComputerPosition | undefined
 export function geoclueLocation(address: string): ComputerLocation {
   return {
     follow: async (onMove, wanted) => {
-      native ??= bindGio();
-      const gio = native;
-      const bus = await openBus(gio, address);
+      const gio = gioNative();
+      const bus = await openDbus(address).catch(() => undefined);
       if (!bus) return undefined;
+      // A call that could not run reads as one GeoClue refused, so the follow still ends and closes.
+      const ask = <T>(
+        path: string,
+        iface: string,
+        method: string,
+        args: readonly BusArg[],
+        answer: string | null,
+        read: (answer: unknown) => T,
+        timeoutMs?: number,
+      ) =>
+        bus
+          .ask({ to: SERVICE, path, iface, method, args, answer, read, timeoutMs })
+          .catch(() => undefined);
       const text = (answer: unknown) =>
-        first(gio, answer, (value) => gio.readText(value, null) as string);
+        firstValue(answer, (value) => gio.readText(value, null) as string);
       const property = (client: string, name: string) =>
-        bus.ask(client, PROPERTIES, MEMBER.get, [CLIENT, name], "(v)", (answer) =>
-          first(gio, answer, (boxed) => {
+        ask(client, PROPERTIES, MEMBER.get, [CLIENT, name], "(v)", (answer) =>
+          firstValue(answer, (boxed) => {
             const inner = gio.unboxed(boxed);
             try {
               return gio.readText(inner, null) as string;
@@ -320,26 +185,26 @@ export function geoclueLocation(address: string): ComputerLocation {
           }),
         );
       const positionAt = (path: string) =>
-        bus.ask(path, PROPERTIES, MEMBER.getAll, [LOCATION], "(a{sv})", (answer) =>
-          first(gio, answer, (properties) => positionOf(gio, properties)),
+        ask(path, PROPERTIES, MEMBER.getAll, [LOCATION], "(a{sv})", (answer) =>
+          firstValue(answer, (properties) => positionOf(gio, properties)),
         );
       let ended = false;
       const end = async (client?: string) => {
         ended = true;
-        if (client) await bus.ask(client, CLIENT, MEMBER.stop, [], null, () => true);
+        if (client) await ask(client, CLIENT, MEMBER.stop, [], null, () => true);
         await bus.close();
       };
-      const client = await bus.ask(MANAGER_PATH, MANAGER, MEMBER.getClient, [], "(o)", text);
+      const client = await ask(MANAGER_PATH, MANAGER, MEMBER.getClient, [], "(o)", text);
       if (!client) {
         await end();
         return undefined;
       }
       const set = (name: string, arg: string | number) =>
-        bus.ask(client, PROPERTIES, MEMBER.set, [CLIENT, name, { boxed: arg }], null, () => true);
+        ask(client, PROPERTIES, MEMBER.set, [CLIENT, name, { boxed: arg }], null, () => true);
       const started =
         (await set("DesktopId", DESKTOP_ID)) &&
         (await set("RequestedAccuracyLevel", EXACT)) &&
-        (await bus.ask(client, CLIENT, MEMBER.start, [], null, () => true, START_MS));
+        (await ask(client, CLIENT, MEMBER.start, [], null, () => true, START_MS));
       if (!started) {
         await end();
         return undefined;
