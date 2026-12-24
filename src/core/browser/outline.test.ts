@@ -714,6 +714,50 @@ describe("a row the page makes clickable without a role", () => {
     expect(outline.text).toBe('textbox "Email" [g1:e1]');
   });
 
+  // Issue 2065, maintainer comment: a label around a display:none file field leaves
+  // no field line, so the label is the only way to open the file chooser.
+  it("gives a label a ref when its field has no line of its own", () => {
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          {
+            role: "paragraph",
+            children: [
+              {
+                role: "LabelText",
+                target: 5,
+                properties: { clickable: true },
+                children: [text("Upload A")],
+              },
+            ],
+          },
+          { role: "paragraph", children: [{ role: "button", name: "Upload C", target: 8 }] },
+        ],
+      }),
+      book(),
+    );
+    expect(outline.text).toBe('clickable "Upload A" [g1:e1]\nbutton "Upload C" [g1:e2]');
+  });
+
+  it("keeps a label with a control inside it folded into that control", () => {
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          {
+            role: "LabelText",
+            target: 5,
+            properties: { clickable: true },
+            children: [text("Name "), { role: "textbox", name: "Name ", target: 6 }],
+          },
+        ],
+      }),
+      book(),
+    );
+    expect(outline.text).toBe('textbox "Name" [g1:e1]');
+  });
+
   it("gives no ref to a generic element the page does not mark", () => {
     const outline = outlinePage(
       tree({

@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "crewmates",
       "title": "A crewmate's browser can click rows a page makes clickable",
-      "body": "A crewmate using a browser can now click a list row, card or menu item that a page makes clickable without marking it as a button or link. Before, such a row had no reference, so the crewmate could only tab past it. It now reads as a clickable line with its own text.",
+      "body": "A crewmate using a browser can now click a list row, card or menu item that a page makes clickable without marking it as a button or link. Before, such a row had no reference, so the crewmate could only tab past it. It now reads as a clickable line with its own text, and so does an upload label whose file field is hidden.",
       "noPicture": "The change is in what a crewmate reads and clicks in its browser; nothing new appears in the app.",
       "provenance": { "origin": "change" }
     }

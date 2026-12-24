@@ -769,6 +769,13 @@ export function outlinePage(
   const nodes = hiding.nodes;
   const onPage = new Map(read.map((node) => [node.id, node]));
   const byId = new Map(nodes.map((node) => [node.id, node]));
+  const nextSibling = new Map<string, string>();
+  for (const node of nodes) {
+    node.childIds.forEach((child, at) => {
+      const next = node.childIds[at + 1];
+      if (next !== undefined) nextSibling.set(child, next);
+    });
+  }
   const children = new Set(nodes.flatMap((node) => node.childIds));
   const roots = nodes.filter((node) => !children.has(node.id));
   const lines: OutlineLine[] = [];
@@ -911,6 +918,11 @@ export function outlinePage(
     return found;
   };
 
+  const fieldFollows = (id: string): boolean => {
+    const next = byId.get(nextSibling.get(id) ?? "");
+    return next !== undefined && CONTROLS.has(next.role);
+  };
+
   // `check` is the human check a node sits in, whose controls only the captain uses.
   const walk = (id: string, depth: number, shown?: boolean, check?: string): void => {
     const node = byId.get(id);
@@ -956,11 +968,13 @@ export function outlinePage(
       return;
     }
     // A row the page makes clickable with no role: a line with a ref. A label's
-    // click only reaches its field, which has a ref of its own.
+    // click only reaches its field, so a label gets a line only when no field
+    // line comes with it: a hidden file field has none, and the label is the
+    // only way to open it.
     if (
       node.properties.clickable === true &&
       node.target !== undefined &&
-      node.role !== "LabelText" &&
+      (node.role !== "LabelText" || (!beneath(node.id) && !fieldFollows(node.id))) &&
       node.role !== "RootWebArea" &&
       !LEAVES.has(node.role)
     ) {
