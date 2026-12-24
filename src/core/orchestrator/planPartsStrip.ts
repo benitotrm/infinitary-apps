@@ -604,7 +604,8 @@ export function placePlanStrips(body: string, strips: string): string {
  * step's `when` reads in the words of the body's options it names. With
  * `events`, on a card with no parts and so no chart, a step's outside event
  * (`waits_for`) and tag wait read here as its chart row would read them, and
- * a step kept for the plan's approval (`kept`) says when it asks. A step
+ * a step kept for the plan's approval (`kept`) says when it asks, naming the
+ * steps of this card it waits on when its prerequisites name only those. A step
  * filed now (`now`) says where its own card stands (`nowSteps`). A step that runs in the
  * captain's terminal shows its command under a fold, so what it would run is
  * never hidden; Copy and Run in Terminal stay on its own card.
@@ -620,10 +621,11 @@ export function planStepsPanel(
 ): string {
   if (!steps.length) return "";
   const labels = choiceLabels(body);
+  const declared = new Map(steps.map((step) => [step.id, step]));
   const asks = (step: RequiredAction): string => {
     const filed = now.get(step.id);
     if (filed) return saidMark(said(NOW_STEP_WORDS[filed]), "p");
-    const waits = events ? stepWaitsLine(step) : "";
+    const waits = events ? stepWaitsLine(step, kept ? declared : undefined) : "";
     if (waits || !kept || !events) return waits;
     return saidMark(
       said(step.prerequisites.length ? "planStepAtApprovalAfterWork" : "planStepAtApproval"),
@@ -698,9 +700,22 @@ function tagNeed(wait: PlanTagWait): SaidPart | undefined {
     : saidPart("planNeedTag");
 }
 
-/** A step's outside event and tag wait on a card with no chart, as its chart row would read them. */
-function stepWaitsLine(step: RequiredAction): string {
+/**
+ * A step's waits on a card with no chart, as its chart row would read them:
+ * the steps of the card (`onCard`) it waits on, then its outside event and
+ * tag wait.
+ */
+function stepWaitsLine(step: RequiredAction, onCard?: ReadonlyMap<string, RequiredAction>): string {
+  // Only when every prerequisite is a step of the card: naming those alone would hide a task it also waits on.
+  const onSteps =
+    onCard && step.prerequisites.every((ref) => onCard.has(ref))
+      ? step.prerequisites.flatMap((ref) => {
+          const other = onCard.get(ref);
+          return other ? [saidPart("planNeedStepDone", { title: other.title })] : [];
+        })
+      : [];
   const needs = [
+    ...onSteps,
     ...(step.waits_for ? [saidPart("planNeedEvent", { event: step.waits_for.why })] : []),
     ...[tagNeed(step)].filter((need): need is SaidPart => need !== undefined),
   ];

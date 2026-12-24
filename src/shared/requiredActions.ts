@@ -228,7 +228,7 @@ export type RequiredActionOffer = {
   offerId: string;
   head?: string;
   actions: RequiredAction[];
-  /** A plan card's parts and the steps' needs on them (docs/task-graph.md, "An approved plan's chain"). */
+  /** A plan card's parts and its steps' needs on those parts and on each other (docs/task-graph.md, "An approved plan's chain"). */
   chain?: PlanChain;
 };
 

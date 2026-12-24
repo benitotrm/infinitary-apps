@@ -108,8 +108,10 @@ describe("a plan step that waits on another step of its card", () => {
     );
   });
 
-  it("is filed on a plan of steps alone", async () => {
+  it("is named on a plan of steps alone, and filed blocked by that step's task", async () => {
     const h = await plannerWithPlanCard({ required_actions: [GOOGLE_REQUEST, GOOGLE_REPLY] });
+    // A plan of steps alone draws no chart; its steps panel says when each step asks.
+    expect(lines(h.plan.body)).toContain(`Asks you after you finish “${GOOGLE_REQUEST.title}”`);
     h.supervisor.cardActions.act(h.plan.id, "build");
     await tick();
     expect(stepsOf(h.supervisor.startPlan(h.taskId)).map((row) => row.title)).toEqual([
