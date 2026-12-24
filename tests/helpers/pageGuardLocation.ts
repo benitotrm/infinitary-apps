@@ -22,6 +22,11 @@ import type {
  * browser's position is the stand-in `STAND_IN`, never the computer's.
  * A reading gives what the call got - the stand-in's coordinates, an
  * error's code, or nothing - and the kind of each ask the host heard.
+ * A released case holds the guard first, as the host does at Take control,
+ * and releases it as Return control does (`holdScript`): with the yes for a
+ * position, or once a watch's first position came, after which the
+ * stand-in moves, so the reading adds how many positions came after the
+ * release.
  *
  * Then, with the engine's own location permission set to each of `queries`
  * by the DevTools protocol, as Chrome's engine sets it for a task's
@@ -35,7 +40,7 @@ export async function pageGuardLocation(
   const { pickerGuard } = await context.project.import<
     typeof import("../../src/main/host/pageGuard")
   >(join(context.project.config.root, "src/main/host/pageGuard.ts"));
-  const { answerScript } = await context.project.import<
+  const { answerScript, holdScript } = await context.project.import<
     typeof import("../../src/main/host/pageHold")
   >(join(context.project.config.root, "src/main/host/pageHold.ts"));
   const kind = context.page.context().browser()?.browserType();
@@ -53,6 +58,7 @@ export async function pageGuardLocation(
     const answer = `a${randomUUID().replaceAll("-", "")}`;
     const key = randomUUID();
     let allow = false;
+    let releaseWithAnswer = false;
     let asked: string[] = [];
     session.on("Runtime.bindingCalled", (event) => {
       if (event.name !== binding) return;
@@ -61,7 +67,9 @@ export async function pageGuardLocation(
       asked.push(asking ?? "");
       void session
         .send("Runtime.evaluate", {
-          expression: answerScript(answer, key, Number(n), allow),
+          expression:
+            answerScript(answer, key, Number(n), allow) +
+            (releaseWithAnswer ? holdScript(answer, key, false) : ""),
           contextId: event.executionContextId,
         })
         .catch(() => undefined);
@@ -76,20 +84,32 @@ export async function pageGuardLocation(
     });
     const readings: GuardLocationReadings = { calls: [], queries: [] };
     for (const each of cases) {
+      await own.setGeolocation(STAND_IN);
       await page.goto(`${SITE_ORIGIN}/`);
       allow = each.who === "captain";
+      releaseWithAnswer = each.call === "released position";
       asked = [];
       await page.evaluate((chosen) => {
         (globalThis as unknown as { locationCase: GuardLocationCase }).locationCase = chosen;
       }, each);
+      if (RELEASED.includes(each.call)) await page.evaluate(holdScript(answer, key, true));
       await page.click("#ask");
-      const got = await page.evaluate(
+      let got = await page.evaluate(
         () =>
           new Promise<string>((resolve) => {
             void (globalThis as unknown as { answered: Promise<string> }).answered.then(resolve);
             setTimeout(() => resolve("no answer"), 4_000);
           }),
       );
+      if (each.call === "released watch") {
+        await page.evaluate(holdScript(answer, key, false));
+        await own.setGeolocation(MOVED);
+        await page.waitForTimeout(1_500);
+        const more = await page.evaluate(
+          () => (globalThis as unknown as { positions: string[] }).positions.length - 1,
+        );
+        got = `${got} then ${more} more`;
+      }
       readings.calls.push({ case: each, got, asked: [...asked] });
     }
     // The engine's permission is set where Chrome's engine sets it: on the browser, for the page's context.
@@ -120,11 +140,18 @@ const SITE_ORIGIN = "https://location.example";
 /** The browser's stand-in position: the Royal Observatory in Greenwich. */
 const STAND_IN = { latitude: 51.4779, longitude: -0.0015 };
 
+/** Where the stand-in moves once a released watch's hold went: the Greenwich foot tunnel's south end. */
+const MOVED = { latitude: 51.4855, longitude: -0.0099 };
+
+/** The calls whose case holds the guard before its click and releases it during. */
+const RELEASED: readonly GuardLocationCase["call"][] = ["released position", "released watch"];
+
 /**
  * A site whose button asks for the location as the page's `locationCase`
  * says. `answered` settles with the coordinates the page got, as
  * "latitude,longitude", "error " and the error's code, or "nothing" when
- * no callback came within a second.
+ * no callback came within a second; a released watch keeps every position
+ * it gets in `positions`.
  */
 const LOCATION_PAGE = `<!doctype html>
 <meta charset="utf-8">
@@ -156,6 +183,17 @@ const LOCATION_PAGE = `<!doctype html>
           id = navigator.geolocation.watchPosition(success, failure);
           navigator.geolocation.clearWatch(id);
           setTimeout(() => resolve("nothing"), 1_000);
+          return;
+        case "released position":
+          navigator.geolocation.getCurrentPosition(success, failure);
+          setTimeout(() => resolve("nothing"), 1_000);
+          return;
+        case "released watch":
+          globalThis.positions = [];
+          navigator.geolocation.watchPosition((position) => {
+            globalThis.positions.push(position.coords.latitude + "," + position.coords.longitude);
+            resolve(globalThis.positions[0]);
+          }, failure);
           return;
       }
     });

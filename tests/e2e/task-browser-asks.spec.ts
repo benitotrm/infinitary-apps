@@ -39,7 +39,9 @@ import {
  * (docs/task-browser.md, "A site's asks"): the page reads "prompt", the
  * captain's Allow once shares the browser's position, a stand-in set
  * through the engine's own location override and never the computer's,
- * and Return control takes the permission back.
+ * and Return control takes the permission back and stops a watch the
+ * page started while the site held it, so the crewmate never drives a page
+ * that follows the location.
  *
  * The promised result: Allow once lets the page's notifications through,
  * Not now ends its clipboard read as not allowed, its passkey request ends
@@ -152,10 +154,12 @@ test("a site's asks reach the captain as Allow once or Not now, and a passkey en
         await expect(ask).toHaveAccessibleName(m.cardBrowserAskLocation({ site: siteName }));
         expect(await pageSays(app, url, "located")).toBe("Location not asked");
         await ask.getByRole("button", { name: ALLOW_ONCE_LABEL }).click();
-        await expect
-          .poll(() => pageSays(app, url, "located"))
-          .toBe(`Location: ${STAND_IN.latitude},${STAND_IN.longitude}`);
+        await expect.poll(() => pageSays(app, url, "located")).toBe(`Location: ${place(STAND_IN)}`);
         expect(await onPage(app, url, LOCATION_STATE)).toBe("granted");
+        await expect(ask).toHaveCount(0);
+        // The site holds the permission now, so its watch runs at once, with no row.
+        await onPage(app, url, WATCH);
+        await expect.poll(() => onPage(app, url, WATCHED)).toBe(place(STAND_IN));
         await expect(ask).toHaveCount(0);
       });
     }
@@ -193,6 +197,35 @@ test("a site's asks reach the captain as Allow once or Not now, and a passkey en
       await expect.poll(() => onPage(app, url, LOCATION_STATE)).toBe("prompt");
       await expect(shown.locator("[data-browser-told]")).toHaveCount(0);
     });
+
+    if (process.env.INFINITARY_TASK_BROWSER_ENGINE !== "chrome") {
+      await test.step("a watch the captain's yes started gets no position after Return control", async () => {
+        // The stand-in moves while the crewmate drives: a watch still running gets
+        // the moved position then. A new request the captain allows gets it too,
+        // so once it has, the watch's positions are all it will ever hold.
+        await standInPosition(app, url, MOVED);
+        await shown
+          .locator("[data-browser-chrome]")
+          .getByRole("button", { name: TAKE_CONTROL_LABEL })
+          .click();
+        await expect(shown).toHaveAttribute("data-browser-state", "captain");
+        await clickOnPage(app, page, task.id, url, "locate");
+        await expect(ask).toHaveAttribute("data-browser-ask", "location");
+        await ask.getByRole("button", { name: ALLOW_ONCE_LABEL }).click();
+        await expect
+          .poll(async () => ({
+            located: await pageSays(app, url, "located"),
+            watched: await onPage(app, url, WATCHED),
+          }))
+          .toEqual({ located: `Location: ${place(MOVED)}`, watched: place(STAND_IN) });
+        await shown
+          .locator("[data-browser-chrome]")
+          .getByRole("button", { name: RETURN_CONTROL_LABEL })
+          .click();
+        await expect(shown).not.toHaveAttribute("data-browser-state", "captain");
+        await expect.poll(() => onPage(app, url, LOCATION_STATE)).toBe("prompt");
+      });
+    }
   } finally {
     await stopTaskBrowsers(page);
     await closeSite(site);
@@ -206,12 +239,28 @@ const LOCATION_STATE =
 /** The page's stand-in position: the Royal Observatory in Greenwich. */
 const STAND_IN = { latitude: 51.4779, longitude: -0.0015 };
 
+/** Where the stand-in moves after Return control: the Greenwich foot tunnel's south end. */
+const MOVED = { latitude: 51.4855, longitude: -0.0099 };
+
+/** A position as the page writes it. */
+const place = (position: { latitude: number; longitude: number }): string =>
+  `${position.latitude},${position.longitude}`;
+
+/** The page starts a watch that keeps every position it gets, written as `place` writes it. */
+const WATCH =
+  "window.watched = []; navigator.geolocation.watchPosition((p) => watched.push(p.coords.latitude + ',' + p.coords.longitude)); 'watching'";
+const WATCHED = "watched.join(' ')";
+
 /**
  * Sets the stand-in position on the built-in engine's page, through the
  * DevTools protocol connection the host already holds on it, since a second
  * one cannot attach; the page then never reads the computer's location.
  */
-async function standInPosition(app: ElectronApplication, siteUrl: string): Promise<void> {
+async function standInPosition(
+  app: ElectronApplication,
+  siteUrl: string,
+  position = STAND_IN,
+): Promise<void> {
   const set = await app.evaluate(
     async ({ webContents }, wanted) => {
       const contents = webContents
@@ -224,7 +273,7 @@ async function standInPosition(app: ElectronApplication, siteUrl: string): Promi
       });
       return true;
     },
-    { siteUrl, position: STAND_IN },
+    { siteUrl, position },
   );
   if (!set) throw new Error(`No built-in engine page at ${siteUrl} to give a stand-in position`);
 }

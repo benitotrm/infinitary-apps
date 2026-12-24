@@ -221,11 +221,19 @@ export type GuardPasskeyReading = {
  * One location request in `pageGuardLocation`: whether the host answers its
  * ask no (the crewmate drives) or yes (the captain allowed it), and how the
  * page asks: through its own `getCurrentPosition` or `watchPosition`, the
- * first taken from a frame on the page, or a watch it clears at once.
+ * first taken from a frame on the page, a watch it clears at once, a
+ * position whose hold the host releases with its yes, or a watch whose hold
+ * it releases after the first position (Return control).
  */
 export type GuardLocationCase = {
   who: "crewmate" | "captain";
-  call: "getCurrentPosition" | "frame" | "watchPosition" | "cleared watch";
+  call:
+    | "getCurrentPosition"
+    | "frame"
+    | "watchPosition"
+    | "cleared watch"
+    | "released position"
+    | "released watch";
 };
 
 /** The engine's own location permission for the site, as the DevTools protocol sets it. */
@@ -233,7 +241,8 @@ export type GuardLocationQuery = "granted" | "denied" | "prompt";
 
 /**
  * What each location request got - "latitude,longitude", "error " and the
- * error's code, or "nothing" - with the kind of each ask the host heard, in
+ * error's code, or "nothing", and for a released watch how many positions
+ * came after the release - with the kind of each ask the host heard, in
  * order, and what the page read through `permissions.query` with the
  * engine's permission set to each state.
  */

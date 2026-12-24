@@ -10,7 +10,10 @@ import type { GuardLocationCase } from "../helpers/browserProvided";
  * error a person's no gives (code 1, PERMISSION_DENIED) even where the site
  * holds the location grant, as it may in Chrome's kept profile; after the
  * captain's Allow once it gets the browser's position. A watch the page
- * clears before the answer never starts.
+ * clears before the answer never starts. Return control takes every
+ * permission back, so the crewmate never drives a page that shares the
+ * location: a position that arrives after it never reaches the page, and a
+ * watch the captain allowed gets no position after it.
  *
  * A site that reads the permission before it asks reads "prompt" where the
  * engine's own standing refusal says "denied", so it goes on to ask rather
@@ -63,5 +66,24 @@ test("a page gets the location only when the host answers its ask yes", async ()
     { engine: "denied", read: "prompt" },
     { engine: "prompt", read: "prompt" },
     { engine: "granted", read: "granted" },
+  ]);
+});
+
+// Its own browser and 2 page loads.
+test("Return control ends what the captain's yes let a page's location calls do", async () => {
+  const { calls } = await commands.pageGuardLocation(
+    [
+      { who: "captain", call: "released position" },
+      { who: "captain", call: "released watch" },
+    ],
+    [],
+  );
+  expect(calls).toEqual([
+    { case: { who: "captain", call: "released position" }, got: "nothing", asked: ["location"] },
+    {
+      case: { who: "captain", call: "released watch" },
+      got: `${STAND_IN} then 0 more`,
+      asked: ["location"],
+    },
   ]);
 });

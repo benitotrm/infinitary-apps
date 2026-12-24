@@ -46,10 +46,12 @@ export function pickerGuard(binding: string, answerName: string, hostKey: string
   let asked = 0;
   const hostKey = ${JSON.stringify(hostKey)};
   let held = false;
+  // Run at each release of the hold (Return control), set where the location is guarded.
+  let released = () => {};
   define(globalThis, ${JSON.stringify(answerName)}, {
     value: (n, allow, key) => {
       if (key !== hostKey) return;
-      if (n === "hold") { held = allow === true; return; }
+      if (n === "hold") { held = allow === true; if (!held) released(); return; }
       const answer = answers[n]; delete answers[n]; if (answer) answer(allow === true);
     },
   });
@@ -347,6 +349,16 @@ export function pickerGuard(binding: string, answerName: string, hostKey: string
     message: { __proto__: null, value: "User denied Geolocation", enumerable: true },
   });
   const geolocation = globalThis.Geolocation && Geolocation.prototype;
+  // Return control takes every permission back, and the engine reads its
+  // permission only when a request starts, so the guard ends what a yes let
+  // run (docs/task-browser.md, "A site's asks"): a position the browser gives
+  // after a release never reaches the page, and each watch a yes started is
+  // stopped with the browser's own clearWatch.
+  let releases = 0;
+  const whileHeld = (success) => {
+    const at = releases;
+    return function (position) { if (at === releases) return apply(success, this, arguments); };
+  };
   // A call with no callable success callback is the browser's to refuse, as it does, with no ask.
   replace(geolocation, "getCurrentPosition", (own) =>
     function getCurrentPosition(success, failure, options) {
@@ -354,7 +366,7 @@ export function pickerGuard(binding: string, answerName: string, hostKey: string
       const self = this;
       answeredBy("location", (n, allow) => {
         done(n);
-        if (allow) return apply(own, self, [success, failure, options]);
+        if (allow) return apply(own, self, [whileHeld(success), failure, options]);
         if (typeof failure === "function") apply(failure, undefined, [deniedPosition()]);
       });
     });
@@ -362,6 +374,7 @@ export function pickerGuard(binding: string, answerName: string, hostKey: string
   // answers: a yes starts the browser's own watch, and clearWatch stops that
   // one, or keeps one still waiting from starting. An id the guard never gave
   // stops nothing, since its number may be a browser's id of another watch.
+  // A watch still waiting holds 0 and is ended by the host's no.
   const watching = inherit(null);
   let watches = 0;
   replace(geolocation, "watchPosition", (own) =>
@@ -372,19 +385,32 @@ export function pickerGuard(binding: string, answerName: string, hostKey: string
       answeredBy("location", (n, allow) => {
         done(n);
         if (!(id in watching)) return;
-        if (allow) { watching[id] = apply(own, self, [success, failure, options]); return; }
+        if (allow) {
+          watching[id] = { __proto__: null, self, started: apply(own, self, [whileHeld(success), failure, options]) };
+          return;
+        }
         delete watching[id];
         if (typeof failure === "function") apply(failure, undefined, [deniedPosition()]);
       });
       return id;
     });
-  replace(geolocation, "clearWatch", (own) =>
-    function clearWatch(id) {
+  replace(geolocation, "clearWatch", (own) => {
+    released = () => {
+      releases++;
+      for (const id in watching) {
+        const watch = watching[id];
+        if (!watch) continue;
+        delete watching[id];
+        apply(own, watch.self, [watch.started]);
+      }
+    };
+    return function clearWatch(id) {
       if (!(id in watching)) return;
-      const started = watching[id];
+      const watch = watching[id];
       delete watching[id];
-      if (started) apply(own, this, [started]);
-    });
+      if (watch) apply(own, this, [watch.started]);
+    };
+  });
   // A site that reads its location permission before asking, as some do,
   // reads what it reads in a browser that would ask: "prompt" where the
   // engine says "denied", since the host asks about every location request
