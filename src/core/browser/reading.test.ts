@@ -204,7 +204,13 @@ describe("an element the page makes clickable without a role", () => {
         },
         layout: {
           nodeIndex: [0, 1, 2, 3, 4],
-          styles: [[3], [2], [2], [3], [3]],
+          styles: [
+            [-1, -1, -1, -1, 3],
+            [-1, -1, -1, -1, 2],
+            [-1, -1, -1, -1, 2],
+            [-1, -1, -1, -1, 3],
+            [-1, -1, -1, -1, 3],
+          ],
         },
       },
     ],
@@ -300,7 +306,7 @@ describe("a label the page marks clickable", () => {
         layout: {
           nodeIndex: drawn,
           bounds: drawn.map(box),
-          styles: drawn.map((at) => [0, at === 10 ? 10 : 9]),
+          styles: drawn.map((at) => [at === 10 ? 10 : 9]),
         },
       },
     ],

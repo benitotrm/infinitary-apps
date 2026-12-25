@@ -32,7 +32,13 @@ export function applyMarks(
 }
 
 /** The computed styles the host asks a snapshot for, in the order it gives them. */
-export const SNAPSHOT_STYLES = ["visibility", "opacity", "overlay", "-webkit-user-modify", "cursor"] as const;
+export const SNAPSHOT_STYLES = [
+  "visibility",
+  "opacity",
+  "overlay",
+  "-webkit-user-modify",
+  "cursor",
+] as const;
 
 /**
  * The snapshot the host reads (`DOMSnapshot.captureSnapshot`): string
