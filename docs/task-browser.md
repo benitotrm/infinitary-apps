@@ -293,7 +293,7 @@ does not count:
 its children are read as usual,
 so each marked row keeps its ref and what someone typed is held back as anywhere else.
 A marked element shows as a row only with text of its own,
-or with rows or controls inside:
+or with controls inside:
 a container the page listens on whose content is headings and paragraphs reads as those,
 without a row around them.
 An element Chrome leaves out of the accessibility tree,

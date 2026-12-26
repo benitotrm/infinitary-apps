@@ -478,6 +478,24 @@ const FRAMES = new Set([
 const NAMED_FRAMES = new Set(["group", "region"]);
 
 /** Nodes that never say anything a reader needs. */
+/** Roles that only hold a row's own text: a cell, or text shown in a way (strong, time, a label). */
+const PLAIN_TEXT_HOLDERS = new Set([
+  "generic",
+  "none",
+  "row",
+  "cell",
+  "gridcell",
+  "columnheader",
+  "rowheader",
+  "strong",
+  "emphasis",
+  "time",
+  "code",
+  "mark",
+  "subscript",
+  "superscript",
+  "LabelText",
+]);
 const SILENT = new Set(["InlineTextBox", "ListMarker", "LineBreak", "MenuListPopup"]);
 
 /** Option names a list's line shows before it says how many more there are. */
@@ -949,7 +967,7 @@ export function outlinePage(
     return node.childIds
       .map((child) => {
         const next = byId.get(child);
-        const plain = next && (next.ignored || next.role === "generic" || next.role === "none");
+        const plain = next && (next.ignored || PLAIN_TEXT_HOLDERS.has(next.role));
         return plain ? ownText(child, held) : next?.role === "StaticText" ? next.name : "";
       })
       .join(" ");

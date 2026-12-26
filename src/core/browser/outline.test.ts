@@ -695,9 +695,7 @@ describe("a row the page makes clickable without a role", () => {
     expect(outline.withheld).toEqual(["editable text"]);
   });
 
-  // Real Chrome gives a label around a hidden file field the field as an ignored,
-  // marked child with no text.
-  // harrisontung's cases on #2065.
+  // Cases from a comment on pull request 2171.
   it("gives a marked text a ref when the element it sat in is left out of the tree", () => {
     const outline = outlinePage(
       tree({
@@ -744,6 +742,8 @@ describe("a row the page makes clickable without a role", () => {
     expect(outline.text).toContain('heading "Record"');
     expect(outline.text).toContain("Some words");
   });
+  // Real Chrome gives a label around a hidden file field the field as an ignored,
+  // marked child with no text.
   it("gives a marked label a ref when its hidden field is an ignored marked child", () => {
     const outline = outlinePage(
       tree({
@@ -765,6 +765,62 @@ describe("a row the page makes clickable without a role", () => {
     expect(outline.text).toBe('clickable "Upload A" [g1:e1]');
   });
 
+  it("reads marked text as its own line inside a container that listens too", () => {
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          {
+            role: "generic",
+            target: 5,
+            properties: { clickable: true },
+            children: [
+              {
+                role: "heading",
+                name: "Product record",
+                properties: { level: 1 },
+                children: [text("Product record")],
+              },
+              {
+                role: "generic",
+                children: [
+                  { role: "StaticText", name: "MORE", target: 7, properties: { clickable: true } },
+                ],
+              },
+            ],
+          },
+        ],
+      }),
+      book(),
+    );
+    expect(outline.text).toBe('heading "Product record" (level 1)\nclickable "MORE" [g1:e1]');
+  });
+  it("keeps a table row and a row of inline text as rows", () => {
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          {
+            role: "row",
+            target: 5,
+            properties: { clickable: true },
+            children: [
+              { role: "cell", children: [text("Order 7")] },
+              { role: "cell", children: [text("Shipped")] },
+            ],
+          },
+          {
+            role: "generic",
+            target: 6,
+            properties: { clickable: true },
+            children: [{ role: "strong", children: [text("Sale")] }],
+          },
+        ],
+      }),
+      book(),
+    );
+    expect(outline.text).toBe('clickable "Order 7 Shipped" [g1:e1]\nclickable "Sale" [g1:e2]');
+  });
   it("folds a label the page does not mark into its field's line", () => {
     const outline = outlinePage(
       tree({
