@@ -225,11 +225,36 @@ The numbers start again when the app starts, by which time every browser has clo
 A ref is used only on the page whose book gave it, so an old ref never lands on the element that took its place.
 One from a page that moved or closed, from the other page, from before the captain handed the browser back, or from a browser the task had before is refused in words saying which, and so is a bare `e5` (`refusedRefWords`); nothing reaches the page.
 A label read just before its control folds into the control's line, a field's value is shown, and a password field's value never is; once the captain has handed the page back, neither is text the crewmate did not type, nor a key in a format a service issues, nor words shaped like a key ("A signed-in page").
-A row the page makes clickable without a role (a `div` with a click listener or `cursor: pointer`) reads as `clickable "<its text>" [ref]` and takes a ref, so a click lands on it; the host asks `DOMSnapshot.captureSnapshot` for the `cursor` style and Chrome's `isClickable`, and marks an element with a listener at any depth and, for the cursor, only the outermost element showing it (`clickableFromSnapshot`, `src/core/browser/reading.ts`).
-A row that holds a control, marked by Chrome or not, reads as `clickable [ref]` with its children beneath, so the control keeps its own line and ref; the page's own document, which Chrome marks when it listens for clicks, gets no line.
-An element that holds another marked element or editable text gets no line of its own, except that a marked element Chrome gives ignored and with no text, such as a `display: none` file field, does not count: its children are read as usual, so each marked row keeps its ref and what someone typed is held back as anywhere else.
-A `label` whose field the page draws is not read as a clickable row: it folds into that field's line, because Chrome's mark on a label is dropped when its field (the one its `for` names, or the one it holds) is drawn: a box with a size inside the page and `visibility: visible`, which `clickableFromSnapshot` reads from one pass over the snapshot.
-A label whose field is not drawn, such as one around a `display: none` or `visibility: hidden` file field, keeps its mark and reads as `clickable "<its text>" [ref]`, and a click on it opens the file chooser that `upload` answers.
+A row the page makes clickable without a role (a `div` with a click listener or `cursor: pointer`) reads as `clickable "<its text>" [ref]` and takes a ref,
+so a click lands on it;
+the host asks `DOMSnapshot.captureSnapshot` for the `cursor` style and Chrome's `isClickable`,
+and marks an element with a listener at any depth and,
+for the cursor,
+only the outermost element showing it (`clickableFromSnapshot`,
+`src/core/browser/reading.ts`).
+A row that holds a control,
+marked by Chrome or not,
+reads as `clickable [ref]` with its children beneath,
+so the control keeps its own line and ref;
+the page's own document,
+which Chrome marks when it listens for clicks,
+gets no line.
+An element that holds another marked element or editable text gets no line of its own,
+except that a marked element Chrome gives ignored and with no text,
+such as a `display: none` file field,
+does not count:
+its children are read as usual,
+so each marked row keeps its ref and what someone typed is held back as anywhere else.
+A `label` whose field the page draws is not read as a clickable row:
+it folds into that field's line,
+because Chrome's mark on a label is dropped when its field (the one its `for` names,
+or the one it holds) is drawn:
+a box with a size inside the page and `visibility: visible`,
+which `clickableFromSnapshot` reads from one pass over the snapshot.
+A label whose field is not drawn,
+such as one around a `display: none` or `visibility: hidden` file field,
+keeps its mark and reads as `clickable "<its text>" [ref]`,
+and a click on it opens the file chooser that `upload` answers.
 A line shows up to 2,000 characters.
 A longer passage is marked cut short and names a ref, and `infinitary-browser-axi snapshot` with that ref reads it in full, up to 80,000 characters, still hiding a password and, once the captain has held the page, text the crewmate did not type and a key, in a known format or shaped like one.
 A wait for words, and a search, read the whole passage, not only the cut line.

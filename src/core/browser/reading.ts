@@ -174,8 +174,6 @@ export function clickableFromSnapshot(snapshot: PageSnapshot): Set<number> {
 
 const FIELDS = new Set(["INPUT", "SELECT", "TEXTAREA"]);
 
-type SnapshotDocument = NonNullable<PageSnapshot["documents"]>[number];
-
 /**
  * The labels whose field the page draws, built once per document so each label
  * costs one lookup. A field counts as drawn when its box is at least 1 px each
