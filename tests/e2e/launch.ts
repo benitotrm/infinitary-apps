@@ -505,6 +505,24 @@ async function connectionPort(userDataDir: string): Promise<number> {
 }
 
 /**
+ * The environment without the Wayland session of the desktop the run was
+ * started from. Electron 43 picks Wayland whenever `XDG_SESSION_TYPE` says
+ * `wayland`, whatever `DISPLAY` names, and its client then finds that
+ * desktop's compositor in `XDG_RUNTIME_DIR` even with `WAYLAND_DISPLAY`
+ * unset. A crewmate's shell on a Linux desktop carries
+ * `XDG_SESSION_TYPE=wayland` beside a `DISPLAY` naming the app's own Xvfb,
+ * so with them a journey's app opens its windows on the person's own
+ * desktop, locked or not, and draws its task browser's pages offscreen as on
+ * Wayland (docs/testing.md, "The Linux source desktop"). Without them it
+ * draws on the X screen `DISPLAY` names, as on the CI runner, whose
+ * environment has neither.
+ */
+function withoutWaylandSession(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const { XDG_SESSION_TYPE: _session, WAYLAND_DISPLAY: _wayland, ...rest } = env;
+  return rest;
+}
+
+/**
  * The environment every hermetic start of the app runs in, whatever starts
  * it: a throwaway data folder and HOME, Pi offline, and every reach to this
  * computer's own network and privacy log stood in. `launchApp` adds its
@@ -520,7 +538,9 @@ export function hermeticEnv(input: {
   return {
     // Nothing of the session that ran the tests (tests/helpers/runnerSession.ts),
     // even when this launch runs outside the e2e global setup.
-    ...(withoutAwsEnvironment(withoutRunnerSession(process.env)) as Record<string, string>),
+    ...(withoutWaylandSession(
+      withoutAwsEnvironment(withoutRunnerSession(process.env)),
+    ) as Record<string, string>),
     // Never inherit a leftover Vite dev server: e2e must load the bundle.
     ELECTRON_RENDERER_URL: "",
     INFINITARY_USER_DATA_DIR: userDataDir,

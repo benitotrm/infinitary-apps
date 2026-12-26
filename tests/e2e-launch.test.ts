@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { readStandIns } from "../src/core/standIns";
 import { PHONE_PUSH_RELAY } from "../src/shared/phonePush";
 import { builtAppDir, hermeticEnv } from "./e2e/launch";
@@ -15,6 +15,7 @@ function temporaryCheckout() {
 }
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   for (const dir of temporaryDirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
@@ -59,5 +60,26 @@ describe("the hermetic environment", () => {
     const asked = readStandIns(false, env).pushRelayUrl ?? PHONE_PUSH_RELAY;
 
     expect(asked).toBe("http://127.0.0.1:9/v1/push");
+  });
+});
+
+/**
+ * Electron picks Wayland from `XDG_SESSION_TYPE` alone, so a journey started
+ * from a shell on a Linux desktop would draw on that desktop's compositor
+ * instead of the X screen `DISPLAY` names (docs/testing.md, "The Linux
+ * source desktop").
+ */
+describe("the hermetic environment's screen", () => {
+  it("leaves the Wayland session of the desktop it was started from, keeping the X screen DISPLAY names", () => {
+    const dir = temporaryCheckout();
+    vi.stubEnv("XDG_SESSION_TYPE", "wayland");
+    vi.stubEnv("WAYLAND_DISPLAY", "wayland-0");
+    vi.stubEnv("DISPLAY", ":99");
+
+    const env = hermeticEnv({ userDataDir: dir, homeDir: dir, loopbackPort: "40123" });
+
+    expect(env).not.toHaveProperty("XDG_SESSION_TYPE");
+    expect(env).not.toHaveProperty("WAYLAND_DISPLAY");
+    expect(env.DISPLAY).toBe(":99");
   });
 });
