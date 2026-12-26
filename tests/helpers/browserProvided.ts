@@ -155,7 +155,8 @@ export type GuardReadReading = { case: GuardReadCase; answered: string; asks: nu
  * One camera or microphone request in `pageGuardMedia`: whether the host
  * answers its ask no (the crewmate drives) or yes (the captain allowed it),
  * which tracks the request asks for as the browser reads it, how its
- * constraints are written, and whose function it calls. A `getter` or
+ * constraints are written, and whose function it calls (`opened window`
+ * calls the getUserMedia of a window the page opened). A `getter` or
  * `proxy` request reads its last wanted member (video, or audio for the
  * microphone alone) as false the first time and as true after, as a page
  * that answers the guard and the browser differently would.
@@ -164,7 +165,7 @@ export type GuardMediaCase = {
   who: "crewmate" | "captain";
   wants: "camera" | "microphone" | "both";
   form: "plain" | "track constraints" | "null" | "document.all" | "inherited" | "getter" | "proxy";
-  path: "own" | "frame" | "webkitGetUserMedia" | "navigator.getUserMedia";
+  path: "own" | "frame" | "opened window" | "webkitGetUserMedia" | "navigator.getUserMedia";
 };
 
 /**
@@ -181,15 +182,18 @@ export type GuardMediaReading = {
 /**
  * One camera or microphone request in `pageGuardMediaReleases`, which the
  * captain's yes always answers: which tracks it asks for, whose function it
- * calls, what copies the page makes of the tracks it gets (`track clone`
- * copies each track, `stream clone` the whole stream), and whether its
- * stream opens before the host's release of the hold, as Return control
- * sends it, or after a release that came between the yes and the opening.
+ * calls (`removed frame` calls a frame's, as `frame` does, and removes that
+ * frame once the page holds its tracks), what copies the page makes of the
+ * tracks it gets (`track clone` copies each track, `stream clone` the whole
+ * stream, and the `window` ones do the same through a window the page
+ * opened), and whether its stream opens before the host's release of the
+ * hold, as Return control sends it, or after a release that came between
+ * the yes and the opening.
  */
 export type GuardMediaReleaseCase = {
   wants: "camera" | "microphone" | "both";
-  path: "own" | "frame" | "webkitGetUserMedia" | "navigator.getUserMedia";
-  copy: "none" | "track clone" | "stream clone";
+  path: GuardMediaCase["path"] | "removed frame";
+  copy: "none" | "track clone" | "stream clone" | "window track clone" | "window stream clone";
   opens: "before the release" | "after the release";
 };
 

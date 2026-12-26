@@ -18,7 +18,9 @@ import type {
  * captain's Allow once is. Each case clicks a site's button, as the
  * crewmate's own click does, which asks for the camera, the microphone or
  * both as the case says: through the page's own function, one from a frame
- * on the page, or one of the two older callback functions on Navigator. The
+ * on the page, one of a window the page opened, which has no guard of its
+ * own, as in the built-in engine until the host reaches that window, or one
+ * of the two older callback functions on Navigator. The
  * site holds the camera and microphone grants, as a site does
  * in Chrome's kept profile while another browser there holds the captain's
  * Allow once. The browser's camera and microphone are Chromium's stand-ins,
@@ -111,8 +113,11 @@ export async function pageGuardMedia(
  * src/main/host/pageHold.ts), with the captain's yes to every ask
  * (`answerScript`). Each case clicks a site's button, which asks for the
  * camera, the microphone or both through the page's own function, one from
- * a frame on the page, or one of the two older callback functions, and
- * makes the copies the case says of what it gets. A stream that opens
+ * a frame on the page, which the page may then remove, one of a window the
+ * page opened, or one of the two older callback functions, and makes the
+ * copies the case says of what it gets. A window the page opens has no
+ * guard of its own, as in the built-in engine until the host reaches it,
+ * and is closed once the case is read. A stream that opens
  * before the release is read as the page got it and again after the
  * release; for one that opens after the release, the host's answer and a
  * release reach the guard together, before the browser can open anything.
@@ -200,8 +205,14 @@ export async function pageGuardMediaReleases(
       );
       await holdPage(held, state, false);
       const { after, heard } = await page.evaluate(() => {
-        const site = globalThis as unknown as { held: () => string[]; heard: string[] };
-        return { after: site.held(), heard: [...site.heard].sort() };
+        const site = globalThis as unknown as {
+          held: () => string[];
+          heard: string[];
+          windows: Window[];
+        };
+        const read = { after: site.held(), heard: [...site.heard].sort() };
+        for (const opened of site.windows) opened.close();
+        return read;
       });
       readings.push({ case: each, ...got, after, heard });
     }
@@ -219,6 +230,12 @@ const SITE_ORIGIN = "https://media.example";
  * function it calls, as the case's path says.
  */
 const REQUESTS = `
+  globalThis.windows = [];
+  const opening = () => {
+    const opened = open("");
+    globalThis.windows.push(opened);
+    return opened;
+  };
   const WANTED = { camera: ["video"], microphone: ["audio"], both: ["audio", "video"] };
   const VALUES = {
     plain: () => true,
@@ -254,11 +271,15 @@ const REQUESTS = `
     switch (chosen.path) {
       case "own":
         return navigator.mediaDevices.getUserMedia(constraints);
-      case "frame": {
+      case "frame":
+      case "removed frame": {
         const frame = document.createElement("iframe");
         document.body.appendChild(frame);
+        globalThis.frame = frame;
         return frame.contentWindow.MediaDevices.prototype.getUserMedia.call(navigator.mediaDevices, constraints);
       }
+      case "opened window":
+        return opening().navigator.mediaDevices.getUserMedia(constraints);
       case "webkitGetUserMedia":
         return called(navigator.webkitGetUserMedia, navigator, constraints);
       case "navigator.getUserMedia":
@@ -269,7 +290,8 @@ const REQUESTS = `
 /**
  * A site whose button asks for what the page's `mediaCase` says. `answered`
  * settles with the kinds of the stream's tracks, each stopped at once, or the
- * name of the error the request met.
+ * name of the error the request met, and every window the case opened is
+ * closed.
  */
 const MEDIA_PAGE = `<!doctype html>
 <meta charset="utf-8">
@@ -286,6 +308,8 @@ ${REQUESTS}
         return { tracks: tracks.map((track) => track.kind).sort(), error: "" };
       } catch (error) {
         return { tracks: [], error: error && error.name ? error.name : String(error) };
+      } finally {
+        for (const opened of globalThis.windows) opened.close();
       }
     })();
   });
@@ -295,8 +319,9 @@ ${REQUESTS}
  * A site whose button asks for what the page's `mediaCase` says and keeps
  * every track it gets, with the copies the case makes. `answered` settles
  * with each held track as `kind readyState` the moment the page got them,
- * or the name of the error the request met; `held()` reads the tracks again,
- * and `heard` lists the kind of each track whose ended the page heard.
+ * or the name of the error the request met, and only then does the page
+ * remove a `removed frame`; `held()` reads the tracks again, and `heard`
+ * lists the kind of each track whose ended the page heard.
  */
 const RELEASE_PAGE = `<!doctype html>
 <meta charset="utf-8">
@@ -312,15 +337,18 @@ ${REQUESTS}
       try {
         const stream = await request(chosen, constraintsOf(chosen));
         const opened = stream.getTracks();
+        const from = chosen.copy.startsWith("window") ? opening() : globalThis;
         const copies =
-          chosen.copy === "track clone" ? opened.map((track) => track.clone())
-          : chosen.copy === "stream clone" ? stream.clone().getTracks()
+          chosen.copy.endsWith("track clone") ? opened.map((track) => from.MediaStreamTrack.prototype.clone.call(track))
+          : chosen.copy.endsWith("stream clone") ? from.MediaStream.prototype.clone.call(stream).getTracks()
           : [];
         globalThis.tracks = [...opened, ...copies];
         for (const track of globalThis.tracks) {
           track.addEventListener("ended", () => globalThis.heard.push(track.kind));
         }
-        return { got: globalThis.held(), error: "" };
+        const got = globalThis.held();
+        if (chosen.path === "removed frame") globalThis.frame.remove();
+        return { got, error: "" };
       } catch (error) {
         return { got: [], error: error && error.name ? error.name : String(error) };
       }

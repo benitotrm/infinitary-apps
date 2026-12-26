@@ -38,6 +38,7 @@ const FORMS: GuardMediaCase["form"][] = [
 const PATHS: GuardMediaCase["path"][] = [
   "own",
   "frame",
+  "opened window",
   "webkitGetUserMedia",
   "navigator.getUserMedia",
 ];
@@ -78,10 +79,10 @@ function keepsTheRule(reading: GuardMediaReading): boolean {
     : reading.error === "NotAllowedError";
 }
 
-// Its own browser and 168 page loads.
+// Its own browser and 210 page loads.
 test("a page gets the camera or microphone only when the host answers its ask yes", async () => {
   const readings = await commands.pageGuardMedia(everyCase());
-  expect(readings).toHaveLength(168);
+  expect(readings).toHaveLength(210);
   expect(readings.filter((reading) => !keepsTheRule(reading)).map(named)).toEqual([]);
 }, 120_000);
 
@@ -94,19 +95,27 @@ test("a page gets the camera or microphone only when the host answers its ask ye
  * The rule, checked across every combination below in a real Chromium page
  * through `pageGuardMediaReleases` (tests/helpers/pageGuardMedia.ts): every
  * track the page holds after the captain's yes, each one it opened and each
- * copy it made, reads live until the host releases the hold and ended after
- * it, and the page hears each one end, as a browser tells a page whose
- * capture it ended; a stream that opens only after a release is ended as
- * the page gets it.
+ * copy it made, in its own document or a window it opened, reads live until
+ * the host releases the hold, or the frame whose function opened it goes,
+ * and ended after it, and the page hears each one end, as a browser tells a
+ * page whose capture it ended; a stream that opens only after a release is
+ * ended as the page gets it.
  */
 
-const COPIES: GuardMediaReleaseCase["copy"][] = ["none", "track clone", "stream clone"];
+const RELEASE_PATHS: GuardMediaReleaseCase["path"][] = [...PATHS, "removed frame"];
+const COPIES: GuardMediaReleaseCase["copy"][] = [
+  "none",
+  "track clone",
+  "stream clone",
+  "window track clone",
+  "window stream clone",
+];
 const OPENS: GuardMediaReleaseCase["opens"][] = ["before the release", "after the release"];
 
 function everyRelease(): GuardMediaReleaseCase[] {
   const cases: GuardMediaReleaseCase[] = [];
   for (const wants of WANTS)
-    for (const path of PATHS)
+    for (const path of RELEASE_PATHS)
       for (const copy of COPIES)
         for (const opens of OPENS) cases.push({ wants, path, copy, opens });
   return cases;
@@ -134,9 +143,9 @@ function endsAtRelease(reading: GuardMediaReleaseReading): boolean {
   return same(reading.got, heldTracks(chosen, "live")) && same(reading.heard, heard);
 }
 
-// Its own browser and 72 page loads.
+// Its own browser and 180 page loads.
 test("Return control ends every camera and microphone track the captain's yes opened, and each copy", async () => {
   const readings = await commands.pageGuardMediaReleases(everyRelease());
-  expect(readings).toHaveLength(72);
+  expect(readings).toHaveLength(180);
   expect(readings.filter((reading) => !endsAtRelease(reading)).map(namedRelease)).toEqual([]);
-}, 40_000);
+}, 70_000);
