@@ -477,12 +477,10 @@ const FRAMES = new Set([
 /** Named only, a group or region is a frame too; unnamed it says nothing. */
 const NAMED_FRAMES = new Set(["group", "region"]);
 
-/** Nodes that never say anything a reader needs. */
 /** Roles that only hold a row's own text: a cell, or text shown in a way (strong, time, a label). */
 const PLAIN_TEXT_HOLDERS = new Set([
   "generic",
   "none",
-  "row",
   "cell",
   "gridcell",
   "columnheader",
@@ -496,6 +494,8 @@ const PLAIN_TEXT_HOLDERS = new Set([
   "superscript",
   "LabelText",
 ]);
+
+/** Nodes that never say anything a reader needs. */
 const SILENT = new Set(["InlineTextBox", "ListMarker", "LineBreak", "MenuListPopup"]);
 
 /** Option names a list's line shows before it says how many more there are. */
@@ -955,9 +955,10 @@ export function outlinePage(
   };
 
   /**
-   * Text a clickable element shows itself: reached through nothing but wrappers
-   * with no meaning of their own. A heading or paragraph beneath it reads on its
-   * own line, so an outer container the page listens on is no row for its text.
+   * Text a clickable element shows itself: reached through nothing but ignored
+   * nodes and `PLAIN_TEXT_HOLDERS` (cells, inline text, wrappers). A heading,
+   * paragraph or table row beneath it reads on its own line, so an outer
+   * container the page listens on is no row for its text.
    */
   const ownText = (id: string, held = new Set<string>()): string => {
     const node = byId.get(id);

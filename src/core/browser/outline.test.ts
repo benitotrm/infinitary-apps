@@ -795,6 +795,29 @@ describe("a row the page makes clickable without a role", () => {
     );
     expect(outline.text).toBe('heading "Product record" (level 1)\nclickable "MORE" [g1:e1]');
   });
+  it("reads a table the page listens on row by row, not as one line", () => {
+    const row = (name: string): Spec => ({
+      role: "row",
+      children: [{ role: "cell", children: [text(name)] }],
+    });
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          {
+            role: "table",
+            target: 5,
+            properties: { clickable: true },
+            children: [row("Order 7"), row("Order 8")],
+          },
+        ],
+      }),
+      book(),
+    );
+    expect(outline.text).not.toContain("clickable");
+    expect(outline.text).toContain("Order 7");
+    expect(outline.text).toContain("Order 8");
+  });
   it("keeps a table row and a row of inline text as rows", () => {
     const outline = outlinePage(
       tree({
