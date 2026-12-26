@@ -65,7 +65,7 @@ describe("the hermetic environment", () => {
 
 /**
  * Electron picks Wayland from `XDG_SESSION_TYPE` alone, so a journey started
- * from a shell on a Linux desktop would draw on that desktop's compositor
+ * from a shell on a Linux Wayland desktop would draw on that desktop's compositor
  * instead of the X screen `DISPLAY` names
  * (docs/testing/journeys-on-a-wayland-desktop.md).
  */

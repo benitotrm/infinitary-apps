@@ -509,7 +509,7 @@ async function connectionPort(userDataDir: string): Promise<number> {
  * started from. Electron 43 picks Wayland whenever `XDG_SESSION_TYPE` says
  * `wayland`, whatever `DISPLAY` names, and its client then finds that
  * desktop's compositor in `XDG_RUNTIME_DIR` even with `WAYLAND_DISPLAY`
- * unset. A crewmate's shell on a Linux desktop carries
+ * unset. A crewmate's shell on a Linux Wayland desktop carries
  * `XDG_SESSION_TYPE=wayland` beside a `DISPLAY` naming the app's own Xvfb,
  * so with them a journey's app opens its windows on the person's own
  * desktop, locked or not, and draws its task browser's pages offscreen as on
