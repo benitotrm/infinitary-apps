@@ -513,7 +513,7 @@ async function connectionPort(userDataDir: string): Promise<number> {
  * `XDG_SESSION_TYPE=wayland` beside a `DISPLAY` naming the app's own Xvfb,
  * so with them a journey's app opens its windows on the person's own
  * desktop, locked or not, and draws its task browser's pages offscreen as on
- * Wayland (docs/testing.md, "The Linux source desktop"). Without them it
+ * Wayland (docs/testing/journeys-on-a-wayland-desktop.md). Without them it
  * draws on the X screen `DISPLAY` names, as on the CI runner, whose
  * environment has neither.
  */
@@ -535,12 +535,11 @@ export function hermeticEnv(input: {
   loopbackPort: string;
 }): Record<string, string> {
   const { userDataDir, homeDir, loopbackPort } = input;
+  // Nothing of the session that ran the tests (tests/helpers/runnerSession.ts),
+  // even when this launch runs outside the e2e global setup.
+  const inherited = withoutWaylandSession(withoutAwsEnvironment(withoutRunnerSession(process.env)));
   return {
-    // Nothing of the session that ran the tests (tests/helpers/runnerSession.ts),
-    // even when this launch runs outside the e2e global setup.
-    ...(withoutWaylandSession(
-      withoutAwsEnvironment(withoutRunnerSession(process.env)),
-    ) as Record<string, string>),
+    ...(inherited as Record<string, string>),
     // Never inherit a leftover Vite dev server: e2e must load the bundle.
     ELECTRON_RENDERER_URL: "",
     INFINITARY_USER_DATA_DIR: userDataDir,

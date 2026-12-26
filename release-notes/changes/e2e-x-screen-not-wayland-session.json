@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "e2e-x-screen-not-wayland-session",
+      "reason": "Test harness only: a journey's app now draws on the X screen DISPLAY names even when the run starts from a shell on a Linux Wayland desktop, so local journey runs match CI; nothing in the app changes."
+    }
+  ]
+}
