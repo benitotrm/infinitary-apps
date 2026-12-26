@@ -697,6 +697,53 @@ describe("a row the page makes clickable without a role", () => {
 
   // Real Chrome gives a label around a hidden file field the field as an ignored,
   // marked child with no text.
+  // harrisontung's cases on #2065.
+  it("gives a marked text a ref when the element it sat in is left out of the tree", () => {
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          { role: "heading", name: "Product record", properties: { level: 1 } },
+          {
+            role: "generic",
+            children: [
+              { role: "StaticText", name: "MORE", target: 7, properties: { clickable: true } },
+            ],
+          },
+        ],
+      }),
+      book(),
+    );
+    expect(outline.text).toBe('heading "Product record" (level 1)\nclickable "MORE" [g1:e1]');
+  });
+  it("reads a container the page listens on as its content, not as one row", () => {
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          {
+            role: "generic",
+            target: 5,
+            properties: { clickable: true },
+            children: [
+              {
+                role: "heading",
+                name: "Record",
+                properties: { level: 1 },
+                children: [text("Record")],
+              },
+              { role: "paragraph", children: [text("Some words")] },
+              { role: "paragraph", children: [text("More words")] },
+            ],
+          },
+        ],
+      }),
+      book(),
+    );
+    expect(outline.text).not.toContain("clickable");
+    expect(outline.text).toContain('heading "Record"');
+    expect(outline.text).toContain("Some words");
+  });
   it("gives a marked label a ref when its hidden field is an ignored marked child", () => {
     const outline = outlinePage(
       tree({

@@ -172,8 +172,16 @@ export function applyTextLayout(
  * that listens on `document` (as Bootstrap does) shows only the cursor.
  * Chrome also marks each label with an enabled field; a label whose field the
  * page draws is left out, since it folds into that field's line.
+ *
+ * Chrome leaves a plain inline element with no listener of its own, such as a
+ * `span` showing only a pointer cursor, out of the accessibility tree. With
+ * `inTree`, the elements the tree holds, its mark goes to the nearest
+ * elements beneath it that are there, which for a `span` is its text.
  */
-export function clickableFromSnapshot(snapshot: PageSnapshot): Set<number> {
+export function clickableFromSnapshot(
+  snapshot: PageSnapshot,
+  inTree?: ReadonlySet<number>,
+): Set<number> {
   const clickable = new Set<number>();
   const strings = snapshot.strings ?? [];
   for (const document of snapshot.documents ?? []) {
@@ -188,6 +196,7 @@ export function clickableFromSnapshot(snapshot: PageSnapshot): Set<number> {
     }
     const listening = new Set(nodes.isClickable?.index ?? []);
     const fieldsShown = shownFields(document, strings);
+    const absent = new Set<number>();
     for (let index = 0; index < ids.length; index += 1) {
       const id = ids[index];
       if (id === undefined) continue;
@@ -202,7 +211,18 @@ export function clickableFromSnapshot(snapshot: PageSnapshot): Set<number> {
       }
       const parent = parents[index];
       const inherited = parent !== undefined && pointer.has(parent);
-      if (listening.has(index) || (pointer.has(index) && !inherited)) clickable.add(id);
+      if (listening.has(index) || (pointer.has(index) && !inherited)) {
+        if (!inTree || inTree.has(id)) clickable.add(id);
+        else absent.add(index);
+      }
+    }
+    // A parent comes before its children in the snapshot, so one pass reaches every depth.
+    for (let index = 0; absent.size > 0 && index < ids.length; index += 1) {
+      const id = ids[index];
+      const parent = parents[index];
+      if (id === undefined || parent === undefined || !absent.has(parent)) continue;
+      if (inTree?.has(id)) clickable.add(id);
+      else absent.add(index);
     }
   }
   return clickable;

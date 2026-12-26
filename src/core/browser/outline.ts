@@ -937,6 +937,25 @@ export function outlinePage(
   };
 
   /**
+   * Text a clickable element shows itself: reached through nothing but wrappers
+   * with no meaning of their own. A heading or paragraph beneath it reads on its
+   * own line, so an outer container the page listens on is no row for its text.
+   */
+  const ownText = (id: string, held = new Set<string>()): string => {
+    const node = byId.get(id);
+    if (!node || held.has(id)) return "";
+    held.add(id);
+    if (node.role === "StaticText") return node.name;
+    return node.childIds
+      .map((child) => {
+        const next = byId.get(child);
+        const plain = next && (next.ignored || next.role === "generic" || next.role === "none");
+        return plain ? ownText(child, held) : next?.role === "StaticText" ? next.name : "";
+      })
+      .join(" ");
+  };
+
+  /**
    * What sits beneath a clickable element: `own` for editable text or another
    * marked element, which the normal walk must read itself (the first keeps what
    * someone typed out of the line, the second keeps its own ref), except a marked
@@ -1000,15 +1019,18 @@ export function outlinePage(
         words.push(flat(node.name));
         // A label read right after its control says nothing new.
         if (!namesLine(lastLine(), text)) {
+          // Text whose element Chrome left out of the tree carries that element's mark.
+          const role = node.properties.clickable === true ? "clickable" : "text";
           const ref =
-            (cutShort(node.name) || namesHidden(node)) && node.target !== undefined
-              ? ` [${refs.refFor(node.target, "text", text, check)}]`
+            (role === "clickable" || cutShort(node.name) || namesHidden(node)) &&
+            node.target !== undefined
+              ? ` [${refs.refFor(node.target, role, text, check)}]`
               : "";
           const cut = cutShort(node.name) ? ` (${CUT_SHORT})` : "";
           emit(
             depth,
-            `text ${quoted(text)}${ref}${annotation(node, marks)}${cut}`,
-            "text",
+            `${role} ${quoted(text)}${ref}${annotation(node, marks)}${cut}`,
+            role,
             onScreen,
             flat(node.name),
           );
@@ -1026,7 +1048,9 @@ export function outlinePage(
     ) {
       const inside = beneath(node.id);
       const text = inside ? "" : squash(subtreeText(node.id));
-      if (inside !== "own" && (inside || text)) {
+      // With only structure beneath it (headings, paragraphs), the element is no row.
+      const row = inside || (text !== "" && squash(ownText(node.id)) !== "");
+      if (inside !== "own" && row) {
         const name = text ? `${quoted(text)} ` : "";
         if (text) words.push(text);
         emit(

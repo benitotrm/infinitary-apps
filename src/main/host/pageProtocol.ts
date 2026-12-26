@@ -1227,7 +1227,10 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
           );
           const marked = applyClickable(
             applyMarks(applyTextLayout(drawn, snapshot), marksFromSnapshot(snapshot)),
-            clickableFromSnapshot(snapshot),
+            clickableFromSnapshot(
+              snapshot,
+              new Set(nodes.flatMap((node) => (node.target === undefined ? [] : [node.target]))),
+            ),
           );
           return sessionId ? marked : applyScreen(marked, screenFromSnapshot(snapshot, state.size));
         } catch {

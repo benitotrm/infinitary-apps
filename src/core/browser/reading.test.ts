@@ -266,6 +266,12 @@ describe("an element the page makes clickable without a role", () => {
     expect([...clickableFromSnapshot(snapshot)].sort()).toEqual([11, 13]);
   });
 
+  // harrisontung's case on #2065: a `span` with only a pointer cursor is not in Chrome's tree.
+  it("moves the mark of an element the tree leaves out to the nearest ones beneath it", () => {
+    const inTree = new Set([10, 12, 13, 14]);
+    expect([...clickableFromSnapshot(snapshot, inTree)].sort()).toEqual([12, 13]);
+  });
+
   it("marks the accessibility node the row belongs to", () => {
     const row: BrowserNode = {
       id: "1",
