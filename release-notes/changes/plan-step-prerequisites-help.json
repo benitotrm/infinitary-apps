@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "plan-step-prerequisites-help",
+      "reason": "A crewmate's card help no longer says a plan step's prerequisites may name another step of the card, which the app refuses; only the words a crewmate is served change, so nothing a person sees changes."
+    }
+  ]
+}
