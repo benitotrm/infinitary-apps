@@ -1066,10 +1066,12 @@ export function outlinePage(
       !LEAVES.has(node.role)
     ) {
       const inside = beneath(node.id);
-      const text = inside ? "" : squash(subtreeText(node.id));
-      // With only structure beneath it (headings, paragraphs), the element is no row.
-      const row = inside || (text !== "" && squash(ownText(node.id)) !== "");
-      if (inside !== "own" && row) {
+      const shown = inside ? "" : squash(subtreeText(node.id));
+      // A card of headings and paragraphs has no text of its own: it gets a line
+      // with a ref and no text, and what it holds reads beneath it as usual.
+      const structural = !inside && shown !== "" && squash(ownText(node.id)) === "";
+      const text = structural ? "" : shown;
+      if (inside !== "own" && (inside || structural || text)) {
         const name = text ? `${quoted(text)} ` : "";
         if (text) words.push(text);
         emit(
@@ -1079,7 +1081,7 @@ export function outlinePage(
           onScreen,
           text || undefined,
         );
-        if (inside) {
+        if (inside || structural) {
           for (const child of node.childIds) walk(child, depth + 1, onScreen, check);
         } else {
           fold(node.id);

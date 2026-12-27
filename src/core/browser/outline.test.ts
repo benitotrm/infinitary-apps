@@ -714,7 +714,7 @@ describe("a row the page makes clickable without a role", () => {
     );
     expect(outline.text).toBe('heading "Product record" (level 1)\nclickable "MORE" [g1:e1]');
   });
-  it("reads a container the page listens on as its content, not as one row", () => {
+  it("gives a container of headings and paragraphs a ref and reads them beneath it", () => {
     const outline = outlinePage(
       tree({
         role: "RootWebArea",
@@ -738,7 +738,8 @@ describe("a row the page makes clickable without a role", () => {
       }),
       book(),
     );
-    expect(outline.text).not.toContain("clickable");
+    expect(outline.text).toMatch(/^clickable \[g1:e1\]\n {2}heading "Record"/);
+    expect(outline.text).not.toContain("Record Some words");
     expect(outline.text).toContain('heading "Record"');
     expect(outline.text).toContain("Some words");
   });
@@ -795,7 +796,7 @@ describe("a row the page makes clickable without a role", () => {
     );
     expect(outline.text).toBe('heading "Product record" (level 1)\nclickable "MORE" [g1:e1]');
   });
-  it("reads a table the page listens on row by row, not as one line", () => {
+  it("reads a table the page listens on row by row beneath a line with a ref", () => {
     const row = (name: string): Spec => ({
       role: "row",
       children: [{ role: "cell", children: [text(name)] }],
@@ -814,7 +815,8 @@ describe("a row the page makes clickable without a role", () => {
       }),
       book(),
     );
-    expect(outline.text).not.toContain("clickable");
+    expect(outline.text).toMatch(/^clickable \[g1:e1\]\n/);
+    expect(outline.text).not.toContain("Order 7 Order 8");
     expect(outline.text).toContain("Order 7");
     expect(outline.text).toContain("Order 8");
   });

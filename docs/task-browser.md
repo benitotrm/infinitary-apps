@@ -292,10 +292,9 @@ such as a `display: none` file field,
 does not count:
 its children are read as usual,
 so each marked row keeps its ref and what someone typed is held back as anywhere else.
-A marked element shows as a row only with text of its own,
-or with controls inside:
-a container the page listens on whose content is headings and paragraphs reads as those,
-without a row around them.
+A marked element reads its text as a row only with text of its own or with controls inside;
+a card or container the page listens on whose content is headings and paragraphs reads as `clickable [ref]` with no text,
+and those headings and paragraphs read beneath it on their own lines.
 An element Chrome leaves out of the accessibility tree,
 such as a `span` with only a pointer cursor,
 passes its mark to the nearest elements beneath it that the tree holds,
