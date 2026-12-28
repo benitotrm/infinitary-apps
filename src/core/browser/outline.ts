@@ -955,6 +955,16 @@ export function outlinePage(
     return node.childIds.map((child) => subtreeText(child, held)).join(" ");
   };
 
+  const holdsHiddenKey = (id: string, held = new Set<string>()): boolean => {
+    const node = byId.get(id);
+    if (!node || held.has(id)) return false;
+    held.add(id);
+    return (
+      (node.role === "StaticText" && namesHidden(node)) ||
+      node.childIds.some((child) => holdsHiddenKey(child, held))
+    );
+  };
+
   /**
    * Text a clickable element shows itself: reached through nothing but ignored
    * nodes and `PLAIN_TEXT_HOLDERS` (cells, inline text, wrappers). A heading,
@@ -1070,7 +1080,9 @@ export function outlinePage(
       const shown = inside ? "" : squash(subtreeText(node.id));
       // A card of headings and paragraphs has no text of its own: it gets a line
       // with a ref and no text, and what it holds reads beneath it as usual.
-      const structural = !inside && shown !== "" && squash(ownText(node.id)) === "";
+      // A key the page shows keeps its own line, whose ref `bring` points at.
+      const structural =
+        !inside && shown !== "" && (squash(ownText(node.id)) === "" || holdsHiddenKey(node.id));
       const text = structural ? "" : shown;
       if (inside !== "own" && (inside || structural || text)) {
         const name = text ? `${quoted(text)} ` : "";

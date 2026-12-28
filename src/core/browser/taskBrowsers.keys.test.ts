@@ -109,6 +109,31 @@ describe('a key the page shows after a handback (docs/task-browser.md, "A signed
     expect(read.text).toMatch(/text "Shown once"$/m);
   });
 
+  // Intent: a review finding on the clickable-row change: a row the page makes clickable must not take away the ref `bring` needs.
+  it("keeps the key's own line and ref when a clickable row shows it", async () => {
+    const { browser, page } = await shownKey();
+    page.nodeList = page.nodeList.map((one) =>
+      one.id === "3"
+        ? { ...one, target: 33 }
+        : one.id === "1"
+          ? { ...one, childIds: ["2", "7", "4"] }
+          : one,
+    );
+    page.nodeList.push({
+      id: "7",
+      role: "generic",
+      name: "",
+      ignored: false,
+      childIds: ["3"],
+      target: 77,
+      properties: { clickable: true },
+    });
+    const read = await browser.inspect({});
+    expect(read.text).toMatch(
+      /^clickable \[g\d+:e\d+\]\n {2}text "Your key: \[key hidden\]" \[g\d+:e\d+\]$/m,
+    );
+  });
+
   it("reads a full passage with the key hidden", async () => {
     const { browser } = await shownKey();
     const read = await browser.inspect({});
