@@ -482,6 +482,7 @@ const PLAIN_TEXT_HOLDERS = new Set([
   "generic",
   "none",
   "cell",
+  "LayoutTableCell",
   "gridcell",
   "columnheader",
   "rowheader",

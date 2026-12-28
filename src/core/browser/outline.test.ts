@@ -820,6 +820,27 @@ describe("a row the page makes clickable without a role", () => {
     expect(outline.text).toContain("Order 7");
     expect(outline.text).toContain("Order 8");
   });
+  // Chrome gives the cells of a table that is no data table the role LayoutTableCell.
+  it("keeps a marked row of a layout table as a row", () => {
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          {
+            role: "LayoutTableRow",
+            target: 5,
+            properties: { clickable: true },
+            children: [
+              { role: "LayoutTableCell", children: [text("Order 9")] },
+              { role: "LayoutTableCell", children: [text("Late")] },
+            ],
+          },
+        ],
+      }),
+      book(),
+    );
+    expect(outline.text).toBe('clickable "Order 9 Late" [g1:e1]');
+  });
   it("keeps a table row and a row of inline text as rows", () => {
     const outline = outlinePage(
       tree({
