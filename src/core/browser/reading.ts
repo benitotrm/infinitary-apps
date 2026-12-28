@@ -209,6 +209,9 @@ export function clickableFromSnapshot(
       ) {
         continue;
       }
+      // Chrome marks the text of an editable part as clickable too, but text is
+      // clicked through its element and only takes a mark from one the tree omits.
+      if (textAt(strings, nodes.nodeName?.[index]) === "#text") continue;
       const parent = parents[index];
       const inherited = parent !== undefined && pointer.has(parent);
       if (listening.has(index) || (pointer.has(index) && !inherited)) {

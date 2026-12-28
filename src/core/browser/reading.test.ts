@@ -272,6 +272,30 @@ describe("an element the page makes clickable without a role", () => {
     expect([...clickableFromSnapshot(snapshot, inTree)].sort()).toEqual([12, 13]);
   });
 
+  // Real Chrome marks the text inside a contenteditable as clickable too.
+  it("gives a text node no mark of its own when its element is in the tree", () => {
+    const editable = {
+      strings: ["div", "#text"],
+      documents: [
+        {
+          nodes: {
+            backendNodeId: [10, 11],
+            parentIndex: [-1, 0],
+            nodeName: [0, 1],
+            isClickable: { index: [1] },
+          },
+          layout: {
+            nodeIndex: [0, 1],
+            styles: [
+              [-1, -1, -1, -1, -1],
+              [-1, -1, -1, -1, -1],
+            ],
+          },
+        },
+      ],
+    };
+    expect([...clickableFromSnapshot(editable, new Set([10, 11]))]).toEqual([]);
+  });
   it("marks the accessibility node the row belongs to", () => {
     const row: BrowserNode = {
       id: "1",
