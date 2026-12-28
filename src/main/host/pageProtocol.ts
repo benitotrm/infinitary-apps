@@ -1225,6 +1225,10 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
             { computedStyles: [...SNAPSHOT_STYLES], includeDOMRects: false },
             sessionId,
           );
+          const drawn = applyDrawn(applyTyped(nodes, snapshot), {
+            drawnTyped: unreadTyped(snapshot, placed ? nodes : []),
+            drawnText: drawnText(snapshot, placed ? nodes : []),
+          });
           const marked = applyClickable(
             applyMarks(applyTextLayout(drawn, snapshot), marksFromSnapshot(snapshot)),
             clickableFromSnapshot(
