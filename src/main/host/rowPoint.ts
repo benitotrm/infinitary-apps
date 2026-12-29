@@ -19,9 +19,10 @@ export const ROW_POINT = `function () {
     }
     return false;
   };
+  // The element's border box, which is the one the host's quads give; a text node has its range.
   const range = document.createRange();
   range.selectNodeContents(this);
-  const box = range.getBoundingClientRect();
+  const box = text ? range.getBoundingClientRect() : this.getBoundingClientRect();
   const points = [];
   const walker = document.createTreeWalker(this, NodeFilter.SHOW_TEXT);
   for (let node = text ? this : walker.nextNode(); node; node = text ? null : walker.nextNode()) {

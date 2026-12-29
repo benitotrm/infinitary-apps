@@ -29,11 +29,13 @@ const ROWS = `<!doctype html><title>Fare rows</title>
 <style>body{font:20px sans-serif;margin:12px}.row{position:relative;width:500px;height:70px;line-height:70px;border:1px solid;margin:20px 0;padding-left:16px;box-sizing:border-box;cursor:pointer}.row button{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:inherit;cursor:pointer}</style>
 <div class="row" id="plain">Plain fare row</div>
 <div class="row" id="withbutton">Fare with button<button id="buy">Buy now</button></div>
+<div class="row" id="card" style="height:90px;line-height:normal;padding:16px"><a href="#title" id="title">Open this card title</a><br>Second line of the card</div>
+<div class="row" id="icon" aria-label="Close"><i style="display:inline-block;width:12px;height:12px"></i></div>
 <span id="more" style="cursor:pointer;display:inline-block;margin:10px">Show more</span>
 <div class="row" id="cell" tabindex="-1">Grid cell row</div>
 ${FRAME}
 <p id="got">Nothing clicked</p>
-<script>for(const row of document.querySelectorAll('.row'))row.addEventListener('click',e=>{if(e.isTrusted)got.textContent=(e.target.closest('button')?'button':'row')+' '+row.id});more.addEventListener('click',e=>{if(e.isTrusted)got.textContent='span more'});</script>`;
+<script>for(const row of document.querySelectorAll('.row'))row.addEventListener('click',e=>{if(e.isTrusted)got.textContent=(e.target.closest('button,a')?'control':'row')+' '+row.id});more.addEventListener('click',e=>{if(e.isTrusted)got.textContent='span more'});</script>`;
 
 /**
  * A list that moves its item as drag libraries do: on the page's next frame,
@@ -230,6 +232,20 @@ test("guarded browser actions use real input and photograph one element", async 
     expect(await pageSays(launched.app, `${url}rows`, "got")).toBe("row plain");
     await call("act", { action: "click", ref: rowRef("clickable [") });
     expect(await pageSays(launched.app, `${url}rows`, "got")).toBe("row withbutton");
+    // The card's padding sits between its border and its words, and its title is a link:
+    // the click lands on the card's second line, never on the link above it.
+    const cardLines = outline.split("\n");
+    const cardAt = cardLines.findIndex((one) => one.includes('link "Open this card title"'));
+    const cardRef = cardLines
+      .slice(0, cardAt)
+      .reverse()
+      .find((one) => one.trim().startsWith("clickable ["))
+      ?.match(/\[(g\d+:e\d+)\]/)?.[1];
+    if (!cardRef) throw new Error(`No ref for the card: ${outline}`);
+    await call("act", { action: "click", ref: cardRef });
+    expect(await pageSays(launched.app, `${url}rows`, "got")).toBe("row card");
+    await call("act", { action: "click", ref: rowRef('clickable "Close"') });
+    expect(await pageSays(launched.app, `${url}rows`, "got")).toBe("row icon");
     await call("act", { action: "click", ref: rowRef('clickable "Show more"') });
     expect(await pageSays(launched.app, `${url}rows`, "got")).toBe("span more");
     await call("act", { action: "click", ref: rowRef('clickable "Grid cell row"') });
