@@ -1086,7 +1086,7 @@ describe("a page's click mark beside what its role already says", () => {
     expect(outline.text).toBe('clickable "Close" [g1:e1]');
   });
 
-  it("gives a heading or an image the page makes clickable a ref", () => {
+  it("gives a heading or an image the page makes clickable a ref and keeps its role and level", () => {
     const outline = outlinePage(
       tree({
         role: "RootWebArea",
@@ -1103,7 +1103,9 @@ describe("a page's click mark beside what its role already says", () => {
       }),
       book(),
     );
-    expect(outline.text).toBe('clickable "Open the map" [g1:e1]\nclickable "Floor plan" [g1:e2]');
+    expect(outline.text).toBe(
+      'heading "Open the map" [g1:e1] (level 2)\nimage "Floor plan" [g1:e2]',
+    );
   });
 
   it("keeps the line and ref of each of two pointer-only texts with the same words", () => {
@@ -1150,5 +1152,41 @@ describe("a page's click mark beside what its role already says", () => {
       book(),
     );
     expect(card.text).toMatch(/^clickable \[g1:e1\]\n/);
+  });
+
+  it("keeps the ref of a row that only listens when it holds words and a control", () => {
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          {
+            role: "generic",
+            target: 5,
+            properties: { ...marked, listenOnly: true },
+            children: [text("Order 7"), { role: "button", name: "Cancel", target: 6 }],
+          },
+        ],
+      }),
+      book(),
+    );
+    expect(outline.text).toBe('clickable [g1:e1]\n  text "Order 7"\n  button "Cancel" [g1:e2]');
+  });
+
+  it("keeps the ref of a table row that only listens when a checkbox is all it holds", () => {
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          {
+            role: "row",
+            target: 5,
+            properties: { ...marked, listenOnly: true },
+            children: [{ role: "checkbox", name: "Select order 7", target: 6 }],
+          },
+        ],
+      }),
+      book(),
+    );
+    expect(outline.text).toMatch(/^clickable \[g1:e1\]\n/);
   });
 });

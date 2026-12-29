@@ -26,8 +26,11 @@ const ROWS = `<!doctype html><title>Fare rows</title>
 <style>body{font:20px sans-serif;margin:12px}.row{position:relative;width:500px;height:70px;line-height:70px;border:1px solid;margin:20px 0;padding-left:16px;box-sizing:border-box;cursor:pointer}.row button{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:inherit;cursor:pointer}</style>
 <div class="row" id="plain">Plain fare row</div>
 <div class="row" id="withbutton">Fare with button<button id="buy">Buy now</button></div>
+<span id="more" style="cursor:pointer;display:inline-block;margin:10px">Show more</span>
+<div class="row" id="cell" tabindex="-1">Grid cell row</div>
+<iframe id="inner" title="Same site" width="560" height="110" srcdoc="<style>body{margin:0;font:20px sans-serif}.row{position:relative;width:500px;height:70px;line-height:70px;border:1px solid;padding-left:16px;box-sizing:border-box;cursor:pointer}</style><div class='row' id='framed'>Framed fare row</div><script>framed.onclick=e=>{if(e.isTrusted)parent.document.getElementById('got').textContent='row framed'}</script>"></iframe>
 <p id="got">Nothing clicked</p>
-<script>for(const row of document.querySelectorAll('.row'))row.addEventListener('click',e=>{if(e.isTrusted)got.textContent=(e.target.closest('button')?'button':'row')+' '+row.id});</script>`;
+<script>for(const row of document.querySelectorAll('.row'))row.addEventListener('click',e=>{if(e.isTrusted)got.textContent=(e.target.closest('button')?'button':'row')+' '+row.id});more.addEventListener('click',e=>{if(e.isTrusted)got.textContent='span more'});</script>`;
 
 /**
  * A list that moves its item as drag libraries do: on the page's next frame,
@@ -224,6 +227,12 @@ test("guarded browser actions use real input and photograph one element", async 
     expect(await pageSays(launched.app, `${url}rows`, "got")).toBe("row plain");
     await call("act", { action: "click", ref: rowRef("clickable [") });
     expect(await pageSays(launched.app, `${url}rows`, "got")).toBe("row withbutton");
+    await call("act", { action: "click", ref: rowRef('clickable "Show more"') });
+    expect(await pageSays(launched.app, `${url}rows`, "got")).toBe("span more");
+    await call("act", { action: "click", ref: rowRef('clickable "Grid cell row"') });
+    expect(await pageSays(launched.app, `${url}rows`, "got")).toBe("row cell");
+    await call("act", { action: "click", ref: rowRef('clickable "Framed fare row"') });
+    expect(await pageSays(launched.app, `${url}rows`, "got")).toBe("row framed");
     await call("close");
   } finally {
     writeFileSync(info.outputPath("actions-transcript.txt"), transcript.join("\n\n"));

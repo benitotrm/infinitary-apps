@@ -301,10 +301,10 @@ does not count.
 A frame is never read as a row,
 and a row's words are never read through one.
 A dialog, table, list, form or named group the page listens on keeps its role and its name;
-a listening list item, table row or article is a row and reads `clickable "<its text>" [ref]`.
+a listening list item, table row or article is a row and reads `clickable "<its text>" [ref]`, with no text when it holds controls or blocks.
 A marked element reads its text as a row only with text of its own,
 or the label the page gives it when it shows none, such as an icon;
-a heading or an image the page makes clickable is a row too.
+a heading or an image the page makes clickable keeps its role and level and takes a ref, as `heading "<name>" [ref] (level 2)`.
 A card or container whose content is headings and paragraphs reads as `clickable [ref]` with no text when it shows a pointer cursor,
 and those headings and paragraphs read beneath it on their own lines;
 one that only listens, with no pointer cursor, gets no line at all (the mark is `listenOnly`),
@@ -315,7 +315,7 @@ A row's text is cut at 2,000 characters with `(cut short)`;
 and a wait or a find reads all of it too.
 A marked row whose text shows a hidden key reads the same way, `clickable [ref]` with no text, so the key keeps its own line and ref for `bring`.
 A click on a row lands where nothing inside it takes the click:
-the host looks for a point on the middle of each line of its words, then its middle, then a grid over its box,
+the host looks for a point on the middle of each line of its text nodes, then its middle, then a grid over its box, placed on the page whichever frame the row is in,
 where what lies there is the row itself and no control, frame or part with a pointer cursor of its own (`rowPoint`, `src/main/host/pageProtocol.ts`).
 When there is no such point the click is refused and says to use a ref inside the row.
 A row with neither a listener of its own nor a pointer cursor, such as one whose clicks the page handles further up with no cursor, gets no ref.

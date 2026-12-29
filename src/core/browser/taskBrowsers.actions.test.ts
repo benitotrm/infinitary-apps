@@ -261,6 +261,23 @@ describe("a click on a row the page makes clickable", () => {
     expect(page.effects).not.toContain("click 300,430");
   });
 
+  it("reads a row longer than a line in full through its ref", async () => {
+    const { browsers, pages } = harness();
+    const browser = browsers.forTask("t1");
+    await browser.navigate({ url: "http://localhost:5173" });
+    const page = pages[0] as FakePage;
+    withRow(page);
+    const long = `${"word ".repeat(600)}final-words`;
+    const words = page.nodeList.find((node) => node.target === 51) as BrowserNode;
+    words.name = long;
+    const look = (await browser.inspect({})).text;
+    const ref = /clickable ".*" \[(g1:e\d+)\] \(cut short\)/.exec(look)?.[1] ?? "";
+    expect(ref).not.toBe("");
+    const passage = await browser.inspect({ ref });
+    expect(passage.text).toContain("final-words");
+    expect(passage.text).not.toContain("(This line has no text.)");
+  });
+
   it("is refused, with no click, when every point of the row is a control or frame inside it", async () => {
     const { browsers, pages } = harness();
     const browser = browsers.forTask("t1");

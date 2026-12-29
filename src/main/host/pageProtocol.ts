@@ -1254,14 +1254,27 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
         if (!at || !objectId) return null;
         const frame = at.chain.length > 0 ? await frames.offset(at.chain, false) : undefined;
         if (frame === null) return null;
-        const answer = await sendTo<{ result?: { value?: { x: number; y: number } | null } }>(
+        // The row's top left from the browser's quads, which place an element of a
+        // frame from the same site on the page; the script measures in its own document.
+        const { quads } = await sendTo<{ quads?: number[][] }>(
+          "DOM.getContentQuads",
+          { backendNodeId: at.node },
+          at.sessionId,
+        );
+        const xs = (quads ?? []).flatMap((quad) => [quad[0], quad[2], quad[4], quad[6]]);
+        const ys = (quads ?? []).flatMap((quad) => [quad[1], quad[3], quad[5], quad[7]]);
+        if (xs.length === 0) return null;
+        const answer = await sendTo<{ result?: { value?: { dx: number; dy: number } | null } }>(
           "Runtime.callFunctionOn",
           { objectId, functionDeclaration: ROW_POINT, returnByValue: true },
           at.sessionId,
         );
-        const point = answer.result?.value;
-        if (!point) return "covered";
-        return { x: point.x + (frame?.x ?? 0), y: point.y + (frame?.y ?? 0) };
+        const offset = answer.result?.value;
+        if (!offset) return "covered";
+        return {
+          x: Math.min(...(xs as number[])) + (frame?.x ?? 0) + offset.dx,
+          y: Math.min(...(ys as number[])) + (frame?.y ?? 0) + offset.dy,
+        };
       } catch {
         return null;
       }

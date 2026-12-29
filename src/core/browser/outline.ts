@@ -445,9 +445,6 @@ export function unreadKeyOn(nodes: readonly BrowserNode[]): boolean {
 /** One line each, children folded into the line: a heading's or a button's text is its name. */
 const LEAVES = new Set([...CONTROLS, "heading", "image", "img", "math", "meter", "progressbar"]);
 
-/** Roles a page's click mark gives no row line to: their own lines already carry a ref or a state. */
-const NOT_ROWS = new Set([...CONTROLS, "math", "meter", "progressbar"]);
-
 /** Roles that frame what they hold: a line of their own, their content indented beneath. */
 const FRAMES = new Set([
   "navigation",
@@ -923,7 +920,10 @@ export function outlinePage(
     const name = squash(node.name);
     const parts = [node.role === "img" ? "image" : node.role];
     if (name) parts.push(quoted(name));
-    if (node.target !== undefined && (CONTROLS.has(node.role) || namesHidden(node))) {
+    if (
+      node.target !== undefined &&
+      (CONTROLS.has(node.role) || node.properties.clickable === true || namesHidden(node))
+    ) {
       parts.push(`[${refs.refFor(node.target, node.role, name, check)}]`);
     }
     const value = node.value === undefined ? "" : String(node.value);
@@ -1114,7 +1114,7 @@ export function outlinePage(
       node.properties.clickable === true &&
       node.target !== undefined &&
       node.role !== "RootWebArea" &&
-      !NOT_ROWS.has(node.role) &&
+      !LEAVES.has(node.role) &&
       !isFrame(node) &&
       !groupsContent(node)
     ) {
@@ -1129,8 +1129,13 @@ export function outlinePage(
         !inside && shown !== "" && (squash(ownText(node.id)) === "" || holdsHiddenKey(node.id));
       const full = structural ? "" : held;
       // A container that only listens, over blocks that read on their own lines,
-      // is no row; a pointer cursor says the page means it as one.
-      const container = node.properties.listenOnly === true && full === "";
+      // is no row; a pointer cursor says the page means it as one, and a list
+      // item, table row, article or element with words of its own is a row.
+      const container =
+        node.properties.listenOnly === true &&
+        full === "" &&
+        !ITEM_FRAMES.has(node.role) &&
+        squash(ownText(node.id)) === "";
       if (inside !== "own" && (inside || structural || full) && !container) {
         const text = squash(full);
         const name = text ? `${quoted(text)} ` : "";
