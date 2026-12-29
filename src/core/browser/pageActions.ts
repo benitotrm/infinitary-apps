@@ -211,6 +211,7 @@ export class PageActions {
             target.role === "clickable",
           );
           if (clicked === "covered") {
+            // i18n-exempt: the refusal is served to the crewmate's model.
             return refused(
               `Every part of ${labelOf(target)} that a click can reach is a control or frame inside it. Click a ref inside the row instead.`,
             );
