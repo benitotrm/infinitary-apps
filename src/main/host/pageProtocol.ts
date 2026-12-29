@@ -1246,23 +1246,20 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
     },
     box: boxOf,
     rowPoint: async (target) => {
-      // The row's box, scrolled into view, says whether it is there at all.
-      if (!(await boxOf(target))) return null;
+      if (!(await boxOf(target))) return null; // scrolls the row into view
       try {
         const at = frames.placeOf(target);
         const objectId = await objectOf(target);
-        if (!at || !objectId) return null;
-        const frame = at.chain.length > 0 ? await frames.offset(at.chain, false) : undefined;
-        if (frame === null) return null;
-        // The row's top left from the browser's quads, which place an element of a
-        // frame from the same site on the page; the script measures in its own document.
+        const frame = at?.chain.length ? await frames.offset(at.chain, false) : undefined;
+        if (!at || !objectId || frame === null) return null;
+        // Quads place a same-site frame's element on the page; the script measures in its own document.
         const { quads } = await sendTo<{ quads?: number[][] }>(
           "DOM.getContentQuads",
           { backendNodeId: at.node },
           at.sessionId,
         );
-        const xs = (quads ?? []).flatMap((quad) => [quad[0], quad[2], quad[4], quad[6]]);
-        const ys = (quads ?? []).flatMap((quad) => [quad[1], quad[3], quad[5], quad[7]]);
+        const xs = (quads ?? []).flatMap((q) => [q[0], q[2], q[4], q[6]]);
+        const ys = (quads ?? []).flatMap((q) => [q[1], q[3], q[5], q[7]]);
         if (xs.length === 0) return null;
         const answer = await sendTo<{ result?: { value?: { dx: number; dy: number } | null } }>(
           "Runtime.callFunctionOn",

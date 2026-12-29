@@ -22,13 +22,16 @@ const SITE = `<!doctype html><title>Browser actions</title>
  * a plain one, and one with a "Buy now" button in the middle of its box. A
  * click on either row says what the page received.
  */
+// biome-ignore lint/plugin/e2e-frame-door: a frame of the page's own site is this journey's subject, read by the crewmate's browser, never by the spec.
+const FRAME = `<iframe id="inner" title="Same site" width="560" height="110" srcdoc="<style>body{margin:0;font:20px sans-serif}.row{position:relative;width:500px;height:70px;line-height:70px;border:1px solid;padding-left:16px;box-sizing:border-box;cursor:pointer}</style><div class='row' id='framed'>Framed fare row</div><script>framed.onclick=e=>{if(e.isTrusted)parent.document.getElementById('got').textContent='row framed'}</script>"></iframe>`;
+
 const ROWS = `<!doctype html><title>Fare rows</title>
 <style>body{font:20px sans-serif;margin:12px}.row{position:relative;width:500px;height:70px;line-height:70px;border:1px solid;margin:20px 0;padding-left:16px;box-sizing:border-box;cursor:pointer}.row button{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:inherit;cursor:pointer}</style>
 <div class="row" id="plain">Plain fare row</div>
 <div class="row" id="withbutton">Fare with button<button id="buy">Buy now</button></div>
 <span id="more" style="cursor:pointer;display:inline-block;margin:10px">Show more</span>
 <div class="row" id="cell" tabindex="-1">Grid cell row</div>
-<iframe id="inner" title="Same site" width="560" height="110" srcdoc="<style>body{margin:0;font:20px sans-serif}.row{position:relative;width:500px;height:70px;line-height:70px;border:1px solid;padding-left:16px;box-sizing:border-box;cursor:pointer}</style><div class='row' id='framed'>Framed fare row</div><script>framed.onclick=e=>{if(e.isTrusted)parent.document.getElementById('got').textContent='row framed'}</script>"></iframe>
+${FRAME}
 <p id="got">Nothing clicked</p>
 <script>for(const row of document.querySelectorAll('.row'))row.addEventListener('click',e=>{if(e.isTrusted)got.textContent=(e.target.closest('button')?'button':'row')+' '+row.id});more.addEventListener('click',e=>{if(e.isTrusted)got.textContent='span more'});</script>`;
 
