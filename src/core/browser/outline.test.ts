@@ -10,6 +10,7 @@ import {
   REF_FROM_EARLIER_PAGE,
   RefBook,
   refusedRefWords,
+  rowTextOf,
   TEXT_SHOWN,
 } from "./outline";
 
@@ -663,7 +664,7 @@ describe("a row the page makes clickable without a role", () => {
           {
             role: "generic",
             target: 4,
-            properties: { clickable: true },
+            properties: { clickable: true, listenOnly: true },
             children: [row("Inbox", 5), row("Sent", 6)],
           },
         ],
@@ -774,7 +775,7 @@ describe("a row the page makes clickable without a role", () => {
           {
             role: "generic",
             target: 5,
-            properties: { clickable: true },
+            properties: { clickable: true, listenOnly: true },
             children: [
               {
                 role: "heading",
@@ -796,7 +797,7 @@ describe("a row the page makes clickable without a role", () => {
     );
     expect(outline.text).toBe('heading "Product record" (level 1)\nclickable "MORE" [g1:e1]');
   });
-  it("reads a table the page listens on row by row beneath a line with a ref", () => {
+  it("keeps a listening table as a table and reads its rows with no ref for the table", () => {
     const row = (name: string): Spec => ({
       role: "row",
       children: [{ role: "cell", children: [text(name)] }],
@@ -815,10 +816,7 @@ describe("a row the page makes clickable without a role", () => {
       }),
       book(),
     );
-    expect(outline.text).toMatch(/^clickable \[g1:e1\]\n/);
-    expect(outline.text).not.toContain("Order 7 Order 8");
-    expect(outline.text).toContain("Order 7");
-    expect(outline.text).toContain("Order 8");
+    expect(outline.text).toBe('table\n  row\n    text "Order 7"\n  row\n    text "Order 8"');
   });
   // Chrome gives the cells of a table that is no data table the role LayoutTableCell.
   it("keeps a marked row of a layout table as a row", () => {
@@ -915,5 +913,242 @@ describe("a row the page makes clickable without a role", () => {
       book(),
     );
     expect(outline.text).toBe('text "Plain"');
+  });
+});
+
+// Cases from a comment on pull request 2171.
+describe("a page's click mark beside what its role already says", () => {
+  const marked = { clickable: true };
+
+  it("never reads a marked frame as a row: its human check stays on its line and its controls", () => {
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          {
+            role: "Iframe",
+            name: "Widget containing a Cloudflare security challenge",
+            target: 61,
+            properties: marked,
+            frameUrl:
+              "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/turnstile/if/ov2",
+            children: [
+              {
+                role: "RootWebArea",
+                children: [{ role: "checkbox", name: "Verify you are human", target: 62 }],
+              },
+            ],
+          },
+        ],
+      }),
+      book(),
+    );
+    expect(outline.text).toContain("a human check, which only the captain answers");
+    expect(outline.text).not.toContain("clickable");
+    expect(outline.lines.some((line) => line.text.startsWith("clickable"))).toBe(false);
+  });
+
+  it("gives a wrapper around a human check no ref, so its middle is never the check", () => {
+    const refs = book();
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          {
+            role: "generic",
+            target: 5,
+            properties: marked,
+            children: [
+              {
+                role: "Iframe",
+                name: "Widget containing a Cloudflare security challenge",
+                target: 61,
+                frameUrl:
+                  "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/turnstile/if/ov2",
+                children: [
+                  {
+                    role: "RootWebArea",
+                    children: [
+                      { role: "StaticText", name: "Confirm you are human", children: [] },
+                      { role: "checkbox", name: "Verify you are human", target: 62 },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      }),
+      refs,
+    );
+    expect(outline.text).not.toMatch(/^clickable/m);
+    expect(outline.text).toContain("a human check");
+    expect(refs.resolve("g1:e1")).toMatchObject({ role: "checkbox", check: expect.any(String) });
+  });
+
+  it("keeps the name and role of a dialog the page listens on", () => {
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          {
+            role: "dialog",
+            name: "Delete project",
+            target: 5,
+            properties: marked,
+            children: [text("This cannot be undone.")],
+          },
+        ],
+      }),
+      book(),
+    );
+    expect(outline.text).toBe('dialog "Delete project"\n  text "This cannot be undone."');
+  });
+
+  it("keeps a named region as a frame and gives a clickable list item its own ref", () => {
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          {
+            role: "region",
+            name: "Offers",
+            target: 5,
+            properties: marked,
+            children: [
+              { role: "listitem", target: 6, properties: marked, children: [text("Basic plan")] },
+            ],
+          },
+        ],
+      }),
+      book(),
+    );
+    expect(outline.text).toBe('region "Offers"\n  clickable "Basic plan" [g1:e1]');
+  });
+
+  it("marks a long row's cut, searches its whole text and has the ref read it in full", () => {
+    const long = `${"word ".repeat(600)}final-words`;
+    const nodes = tree({
+      role: "RootWebArea",
+      children: [{ role: "generic", target: 5, properties: marked, children: [text(long)] }],
+    });
+    const outline = outlinePage(nodes, book());
+    expect(outline.text).toMatch(/^clickable ".*…" \[g1:e1\] \(cut short\)$/);
+    expect(outline.words).toContain("final-words");
+    const row = nodes.find((node) => node.target === 5);
+    if (!row) throw new Error("missing row");
+    expect(passageOf(row, book(), {}, undefined, rowTextOf(nodes, row.id))).toEqual({
+      hidden: false,
+      text: long.trim(),
+      omitted: 0,
+    });
+  });
+
+  it("gives a row that holds another clickable part its own line and ref, and the part its own", () => {
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          {
+            role: "generic",
+            target: 5,
+            properties: marked,
+            children: [
+              text("Quarterly report"),
+              { role: "StaticText", name: "Save", target: 7, properties: marked, children: [] },
+            ],
+          },
+        ],
+      }),
+      book(),
+    );
+    expect(outline.text).toBe(
+      'clickable [g1:e1]\n  text "Quarterly report"\n  clickable "Save" [g1:e2]',
+    );
+  });
+
+  it("reads an icon with only a label as a clickable line named by that label", () => {
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          {
+            role: "generic",
+            name: "Close",
+            target: 5,
+            properties: marked,
+            children: [{ role: "image", target: 6 }],
+          },
+        ],
+      }),
+      book(),
+    );
+    expect(outline.text).toBe('clickable "Close" [g1:e1]');
+  });
+
+  it("gives a heading or an image the page makes clickable a ref", () => {
+    const outline = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          {
+            role: "heading",
+            name: "Open the map",
+            target: 5,
+            properties: { ...marked, level: 2 },
+            children: [text("Open the map")],
+          },
+          { role: "image", name: "Floor plan", target: 6, properties: marked },
+        ],
+      }),
+      book(),
+    );
+    expect(outline.text).toBe('clickable "Open the map" [g1:e1]\nclickable "Floor plan" [g1:e2]');
+  });
+
+  it("keeps the line and ref of each of two pointer-only texts with the same words", () => {
+    const select = (target: number): Spec => ({
+      role: "StaticText",
+      name: "Select",
+      target,
+      properties: marked,
+      children: [],
+    });
+    const outline = outlinePage(
+      tree({ role: "RootWebArea", children: [select(5), select(6)] }),
+      book(),
+    );
+    expect(outline.text).toBe('clickable "Select" [g1:e1]\nclickable "Select" [g1:e2]');
+  });
+
+  it("gives no ref to a container that only listens over separate blocks, but keeps a card with a pointer cursor", () => {
+    const blocks: Spec[] = [
+      { role: "heading", name: "Plans", properties: { level: 2 }, children: [text("Plans")] },
+      { role: "paragraph", children: [text("Choose one.")] },
+    ];
+    const listening = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [
+          {
+            role: "generic",
+            target: 5,
+            properties: { ...marked, listenOnly: true },
+            children: blocks,
+          },
+        ],
+      }),
+      book(),
+    );
+    expect(listening.text).not.toContain("clickable");
+    expect(listening.text).toContain('heading "Plans" (level 2)');
+    const card = outlinePage(
+      tree({
+        role: "RootWebArea",
+        children: [{ role: "generic", target: 5, properties: marked, children: blocks }],
+      }),
+      book(),
+    );
+    expect(card.text).toMatch(/^clickable \[g1:e1\]\n/);
   });
 });

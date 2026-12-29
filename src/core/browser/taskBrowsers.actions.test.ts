@@ -215,6 +215,68 @@ describe('a frame on the page (docs/task-browser.md, "Frames")', () => {
   });
 });
 
+// Cases from a comment on pull request 2171.
+describe("a click on a row the page makes clickable", () => {
+  /** A row with a "Buy now" button in its middle: the row's words sit at its left. */
+  function withRow(page: FakePage): void {
+    const nodes = formNodes();
+    const root = nodes[0] as BrowserNode;
+    root.childIds = [...root.childIds, "6"];
+    nodes.push(
+      {
+        id: "6",
+        role: "generic",
+        name: "",
+        ignored: false,
+        childIds: ["7"],
+        target: 50,
+        properties: { clickable: true },
+      },
+      {
+        id: "7",
+        role: "StaticText",
+        name: "Fare details",
+        ignored: false,
+        childIds: [],
+        target: 51,
+        properties: {},
+      },
+    );
+    page.nodeList = nodes;
+    page.boxes.set(50, { x: 100, y: 400, width: 400, height: 60 });
+  }
+
+  it("lands where the host finds the row's own words, not in the middle of its box", async () => {
+    const { browsers, pages } = harness();
+    const browser = browsers.forTask("t1");
+    await browser.navigate({ url: "http://localhost:5173" });
+    const page = pages[0] as FakePage;
+    withRow(page);
+    page.rowPoints.set(50, { x: 140, y: 430 });
+    const look = (await browser.inspect({})).text;
+    expect(look).toContain('clickable "Fare details" [g1:e');
+    const ref = /clickable "Fare details" \[(g1:e\d+)\]/.exec(look)?.[1] ?? "";
+    await browser.act({ action: "click", ref });
+    expect(page.effects).toContain("click 140,430");
+    expect(page.effects).not.toContain("click 300,430");
+  });
+
+  it("is refused, with no click, when every point of the row is a control or frame inside it", async () => {
+    const { browsers, pages } = harness();
+    const browser = browsers.forTask("t1");
+    await browser.navigate({ url: "http://localhost:5173" });
+    const page = pages[0] as FakePage;
+    withRow(page);
+    page.rowPoints.set(50, "covered");
+    const look = (await browser.inspect({})).text;
+    const ref = /clickable "Fare details" \[(g1:e\d+)\]/.exec(look)?.[1] ?? "";
+    const before = [...page.effects];
+    const answer = await browser.act({ action: "click", ref });
+    expect(answer.text).toContain("Click a ref inside the row instead");
+    expect(page.effects).toEqual(before);
+  });
+});
+
 describe("a page that asks for a file", () => {
   /** A working copy with a file to attach, and a file outside it a link leads to. */
   function workingCopy(): { root: string; outside: string } {

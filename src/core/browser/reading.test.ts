@@ -6,6 +6,7 @@ import {
   applyScreen,
   applyTextLayout,
   clickableFromSnapshot,
+  clickableKinds,
   fullPageClip,
   isPageNoise,
   marksFromSnapshot,
@@ -361,13 +362,15 @@ describe("a label the page marks clickable", () => {
   ];
   const drawn = [0, 1, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16];
   const box = (id: number) =>
-    id === 12
-      ? [10, 10, 0, 0]
-      : id === 16
-        ? [10, 10, 0.1, 0.1]
-        : id === 14
-          ? [-9999, 10, 100, 20]
-          : [10, 10, 100, 20];
+    id === 0
+      ? [0, 0, 800, 600]
+      : id === 12
+        ? [10, 10, 0, 0]
+        : id === 16
+          ? [10, 10, 0.1, 0.1]
+          : id === 14
+            ? [-9999, 10, 100, 20]
+            : [10, 10, 100, 20];
   const snapshot = {
     strings,
     documents: [
@@ -405,5 +408,85 @@ describe("a label the page marks clickable", () => {
   it("keeps the mark of a label whose field is visibility hidden, has no size, is a fraction of a pixel or sits off the page", () => {
     const marked = clickableFromSnapshot(snapshot);
     expect([29, 31, 33, 35].map((id) => marked.has(id))).toEqual([true, true, true, true]);
+  });
+});
+
+// Cases from a comment on pull request 2171.
+describe("an element that is not a row though the page marks it", () => {
+  // Nodes (backend ids 40 to 46), in a page 800 by 2000:
+  //   html 40, body 41 (pointer cursor), div#root 42 filling 90% of the page and listening,
+  //   a card 43 that only listens, a card 44 with a pointer cursor and pointer-events none,
+  //   a card 45 with a pointer cursor, and a span 46 inside 44 that takes clicks again.
+  const strings = ["html", "body", "div", "pointer", "auto", "none", "default"];
+  const names = [0, 1, 2, 2, 2, 2, 2];
+  const box = (x: number, y: number, width: number, height: number) => [x, y, width, height];
+  const snapshot = {
+    strings,
+    documents: [
+      {
+        nodes: {
+          nodeName: names,
+          backendNodeId: [40, 41, 42, 43, 44, 45, 46],
+          parentIndex: [-1, 0, 1, 2, 2, 2, 4],
+          isClickable: { index: [2, 3] },
+        },
+        layout: {
+          nodeIndex: [0, 1, 2, 3, 4, 5, 6],
+          bounds: [
+            box(0, 0, 800, 2000),
+            box(0, 0, 800, 2000),
+            box(0, 0, 800, 1800),
+            box(10, 10, 300, 80),
+            box(10, 100, 300, 80),
+            box(10, 200, 300, 80),
+            box(20, 110, 50, 20),
+          ],
+          styles: [
+            [-1, -1, -1, -1, 4, 4],
+            [-1, -1, -1, -1, 3, 4],
+            [-1, -1, -1, -1, 3, 4],
+            [-1, -1, -1, -1, 4, 4],
+            [-1, -1, -1, -1, 3, 5],
+            [-1, -1, -1, -1, 3, 4],
+            [-1, -1, -1, -1, 3, 4],
+          ],
+        },
+      },
+    ],
+  };
+
+  it("gives no mark to the root, the body or an element that fills most of the page, though it listens", () => {
+    const marked = clickableFromSnapshot(snapshot);
+    expect([40, 41, 42].map((id) => marked.has(id))).toEqual([false, false, false]);
+  });
+
+  it("marks a card with its own pointer cursor, and a card that only listens as a listener", () => {
+    const kinds = clickableKinds(snapshot);
+    expect(kinds.get(43)).toBe("listener");
+    expect(kinds.get(45)).toBe("pointer");
+  });
+
+  it("gives no mark to an element with pointer-events none, which a click passes through", () => {
+    const marked = clickableFromSnapshot(snapshot);
+    expect(marked.has(44)).toBe(false);
+    expect(marked.has(46)).toBe(true);
+  });
+
+  it("tells the outline which marked nodes only listen", () => {
+    const [card] = applyClickable(
+      [
+        {
+          id: "1",
+          role: "generic",
+          name: "",
+          ignored: false,
+          childIds: [],
+          properties: {},
+          target: 43,
+        },
+      ],
+      clickableKinds(snapshot),
+    );
+    expect(card?.properties).toEqual({ clickable: true, listenOnly: true });
   });
 });

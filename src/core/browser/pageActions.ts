@@ -201,9 +201,20 @@ export class PageActions {
         }
         case "click": {
           const target = entry as RefEntry;
-          const clicked = await this.clickAt(browser, page, target.target, () => {
-            browser.did = `clicked ${nameOf(target)}`;
-          });
+          const clicked = await this.clickAt(
+            browser,
+            page,
+            target.target,
+            () => {
+              browser.did = `clicked ${nameOf(target)}`;
+            },
+            target.role === "clickable",
+          );
+          if (clicked === "covered") {
+            return refused(
+              `Every part of ${labelOf(target)} that a click can reach is a control or frame inside it. Click a ref inside the row instead.`,
+            );
+          }
           if (!clicked) return gone();
           lead = `Clicked ${labelOf(target)}.`;
           break;
@@ -340,15 +351,25 @@ export class PageActions {
   /**
    * Click a control at its place on the page, with no resize between
    * finding it and pressing it. `found` runs once it has a place, before
-   * the press; false when it has none.
+   * the press; false when it has none. A `row` the page makes clickable is
+   * pressed where nothing inside it takes the click, `covered` when nothing is.
    */
   private clickAt(
     browser: Browser,
     page: HostBrowserPage,
     target: number,
     found: () => void,
-  ): Promise<boolean> {
+    row = false,
+  ): Promise<boolean | "covered"> {
     return this.core.steadily(browser, async () => {
+      if (row && page.rowPoint) {
+        const point = await page.rowPoint(target);
+        if (point === "covered") return "covered";
+        if (!point) return false;
+        found();
+        await page.click(point);
+        return true;
+      }
       const box = await page.box(target);
       if (!box) return false;
       found();

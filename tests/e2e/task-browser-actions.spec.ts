@@ -18,6 +18,18 @@ const SITE = `<!doctype html><title>Browser actions</title>
 <script>let down=false;source.onpointerdown=e=>{down=e.isTrusted};target.onpointerup=e=>{if(down&&e.isTrusted)result.textContent='Dropped with real input';down=false};if(location.search==='?native'){source.draggable=true;target.ondragover=e=>e.preventDefault();target.ondrop=e=>{e.preventDefault();if(e.isTrusted)result.textContent='Dropped with native drag'};}</script>`;
 
 /**
+ * Two fare rows the page makes clickable with a pointer cursor and no role:
+ * a plain one, and one with a "Buy now" button in the middle of its box. A
+ * click on either row says what the page received.
+ */
+const ROWS = `<!doctype html><title>Fare rows</title>
+<style>body{font:20px sans-serif;margin:12px}.row{position:relative;width:500px;height:70px;line-height:70px;border:1px solid;margin:20px 0;padding-left:16px;box-sizing:border-box;cursor:pointer}.row button{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:inherit;cursor:pointer}</style>
+<div class="row" id="plain">Plain fare row</div>
+<div class="row" id="withbutton">Fare with button<button id="buy">Buy now</button></div>
+<p id="got">Nothing clicked</p>
+<script>for(const row of document.querySelectorAll('.row'))row.addEventListener('click',e=>{if(e.isTrusted)got.textContent=(e.target.closest('button')?'button':'row')+' '+row.id});</script>`;
+
+/**
  * A list that moves its item as drag libraries do: on the page's next frame,
  * forgetting a move no frame has drawn when the pointer lets go. It says how
  * many frames the page drew between the press and the release, and when the
@@ -64,6 +76,7 @@ test("guarded browser actions use real input and photograph one element", async 
   let port = 0;
   const server = createServer((req, res) => {
     if (req.url === "/frame-list") return res.end(slowList("Frame"));
+    if (req.url === "/rows") return res.end(ROWS);
     if (req.url !== "/list") return res.end(SITE);
     res.end(
       slowList(
@@ -197,6 +210,20 @@ test("guarded browser actions use real input and photograph one element", async 
         expect(Number(frames), outline).toBeLessThanOrEqual(3);
       }
     }
+
+    // Intent, comment on pull request 2171: a row the page makes clickable gets
+    // a ref, a click on it reaches the row itself, and never the button in its middle.
+    outline = (await call("navigate", { url: `${url}rows` })).text;
+    const rowRef = (words: string) => {
+      const line = outline.split("\n").find((one) => one.trim().startsWith(words));
+      const found = line?.match(/\[(g\d+:e\d+)\]/)?.[1];
+      if (!found) throw new Error(`No ref for ${words}: ${outline}`);
+      return found;
+    };
+    await call("act", { action: "click", ref: rowRef('clickable "Plain fare row"') });
+    expect(await pageSays(launched.app, `${url}rows`, "got")).toBe("row plain");
+    await call("act", { action: "click", ref: rowRef("clickable [") });
+    expect(await pageSays(launched.app, `${url}rows`, "got")).toBe("row withbutton");
     await call("close");
   } finally {
     writeFileSync(info.outputPath("actions-transcript.txt"), transcript.join("\n\n"));

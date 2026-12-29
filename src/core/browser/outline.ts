@@ -445,6 +445,9 @@ export function unreadKeyOn(nodes: readonly BrowserNode[]): boolean {
 /** One line each, children folded into the line: a heading's or a button's text is its name. */
 const LEAVES = new Set([...CONTROLS, "heading", "image", "img", "math", "meter", "progressbar"]);
 
+/** Roles a page's click mark gives no row line to: their own lines already carry a ref or a state. */
+const NOT_ROWS = new Set([...CONTROLS, "math", "meter", "progressbar"]);
+
 /** Roles that frame what they hold: a line of their own, their content indented beneath. */
 const FRAMES = new Set([
   "navigation",
@@ -476,6 +479,17 @@ const FRAMES = new Set([
 
 /** Named only, a group or region is a frame too; unnamed it says nothing. */
 const NAMED_FRAMES = new Set(["group", "region"]);
+
+/** Frame roles that are one item of a collection: marked clickable, each is a row. */
+const ITEM_FRAMES = new Set(["listitem", "row", "article"]);
+
+/** Whether a node frames content (a dialog, table, list or named group) rather than being one row. */
+function groupsContent(node: BrowserNode): boolean {
+  return (
+    (FRAMES.has(node.role) && !ITEM_FRAMES.has(node.role)) ||
+    (NAMED_FRAMES.has(node.role) && node.name !== "")
+  );
+}
 
 /** Roles that only hold a row's own text: a cell, or text shown in a way (strong, time, a label). */
 const PLAIN_TEXT_HOLDERS = new Set([
@@ -608,6 +622,8 @@ export function passageOf(
   refs: RefBook,
   options: OutlineOptions = {},
   rule: PageKeyRule = pageKeyRule([page]),
+  /** The words a row with no name of its own shows, read from the page it sits in. */
+  rowText?: string,
 ): { hidden: true } | { hidden: false; text: string; omitted: number } {
   // What the crewmate typed is matched before a key in it is hidden: hidden, it never matches.
   const typed = page.value === undefined ? "" : String(page.value);
@@ -617,7 +633,7 @@ export function passageOf(
   if (HIDDEN_VALUE.test(value) || (options.typedOnly && typedInto(node) && !own)) {
     return { hidden: true };
   }
-  const raw = FIELDS.has(node.role) && value ? value : node.name;
+  const raw = FIELDS.has(node.role) && value ? value : node.name || rowText || "";
   const text = raw
     .replace(/\r\n/g, "\n")
     .replace(/[ \t]+\n/g, "\n")
@@ -629,6 +645,23 @@ export function passageOf(
     text: cutText(text, FULL_TEXT_MAX),
     omitted: text.length - FULL_TEXT_MAX,
   };
+}
+
+/**
+ * The words a clickable row shows, whole, as its line reads them before any cut:
+ * its text beneath, never through a frame, whose words are another document's.
+ */
+export function rowTextOf(nodes: readonly BrowserNode[], id: string): string {
+  const byId = new Map(nodes.map((node) => [node.id, node]));
+  const held = new Set<string>();
+  const read = (at: string): string => {
+    const node = byId.get(at);
+    if (!node || held.has(at) || isFrame(node)) return "";
+    held.add(at);
+    if (node.role === "StaticText") return node.name;
+    return node.childIds.map(read).join(" ");
+  };
+  return flat(read(id));
 }
 
 function quoted(text: string): string {
@@ -979,6 +1012,8 @@ export function outlinePage(
     return node.childIds
       .map((child) => {
         const next = byId.get(child);
+        // A part the page makes clickable on its own reads as its own line.
+        if (next?.properties.clickable === true) return "";
         const plain = next && (next.ignored || PLAIN_TEXT_HOLDERS.has(next.role));
         return plain ? ownText(child, held) : next?.role === "StaticText" ? next.name : "";
       })
@@ -986,12 +1021,12 @@ export function outlinePage(
   };
 
   /**
-   * What sits beneath a clickable element: `own` for editable text or another
-   * marked element, which the normal walk must read itself (the first keeps what
-   * someone typed out of the line, the second keeps its own ref), except a marked
-   * element Chrome gives ignored and with no text, such as a hidden field, which
-   * has no line to keep; else `control`
-   * for a control with a ref of its own.
+   * What sits beneath a clickable element: `own` for editable text or a frame,
+   * which the normal walk must read itself (the first keeps what someone typed
+   * out of the line, the second keeps its human check and its own document);
+   * else `control` for a control or another marked element, each with a ref of
+   * its own, except a marked element Chrome gives ignored and with no text,
+   * such as a hidden field, which has no line to keep.
    */
   const beneath = (id: string, held = new Set<string>()): "own" | "control" | undefined => {
     const node = byId.get(id);
@@ -1011,8 +1046,10 @@ export function outlinePage(
       // it gets no line, so it is no row for the one around it.
       const row =
         next.properties.clickable === true && (!next.ignored || squash(subtreeText(child)));
-      if (typedInto(next) || row) {
-        return "own";
+      if (typedInto(next) || isFrame(next)) return "own";
+      if (row) {
+        found = "control";
+        continue;
       }
       const deeper = beneath(child, held);
       if (deeper === "own") return "own";
@@ -1047,8 +1084,9 @@ export function outlinePage(
       if (text) {
         // A wait for words reads the passage, not only the cut line.
         words.push(flat(node.name));
-        // A label read right after its control says nothing new.
-        if (!namesLine(lastLine(), text)) {
+        // A label read right after its control says nothing new, but a text
+        // with a ref of its own is a line of its own, even beside one like it.
+        if (node.properties.clickable === true || !namesLine(lastLine(), text)) {
           // Text whose element Chrome left out of the tree carries that element's mark.
           const role = node.properties.clickable === true ? "clickable" : "text";
           const ref =
@@ -1070,34 +1108,44 @@ export function outlinePage(
     }
     // A row the page makes clickable with no role: a line with a ref. A label
     // reaches here only when its field is not drawn (`clickableFromSnapshot`).
+    // A control keeps its own line, a frame its human check and its own
+    // document, and a dialog, table or named group the name that frames it.
     if (
       node.properties.clickable === true &&
       node.target !== undefined &&
       node.role !== "RootWebArea" &&
-      !LEAVES.has(node.role)
+      !NOT_ROWS.has(node.role) &&
+      !isFrame(node) &&
+      !groupsContent(node)
     ) {
       const inside = beneath(node.id);
-      const shown = inside ? "" : squash(subtreeText(node.id));
+      const shown = inside ? "" : flat(subtreeText(node.id));
+      // An element with no words of its own, such as an icon, reads by its label.
+      const held = shown || (inside ? "" : flat(node.name));
       // A card of headings and paragraphs has no text of its own: it gets a line
       // with a ref and no text, and what it holds reads beneath it as usual.
       // A key the page shows keeps its own line, whose ref `bring` points at.
       const structural =
         !inside && shown !== "" && (squash(ownText(node.id)) === "" || holdsHiddenKey(node.id));
-      const text = structural ? "" : shown;
-      if (inside !== "own" && (inside || structural || text)) {
+      const full = structural ? "" : held;
+      // A container that only listens, over blocks that read on their own lines,
+      // is no row; a pointer cursor says the page means it as one.
+      const container = node.properties.listenOnly === true && full === "";
+      if (inside !== "own" && (inside || structural || full) && !container) {
+        const text = squash(full);
         const name = text ? `${quoted(text)} ` : "";
-        if (text) words.push(text);
+        // A wait for words reads the whole passage, not only the cut line.
+        if (full) words.push(full);
+        const cut = cutShort(full) ? ` (${CUT_SHORT})` : "";
         emit(
           depth,
-          `clickable ${name}[${refs.refFor(node.target, "clickable", text, check)}]${annotation(node, marks)}`,
+          `clickable ${name}[${refs.refFor(node.target, "clickable", text, check)}]${annotation(node, marks)}${cut}`,
           "clickable",
           onScreen,
-          text || undefined,
+          full || undefined,
         );
         if (inside || structural) {
           for (const child of node.childIds) walk(child, depth + 1, onScreen, check);
-        } else {
-          fold(node.id);
         }
         return;
       }

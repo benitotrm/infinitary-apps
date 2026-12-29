@@ -38,6 +38,7 @@ export const SNAPSHOT_STYLES = [
   "overlay",
   "-webkit-user-modify",
   "cursor",
+  "pointer-events",
 ] as const;
 
 /**
@@ -182,7 +183,18 @@ export function clickableFromSnapshot(
   snapshot: PageSnapshot,
   inTree?: ReadonlySet<number>,
 ): Set<number> {
-  const clickable = new Set<number>();
+  return new Set(clickableKinds(snapshot, inTree).keys());
+}
+
+/** What makes an element clickable: its own pointer cursor, or only a listener. */
+export type ClickableKind = "pointer" | "listener";
+
+/** `clickableFromSnapshot`, each element with what marks it. */
+export function clickableKinds(
+  snapshot: PageSnapshot,
+  inTree?: ReadonlySet<number>,
+): Map<number, ClickableKind> {
+  const clickable = new Map<number, ClickableKind>();
   const strings = snapshot.strings ?? [];
   for (const document of snapshot.documents ?? []) {
     const nodes = document.nodes;
@@ -194,9 +206,10 @@ export function clickableFromSnapshot(
     for (const node of document.layout?.nodeIndex ?? []) {
       if (style(node, "cursor") === "pointer") pointer.add(node);
     }
+    const covering = coveringPage(document);
     const listening = new Set(nodes.isClickable?.index ?? []);
     const fieldsShown = shownFields(document, strings);
-    const absent = new Set<number>();
+    const absent = new Map<number, ClickableKind>();
     for (let index = 0; index < ids.length; index += 1) {
       const id = ids[index];
       if (id === undefined) continue;
@@ -212,11 +225,24 @@ export function clickableFromSnapshot(
       // Chrome marks the text of an editable part as clickable too, but text is
       // clicked through its element and only takes a mark from one the tree omits.
       if (textAt(strings, nodes.nodeName?.[index]) === "#text") continue;
+      // A click on an element that takes none goes to what lies behind it; a
+      // listener on the root, body, main or an element that fills most of the
+      // page is the page's own delegation. Neither is a row, and a child that
+      // shows the cursor then shows it for itself, which the next lines judge.
+      if (
+        style(index, "pointer-events") === "none" ||
+        covering(index) ||
+        /^(HTML|BODY|MAIN)$/i.test(textAt(strings, nodes.nodeName?.[index]))
+      ) {
+        pointer.delete(index);
+        continue;
+      }
       const parent = parents[index];
       const inherited = parent !== undefined && pointer.has(parent);
       if (listening.has(index) || (pointer.has(index) && !inherited)) {
-        if (!inTree || inTree.has(id)) clickable.add(id);
-        else absent.add(index);
+        const kind = pointer.has(index) ? "pointer" : "listener";
+        if (!inTree || inTree.has(id)) clickable.set(id, kind);
+        else absent.set(index, kind);
       }
     }
     // A parent comes before its children in the snapshot, so one pass reaches every depth.
@@ -224,11 +250,32 @@ export function clickableFromSnapshot(
       const id = ids[index];
       const parent = parents[index];
       if (id === undefined || parent === undefined || !absent.has(parent)) continue;
-      if (inTree?.has(id)) clickable.add(id);
-      else absent.add(index);
+      const kind = absent.get(parent);
+      if (inTree?.has(id)) clickable.set(id, kind ?? "pointer");
+      else absent.set(index, kind ?? "pointer");
     }
   }
   return clickable;
+}
+
+/** Share of the page's area an element may fill and still be a row; above it, it is the page. */
+const PAGE_SHARE = 0.6;
+
+/** Whether an element of the document fills most of the page it sits in. */
+function coveringPage(document: SnapshotDocument): (node: number) => boolean {
+  const { nodeIndex = [], bounds = [] } = document.layout ?? {};
+  let width = 0;
+  let height = 0;
+  for (const [x = 0, y = 0, w = 0, h = 0] of bounds) {
+    width = Math.max(width, x + w);
+    height = Math.max(height, y + h);
+  }
+  const area = new Map<number, number>();
+  nodeIndex.forEach((node, at) => {
+    const [, , w = 0, h = 0] = bounds[at] ?? [];
+    area.set(node, w * h);
+  });
+  return (node) => width * height > 0 && (area.get(node) ?? 0) >= width * height * PAGE_SHARE;
 }
 
 const FIELDS = new Set(["INPUT", "SELECT", "TEXTAREA"]);
@@ -296,14 +343,18 @@ function shownFields(
 /** Mark each node whose element the page makes clickable, so the outline can give it a ref. */
 export function applyClickable(
   nodes: readonly BrowserNode[],
-  clickable: ReadonlySet<number>,
+  clickable: ReadonlySet<number> | ReadonlyMap<number, ClickableKind>,
 ): BrowserNode[] {
   if (clickable.size === 0) return [...nodes];
-  return nodes.map((node) =>
-    node.target !== undefined && clickable.has(node.target)
-      ? { ...node, properties: { ...node.properties, clickable: true } }
-      : node,
-  );
+  const kinds = clickable instanceof Map ? clickable : undefined;
+  return nodes.map((node) => {
+    if (node.target === undefined || !clickable.has(node.target)) return node;
+    const listenOnly = kinds?.get(node.target) === "listener";
+    return {
+      ...node,
+      properties: { ...node.properties, clickable: true, ...(listenOnly ? { listenOnly } : {}) },
+    };
+  });
 }
 
 function textAt(strings: string[], index: number | undefined): string {

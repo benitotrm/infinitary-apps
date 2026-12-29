@@ -494,6 +494,13 @@ export type HostBrowserPage = {
   nodes: () => Promise<BrowserNode[]>;
   /** Scroll an element into view and answer its box; null when it has none. */
   box: (target: number) => Promise<HostBrowserBox | null>;
+  /**
+   * Where a click on a row the page makes clickable reaches the row itself:
+   * a point of its words, or of its box, that no control or frame inside it
+   * covers, with the row scrolled into view. `covered` when no such point
+   * exists; null when the row has no box.
+   */
+  rowPoint?: (target: number) => Promise<{ x: number; y: number } | "covered" | null>;
   /** Give a file field these files, as a person's pick in a picker would. */
   setFiles: (target: number, paths: readonly string[]) => Promise<void>;
   /** A real left click at a point of the viewport. */

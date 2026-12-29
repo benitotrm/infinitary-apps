@@ -7,7 +7,7 @@ import {
   applyScreen,
   applyTextLayout,
   applyTyped,
-  clickableFromSnapshot,
+  clickableKinds,
   drawnText,
   fullPageClip,
   marksFromSnapshot,
@@ -77,6 +77,42 @@ const SELECT_ALL = `function () {
   const selection = getSelection();
   selection.removeAllRanges();
   selection.addRange(range);
+}`;
+
+/**
+ * A point on the row (`this`) that reaches the row itself: first the middle of
+ * each line of its words, then its middle, then a grid over its box. A point is
+ * covered when what lies there is a control, a frame or a part with a pointer
+ * cursor of its own inside the row, since a click there is that part's.
+ */
+const ROW_POINT = `function () {
+  const row = this;
+  const inner = "a,button,input,select,textarea,summary,label,iframe,frame,embed,object,video,audio,[contenteditable],[role=button],[role=link],[role=checkbox],[role=menuitem],[role=tab],[role=switch],[role=radio],[role=option],[role=textbox],[tabindex]";
+  const covered = (hit) => {
+    for (let el = hit; el && el !== row; el = el.parentElement) {
+      if (el.matches(inner)) return true;
+      const parent = el.parentElement;
+      if (parent && getComputedStyle(el).cursor === "pointer" && getComputedStyle(parent).cursor !== "pointer") return true;
+    }
+    return false;
+  };
+  const points = [];
+  const range = document.createRange();
+  range.selectNodeContents(row);
+  for (const rect of range.getClientRects()) {
+    points.push([rect.left + rect.width / 2, rect.top + rect.height / 2]);
+  }
+  const box = row.getBoundingClientRect();
+  points.push([box.left + box.width / 2, box.top + box.height / 2]);
+  for (const fy of [0.25, 0.5, 0.75]) for (const fx of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+    points.push([box.left + box.width * fx, box.top + box.height * fy]);
+  }
+  for (const [x, y] of points) {
+    if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+    const hit = document.elementFromPoint(x, y);
+    if (hit && row.contains(hit) && !covered(hit)) return { x, y };
+  }
+  return null;
 }`;
 
 /** Choose a list's option by label (or value), as a person's pick would announce it. */
@@ -1044,6 +1080,7 @@ export type ProtocolCommands = Pick<
   HostBrowserPage,
   | "nodes"
   | "box"
+  | "rowPoint"
   | "setFiles"
   | "click"
   | "hover"
@@ -1231,7 +1268,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
           });
           const marked = applyClickable(
             applyMarks(applyTextLayout(drawn, snapshot), marksFromSnapshot(snapshot)),
-            clickableFromSnapshot(
+            clickableKinds(
               snapshot,
               new Set(nodes.flatMap((node) => (node.target === undefined ? [] : [node.target]))),
             ),
@@ -1243,6 +1280,27 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       });
     },
     box: boxOf,
+    rowPoint: async (target) => {
+      // The row's box, scrolled into view, says whether it is there at all.
+      if (!(await boxOf(target))) return null;
+      try {
+        const at = frames.placeOf(target);
+        const objectId = await objectOf(target);
+        if (!at || !objectId) return null;
+        const frame = at.chain.length > 0 ? await frames.offset(at.chain, false) : undefined;
+        if (frame === null) return null;
+        const answer = await sendTo<{ result?: { value?: { x: number; y: number } | null } }>(
+          "Runtime.callFunctionOn",
+          { objectId, functionDeclaration: ROW_POINT, returnByValue: true },
+          at.sessionId,
+        );
+        const point = answer.result?.value;
+        if (!point) return "covered";
+        return { x: point.x + (frame?.x ?? 0), y: point.y + (frame?.y ?? 0) };
+      } catch {
+        return null;
+      }
+    },
     setFiles: async (target, paths) => {
       const { sessionId, node } = placed(target);
       await sendTo("DOM.setFileInputFiles", { backendNodeId: node, files: [...paths] }, sessionId);

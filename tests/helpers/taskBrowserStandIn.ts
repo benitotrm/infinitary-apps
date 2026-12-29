@@ -260,6 +260,13 @@ export class FakePage implements HostBrowserPage {
     await this.pendingBox;
     return this.boxes.get(target) ?? null;
   };
+  /** Where a click reaches a row the page makes clickable: set per element; the middle of its box when unset. */
+  rowPoints = new Map<number, { x: number; y: number } | "covered">();
+  rowPoint = async (target: number) => {
+    const box = await this.box(target);
+    if (!box) return null;
+    return this.rowPoints.get(target) ?? { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
   click = async (point: { x: number; y: number }) => {
     this.effects.push(`click ${point.x},${point.y}`);
   };

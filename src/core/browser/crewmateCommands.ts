@@ -41,6 +41,7 @@ import {
   type RefEntry,
   type RefStanding,
   refusedRefWords,
+  rowTextOf,
   typedHidden,
   unreadKeyOn,
   unreadTypedOn,
@@ -956,7 +957,10 @@ export class CrewmateCommands {
         `${labelOf(entry)} is not on the page now (hidden or removed); run ${browserCommand("snapshot")} to see the page as it is.`,
       );
     }
-    const passage = passageOf(onPage, browser.current.refs, options, pageKeyRule(page));
+    // A row the page makes clickable has no name of its own: its words are its text.
+    const rowText =
+      entry.role === "clickable" && node.name === "" ? rowTextOf(nodes, node.id) : undefined;
+    const passage = passageOf(onPage, browser.current.refs, options, pageKeyRule(page), rowText);
     if (passage.hidden) {
       return answer(browser, `${labelOf(entry)} ${HIDDEN_VALUE_WORDS}.`, {
         kind: "around",

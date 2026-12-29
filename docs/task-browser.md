@@ -279,23 +279,46 @@ and marks an element with a listener at any depth and,
 for the cursor,
 only the outermost element showing it (`clickableFromSnapshot`,
 `src/core/browser/reading.ts`).
-A row that holds a control,
+A row that holds a control or another marked part,
 marked by Chrome or not,
 reads as `clickable [ref]` with its children beneath,
-so the control keeps its own line and ref;
+so each part keeps its own line and ref;
 the page's own document,
 which Chrome marks when it listens for clicks,
 gets no line.
-An element that holds another marked element or editable text gets no line of its own,
-except that a marked element Chrome gives ignored and with no text,
-such as a `display: none` file field,
-does not count:
+So does an element that fills most of the page,
+the root, `body` and `main` included,
+and an element with `pointer-events: none`,
+which takes no click:
+neither is marked (`clickableFromSnapshot`).
+An element that holds editable text or a frame gets no line of its own:
 its children are read as usual,
-so each marked row keeps its ref and what someone typed is held back as anywhere else.
-A marked element reads its text as a row only with text of its own;
-a card or container the page listens on whose content is headings and paragraphs reads as `clickable [ref]` with no text,
-and those headings and paragraphs read beneath it on their own lines.
+so what someone typed is held back as anywhere else,
+and a frame keeps its human check and its own document.
+A marked element Chrome gives ignored and with no text,
+such as a `display: none` file field,
+does not count.
+A frame is never read as a row,
+and a row's words are never read through one.
+A dialog, table, list, form or named group the page listens on keeps its role and its name;
+a listening list item, table row or article is a row and reads `clickable "<its text>" [ref]`.
+A marked element reads its text as a row only with text of its own,
+or the label the page gives it when it shows none, such as an icon;
+a heading or an image the page makes clickable is a row too.
+A card or container whose content is headings and paragraphs reads as `clickable [ref]` with no text when it shows a pointer cursor,
+and those headings and paragraphs read beneath it on their own lines;
+one that only listens, with no pointer cursor, gets no line at all (the mark is `listenOnly`),
+since a listener on an app's root `div` would otherwise give one line to the page.
+Two texts with the same words each keep their line and ref when each is marked.
+A row's text is cut at 2,000 characters with `(cut short)`;
+`infinitary-browser-axi snapshot` with its ref reads the whole text (`rowTextOf`),
+and a wait or a find reads all of it too.
 A marked row whose text shows a hidden key reads the same way, `clickable [ref]` with no text, so the key keeps its own line and ref for `bring`.
+A click on a row lands where nothing inside it takes the click:
+the host looks for a point on the middle of each line of its words, then its middle, then a grid over its box,
+where what lies there is the row itself and no control, frame or part with a pointer cursor of its own (`rowPoint`, `src/main/host/pageProtocol.ts`).
+When there is no such point the click is refused and says to use a ref inside the row.
+A row with neither a listener of its own nor a pointer cursor, such as one whose clicks the page handles further up with no cursor, gets no ref.
 An element Chrome leaves out of the accessibility tree,
 such as a `span` with only a pointer cursor,
 passes its mark to the nearest elements beneath it that the tree holds,
