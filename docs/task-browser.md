@@ -316,7 +316,8 @@ and a wait or a find reads all of it too.
 A marked row whose text shows a hidden key reads the same way, `clickable [ref]` with no text, so the key keeps its own line and ref for `bring`.
 A click on a row lands where nothing inside it takes the click:
 the host looks for a point on the middle of each line of its text nodes, then its middle, then a grid over its box, placed on the page whichever frame the row is in,
-where what lies there is the row itself and no control, frame or part with a pointer cursor of its own (`rowPoint`, `src/main/host/pageProtocol.ts`).
+where what lies there is the row itself and no control, frame, part with a pointer cursor of its own,
+or part the last read showed clickable, as a star drawn with a listener alone (`rowPoint`, `src/main/host/rowPoint.ts`).
 When there is no such point the click is refused and says to use a ref inside the row.
 A row with neither a listener of its own nor a pointer cursor, such as one whose clicks the page handles further up with no cursor, gets no ref.
 An element Chrome leaves out of the accessibility tree,

@@ -318,6 +318,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "an older Chrome or Edge on a Mac opens the task browser in the next installed browser or the built-in engine, logged as too-old",
     ),
   },
+  "src/main/host/rowPoint.ts": {
+    MARKED_PARTS_LIMIT: physical("parts past the first 300 marked ones can take a row click; the outline still gives each its own ref"),
+  },
   "src/main/host/pageProtocol.ts": {
     FULL_PAGE_MAX_HEIGHT: physical("cut at 8,000 px without saying so; scroll and photograph the rest"),
   },

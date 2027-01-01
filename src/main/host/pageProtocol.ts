@@ -37,7 +37,7 @@ import { focusedField } from "./pageField";
 import { answerScript, type Holding, holdPage, newHolding } from "./pageHold";
 import { inputsBesideStill, takeStill, WATCH_QUALITY } from "./pageStill";
 import { cropPng } from "./pngCrop";
-import { ROW_POINT } from "./rowPoint";
+import { rowPointCall } from "./rowPoint";
 import { PageFrames, type SessionSend } from "./taskBrowserFrames";
 import { type ProtocolSend, wheelScroll } from "./wheelScroll";
 
@@ -1067,6 +1067,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
   const sendTo = inputsBesideStill(page.sendTo, state);
   const send = pageSend({ ...page, sendTo });
   const { frames } = state;
+  const markedParts = new Map<string, number[]>(); // per session: what its last read showed clickable
 
   /** The session and the browser's own number for the element a core number names. */
   const placed = (target: number): { sessionId: string | undefined; node: number } => {
@@ -1231,6 +1232,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
             drawnTyped: unreadTyped(snapshot, placed ? nodes : []),
             drawnText: drawnText(snapshot, placed ? nodes : []),
           });
+          markedParts.set(sessionId ?? "", [...clickableKinds(snapshot).keys()]);
           const marked = applyClickable(
             applyMarks(applyTextLayout(drawn, snapshot), marksFromSnapshot(snapshot)),
             clickableKinds(
@@ -1263,7 +1265,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
         if (xs.length === 0) return null;
         const answer = await sendTo<{ result?: { value?: { dx: number; dy: number } | null } }>(
           "Runtime.callFunctionOn",
-          { objectId, functionDeclaration: ROW_POINT, returnByValue: true },
+          await rowPointCall(sendTo, objectId, markedParts.get(at.sessionId ?? ""), at.sessionId),
           at.sessionId,
         );
         const offset = answer.result?.value;

@@ -33,9 +33,10 @@ const ROWS = `<!doctype html><title>Fare rows</title>
 <div class="row" id="icon" aria-label="Close"><i style="display:inline-block;width:12px;height:12px"></i></div>
 <span id="more" style="cursor:pointer;display:inline-block;margin:10px">Show more</span>
 <div class="row" id="cell" tabindex="-1">Grid cell row</div>
+<div class="row" id="starred"><span id="star">&#9733;</span> Starred fare row</div>
 ${FRAME}
 <p id="got">Nothing clicked</p>
-<script>for(const row of document.querySelectorAll('.row'))row.addEventListener('click',e=>{if(e.isTrusted)got.textContent=(e.target.closest('button,a')?'control':'row')+' '+row.id});more.addEventListener('click',e=>{if(e.isTrusted)got.textContent='span more'});</script>`;
+<script>for(const row of document.querySelectorAll('.row'))row.addEventListener('click',e=>{if(e.isTrusted)got.textContent=(e.target.closest('button,a,#star')?'control':'row')+' '+row.id});star.addEventListener('click',e=>{if(e.isTrusted)got.textContent='star part'});more.addEventListener('click',e=>{if(e.isTrusted)got.textContent='span more'});</script>`;
 
 /**
  * A list that moves its item as drag libraries do: on the page's next frame,
@@ -250,6 +251,9 @@ test("guarded browser actions use real input and photograph one element", async 
     expect(await pageSays(launched.app, `${url}rows`, "got")).toBe("span more");
     await call("act", { action: "click", ref: rowRef('clickable "Grid cell row"') });
     expect(await pageSays(launched.app, `${url}rows`, "got")).toBe("row cell");
+    // A part the page makes clickable with a listener alone sits first in its row: the click passes it by.
+    await call("act", { action: "click", ref: rowRef('clickable "Starred fare row"') });
+    expect(await pageSays(launched.app, `${url}rows`, "got")).toBe("row starred");
     await call("act", { action: "click", ref: rowRef('clickable "Framed fare row"') });
     expect(await pageSays(launched.app, `${url}rows`, "got")).toBe("row framed");
     await call("close");
