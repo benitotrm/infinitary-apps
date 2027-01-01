@@ -47,27 +47,78 @@ export const ROW_POINT = `function (...parts) {
   return null;
 }`;
 
-/** The most marked elements one row click looks through. */
-const MARKED_PARTS_LIMIT = 300;
+type DescribedNode = {
+  backendNodeId?: number;
+  children?: DescribedNode[];
+  shadowRoots?: DescribedNode[];
+};
 
-/** The call that runs `ROW_POINT` on the row, with the marked parts it steps past as its arguments. */
-export async function rowPointCall(
+/**
+ * The call that runs `ROW_POINT` on the row, with the marked parts inside the
+ * row (its own document's; a frame's parts belong to another JavaScript world)
+ * as its arguments, held in a group the caller releases.
+ */
+async function rowPointCall(
   sendTo: <T>(method: string, params: Record<string, unknown>, sessionId?: string) => Promise<T>,
-  objectId: string,
+  row: { objectId: string; node: number },
   marked: readonly number[] = [],
   sessionId?: string,
 ): Promise<Record<string, unknown>> {
+  const inside = new Set<number>();
+  if (marked.length > 0) {
+    const { node } = await sendTo<{ node?: DescribedNode }>(
+      "DOM.describeNode",
+      { backendNodeId: row.node, depth: -1 },
+      sessionId,
+    ).catch(() => ({ node: undefined }));
+    const walk = (at?: DescribedNode): void => {
+      if (at?.backendNodeId !== undefined) inside.add(at.backendNodeId);
+      for (const child of [...(at?.children ?? []), ...(at?.shadowRoots ?? [])]) walk(child);
+    };
+    walk(node);
+  }
   const parts = await Promise.all(
-    marked.slice(0, MARKED_PARTS_LIMIT).map((backendNodeId) =>
-      sendTo<{ object?: { objectId?: string } }>("DOM.resolveNode", { backendNodeId }, sessionId)
-        .then((resolved) => resolved.object?.objectId)
-        .catch(() => undefined),
-    ),
+    marked
+      .filter((id) => id !== row.node && inside.has(id))
+      .map((backendNodeId) =>
+        sendTo<{ object?: { objectId?: string } }>(
+          "DOM.resolveNode",
+          { backendNodeId, objectGroup: ROW_POINT_GROUP },
+          sessionId,
+        )
+          .then((resolved) => resolved.object?.objectId)
+          .catch(() => undefined),
+      ),
   );
   return {
-    objectId,
+    objectId: row.objectId,
     functionDeclaration: ROW_POINT,
     arguments: parts.flatMap((part) => (part ? [{ objectId: part }] : [])),
     returnByValue: true,
   };
+}
+
+/** The object group the marked parts of one row click are held in. */
+const ROW_POINT_GROUP = "row-point";
+
+/** Runs `ROW_POINT` on the row: the point as its offset from the row's box, or null when none reaches the row alone. */
+export async function runRowPoint(
+  sendTo: <T>(method: string, params: Record<string, unknown>, sessionId?: string) => Promise<T>,
+  row: { objectId: string; node: number },
+  marked: readonly number[] | undefined,
+  sessionId?: string,
+): Promise<{ dx: number; dy: number } | null | undefined> {
+  const call = await rowPointCall(sendTo, row, marked, sessionId);
+  try {
+    const answer = await sendTo<{ result?: { value?: { dx: number; dy: number } | null } }>(
+      "Runtime.callFunctionOn",
+      call,
+      sessionId,
+    );
+    return answer.result?.value;
+  } finally {
+    await sendTo("Runtime.releaseObjectGroup", { objectGroup: ROW_POINT_GROUP }, sessionId).catch(
+      () => undefined,
+    );
+  }
 }

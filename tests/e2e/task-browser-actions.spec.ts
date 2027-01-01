@@ -17,14 +17,14 @@ const SITE = `<!doctype html><title>Browser actions</title>
 <div id="pad"></div><button id="bottom">End of page</button>
 <script>let down=false;source.onpointerdown=e=>{down=e.isTrusted};target.onpointerup=e=>{if(down&&e.isTrusted)result.textContent='Dropped with real input';down=false};if(location.search==='?native'){source.draggable=true;target.ondragover=e=>e.preventDefault();target.ondrop=e=>{e.preventDefault();if(e.isTrusted)result.textContent='Dropped with native drag'};}</script>`;
 
-/**
- * Two fare rows the page makes clickable with a pointer cursor and no role:
- * a plain one, and one with a "Buy now" button in the middle of its box. A
- * click on either row says what the page received.
- */
 // biome-ignore lint/plugin/e2e-frame-door: a frame of the page's own site is this journey's subject, read by the crewmate's browser, never by the spec.
 const FRAME = `<iframe id="inner" title="Same site" width="560" height="110" srcdoc="<style>body{margin:0;font:20px sans-serif}.row{position:relative;width:500px;height:70px;line-height:70px;border:1px solid;padding-left:16px;box-sizing:border-box;cursor:pointer}</style><div class='row' id='framed'>Framed fare row</div><script>framed.onclick=e=>{if(e.isTrusted)parent.document.getElementById('got').textContent='row framed'}</script>"></iframe>`;
 
+/**
+ * Rows the page makes clickable with a pointer cursor and no role, some with a
+ * control, a link or a part that listens inside. A click on a ref says what the
+ * page received: the row itself, never what lies inside it.
+ */
 const ROWS = `<!doctype html><title>Fare rows</title>
 <style>body{font:20px sans-serif;margin:12px}.row{position:relative;width:500px;height:70px;line-height:70px;border:1px solid;margin:20px 0;padding-left:16px;box-sizing:border-box;cursor:pointer}.row button{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:inherit;cursor:pointer}</style>
 <div class="row" id="plain">Plain fare row</div>
@@ -252,7 +252,18 @@ test("guarded browser actions use real input and photograph one element", async 
     await call("act", { action: "click", ref: rowRef('clickable "Grid cell row"') });
     expect(await pageSays(launched.app, `${url}rows`, "got")).toBe("row cell");
     // A part the page makes clickable with a listener alone sits first in its row: the click passes it by.
-    await call("act", { action: "click", ref: rowRef('clickable "Starred fare row"') });
+    // Its star listens on its own, so the row reads as `clickable [ref]` with the star and words beneath.
+    const starLines = outline.split("\n");
+    const starAt = starLines.findIndex(
+      (one) => one.includes("Starred fare row") || one.includes("\u2605"),
+    );
+    const starRef = starLines
+      .slice(0, starAt)
+      .reverse()
+      .find((one) => one.trim().startsWith("clickable ["))
+      ?.match(/\[(g\d+:e\d+)\]/)?.[1];
+    if (!starRef) throw new Error(`No ref for the starred row: ${outline}`);
+    await call("act", { action: "click", ref: starRef });
     expect(await pageSays(launched.app, `${url}rows`, "got")).toBe("row starred");
     await call("act", { action: "click", ref: rowRef('clickable "Framed fare row"') });
     expect(await pageSays(launched.app, `${url}rows`, "got")).toBe("row framed");

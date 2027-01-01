@@ -37,7 +37,7 @@ import { focusedField } from "./pageField";
 import { answerScript, type Holding, holdPage, newHolding } from "./pageHold";
 import { inputsBesideStill, takeStill, WATCH_QUALITY } from "./pageStill";
 import { cropPng } from "./pngCrop";
-import { rowPointCall } from "./rowPoint";
+import { runRowPoint } from "./rowPoint";
 import { PageFrames, type SessionSend } from "./taskBrowserFrames";
 import { type ProtocolSend, wheelScroll } from "./wheelScroll";
 
@@ -1263,12 +1263,12 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
         const xs = (quads ?? []).flatMap((q) => [q[0], q[2], q[4], q[6]]);
         const ys = (quads ?? []).flatMap((q) => [q[1], q[3], q[5], q[7]]);
         if (xs.length === 0) return null;
-        const answer = await sendTo<{ result?: { value?: { dx: number; dy: number } | null } }>(
-          "Runtime.callFunctionOn",
-          await rowPointCall(sendTo, objectId, markedParts.get(at.sessionId ?? ""), at.sessionId),
+        const offset = await runRowPoint(
+          sendTo,
+          { objectId, node: at.node },
+          markedParts.get(at.sessionId ?? ""),
           at.sessionId,
         );
-        const offset = answer.result?.value;
         if (!offset) return "covered";
         return {
           x: Math.min(...(xs as number[])) + (frame?.x ?? 0) + offset.dx,
